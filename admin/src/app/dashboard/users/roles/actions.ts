@@ -1,6 +1,6 @@
 "use server";
 
-import { createDashboardClient, requireAdmin, requireSuperAdmin } from "@/lib/authz";
+import { createDashboardClient, requireAdmin, requirePermission } from "@/lib/authz";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 export type RoleSummary = {
@@ -22,7 +22,7 @@ export async function getCurrentAdminRole() {
 }
 
 export async function getRoleSummaries(): Promise<RoleSummary[]> {
-  await requireAdmin();
+  await requirePermission("rbac.permissions.view");
 
   const supabase = await createDashboardClient();
 
@@ -57,7 +57,7 @@ export async function getRoleSummaries(): Promise<RoleSummary[]> {
 
 /** Returns all distinct permissions using Super Admin as the master list. */
 export async function getAllPermissions(): Promise<PermissionDef[]> {
-  await requireAdmin();
+  await requirePermission("rbac.permissions.view");
   const adminDb = createAdminClient();
   const { data, error } = await adminDb
     .from("role_permissions")
@@ -71,7 +71,7 @@ export async function getAllPermissions(): Promise<PermissionDef[]> {
 
 /** Returns a map of role → permission_key[] for all roles. */
 export async function getAllRolePermissions(): Promise<Record<string, string[]>> {
-  await requireAdmin();
+  await requirePermission("rbac.permissions.view");
   const adminDb = createAdminClient();
   const { data, error } = await adminDb
     .from("role_permissions")
@@ -92,10 +92,14 @@ export async function saveRolePermissions(
   newPermissionKeys: string[]
 ): Promise<{ success: boolean; error?: string }> {
   try {
-    await requireSuperAdmin();
+    const { role: actorRole } = await requirePermission("rbac.permissions.manage");
 
     if (targetRole === "Super Admin") {
       return { success: false, error: "Super Admin permissions cannot be modified." };
+    }
+    // Otherwise an admin with rbac.permissions.manage could grant themselves anything.
+    if (actorRole !== "Super Admin" && targetRole === actorRole) {
+      return { success: false, error: "Only a Super Admin can change your own role's permissions." };
     }
 
     const adminDb = createAdminClient();
@@ -110,16 +114,23 @@ export async function saveRolePermissions(
     const metaMap = new Map(
       (masterList ?? []).map((p) => [p.permission_key, p])
     );
+    const wanted = new Set(newPermissionKeys.filter((key) => metaMap.has(key)));
 
-    // Replace permissions atomically: delete then insert
-    const { error: delErr } = await adminDb
+    const { data: currentRows, error: currentErr } = await adminDb
       .from("role_permissions")
-      .delete()
+      .select("permission_key")
       .eq("role", targetRole);
-    if (delErr) return { success: false, error: delErr.message };
+    if (currentErr) return { success: false, error: currentErr.message };
+    const current = new Set((currentRows ?? []).map((r) => String(r.permission_key)));
 
-    if (newPermissionKeys.length > 0) {
-      const rows = newPermissionKeys.map((key) => {
+    // Add first, then remove. PostgREST has no transaction here, so if a step fails the role
+    // keeps a mix of old and new permissions instead of being wiped (the old
+    // delete-all-then-insert could leave it with none).
+    const toAdd = [...wanted].filter((key) => !current.has(key));
+    const toRemove = [...current].filter((key) => !wanted.has(key));
+
+    if (toAdd.length > 0) {
+      const rows = toAdd.map((key) => {
         const meta = metaMap.get(key);
         return {
           role: targetRole,
@@ -129,10 +140,17 @@ export async function saveRolePermissions(
           category: meta?.category ?? "General",
         };
       });
-      const { error: insErr } = await adminDb
-        .from("role_permissions")
-        .insert(rows);
+      const { error: insErr } = await adminDb.from("role_permissions").insert(rows);
       if (insErr) return { success: false, error: insErr.message };
+    }
+
+    if (toRemove.length > 0) {
+      const { error: delErr } = await adminDb
+        .from("role_permissions")
+        .delete()
+        .eq("role", targetRole)
+        .in("permission_key", toRemove);
+      if (delErr) return { success: false, error: delErr.message };
     }
 
     return { success: true };

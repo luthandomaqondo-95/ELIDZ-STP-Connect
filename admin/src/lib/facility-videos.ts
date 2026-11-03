@@ -1,11 +1,36 @@
 "use server"
 
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin } from "@/lib/authz"
+import { requireAdmin, roleHasPermission, type Permission } from "@/lib/authz"
 
 const VIDEO_BUCKET = "videos"
 
 type Result<T> = ({ success: true } & T) | { success: false; error: string }
+
+// Centre-specific permissions; facilities.manage covers every centre.
+const CENTRE_PERMISSIONS: [RegExp, Permission][] = [
+  [/design/i, "design_centre.manage"],
+  [/analytic|laborator/i, "labs.manage"],
+  [/renewable|energy/i, "renewable_energy.manage"],
+  [/innospace|incubat/i, "incubation.manage"],
+  [/connect|solve/i, "connect_solve.manage"],
+]
+
+async function requireFacilityPermission(facilityId: string) {
+  const auth = await requireAdmin()
+  if (await roleHasPermission(auth.role, "facilities.manage")) return auth
+
+  const { data } = await createAdminClient()
+    .from("facilities")
+    .select("service_name")
+    .eq("service_id", facilityId)
+    .limit(1)
+    .maybeSingle()
+  const name = String(data?.service_name ?? "")
+  const centrePermission = CENTRE_PERMISSIONS.find(([pattern]) => pattern.test(name))?.[1]
+  if (centrePermission && (await roleHasPermission(auth.role, centrePermission))) return auth
+  throw new Error("You don't have permission to manage this facility.")
+}
 
 /**
  * Issue a one-time signed upload URL so the browser can upload large videos straight
@@ -16,7 +41,7 @@ export async function createFacilityVideoUpload(
   fileName: string
 ): Promise<Result<{ path: string; token: string }>> {
   try {
-    await requireAdmin()
+    await requireFacilityPermission(facilityId)
     const safeName = fileName.replace(/[^\w.\-]+/g, "_")
     const path = `${facilityId}/${Date.now()}-${safeName}`
     const { data, error } = await createAdminClient()
@@ -37,7 +62,7 @@ export async function saveFacilityVideo(
   path: string
 ): Promise<Result<{ videos: { id: string; video_url: string | null; title: string | null }[] }>> {
   try {
-    await requireAdmin()
+    await requireFacilityPermission(facilityId)
     if (!path.startsWith(`${facilityId}/`)) {
       return { success: false, error: "Invalid upload path." }
     }

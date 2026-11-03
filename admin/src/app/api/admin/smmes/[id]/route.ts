@@ -8,7 +8,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const auth = await requireAdminApi();
+    const auth = await requireAdminApi({ permission: "smme.verify" });
     if (!auth.ok) return auth.response;
     const actorProfile = auth.profile;
     const user = { id: auth.userId };

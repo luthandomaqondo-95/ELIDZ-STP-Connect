@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +19,56 @@ export type ProfileRole =
   | "Entrepreneur"
   | "Researcher"
   | string;
+
+/** Permission keys stored in `role_permissions` (Super Admin rows are the master list). */
+export type Permission =
+  | "applications.review"
+  | "connect_solve.manage"
+  | "content.events.manage"
+  | "content.news.manage"
+  | "design_centre.manage"
+  | "enquiries.manage"
+  | "facilities.manage"
+  | "incubation.manage"
+  | "labs.manage"
+  | "messages.moderate"
+  | "opportunities.manage"
+  | "rbac.permissions.manage"
+  | "rbac.permissions.view"
+  | "renewable_energy.manage"
+  | "reports.view"
+  | "smme.verify"
+  | "tenants.manage"
+  | "users.delete"
+  | "users.edit"
+  | "users.invite"
+  | "users.role.assign"
+  | "users.view";
+
+/** Permission keys granted to a role, read once per request. */
+const loadRolePermissions = cache(async (role: string): Promise<ReadonlySet<string>> => {
+  const { data, error } = await createAdminClient()
+    .from("role_permissions")
+    .select("permission_key")
+    .eq("role", role);
+  if (error) {
+    // Fail closed: without the table we can't tell what this role may do.
+    console.error("[authz] failed to load role permissions:", error.message);
+    return new Set();
+  }
+  return new Set((data ?? []).map((row) => String(row.permission_key)));
+});
+
+/** Super Admin always has every permission, so nobody can lock themselves out. */
+export async function roleHasPermission(role: string, permission: Permission): Promise<boolean> {
+  if (role === "Super Admin") return true;
+  return (await loadRolePermissions(role)).has(permission);
+}
+
+/** All permission keys for a role (Super Admin: every key in the master list). */
+export async function getRolePermissions(role: string): Promise<string[]> {
+  return Array.from(await loadRolePermissions(role === "Super Admin" ? "Super Admin" : role));
+}
 
 export type AuthedProfileResult = {
   user: { id: string; email?: string | null } | null;
@@ -145,6 +196,29 @@ export async function requireAdmin() {
   return { userId: user.id, role: role as AdminRole, profile };
 }
 
+/**
+ * Page guard for section layouts: sends admins without `permission` back to the dashboard
+ * home with a notice. Unauthenticated users go to login (middleware normally catches them).
+ */
+export async function requirePagePermission(permission: Permission) {
+  const { redirect } = await import("next/navigation");
+  const { user, profile } = await getAuthedProfile();
+  if (!user) redirect("/auth/login");
+  const role = String(profile?.role ?? "");
+  if (!isAdminRole(role) || !(await roleHasPermission(role, permission))) {
+    redirect("/dashboard?error=forbidden");
+  }
+}
+
+/** Server-action guard: an admin whose role holds `permission`. Throws "Forbidden" otherwise. */
+export async function requirePermission(permission: Permission) {
+  const auth = await requireAdmin();
+  if (!(await roleHasPermission(auth.role, permission))) {
+    throw new Error("Forbidden");
+  }
+  return auth;
+}
+
 type ApiAuthResult =
   | { ok: true; userId: string; role: AdminRole; profile: Record<string, unknown> | null }
   | { ok: false; response: NextResponse };
@@ -154,7 +228,7 @@ type ApiAuthResult =
  * Use at the top of every /api/admin/* handler before touching the service role.
  */
 export async function requireAdminApi(
-  options: { superAdmin?: boolean } = {}
+  options: { superAdmin?: boolean; permission?: Permission } = {}
 ): Promise<ApiAuthResult> {
   const { user, profile } = await getAuthedProfile();
   if (!user) {
@@ -164,6 +238,15 @@ export async function requireAdminApi(
   const allowed = options.superAdmin ? role === "Super Admin" : role === "Admin" || role === "Super Admin";
   if (!allowed) {
     return { ok: false, response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+  if (options.permission && !(await roleHasPermission(role, options.permission))) {
+    return {
+      ok: false,
+      response: NextResponse.json(
+        { error: "You don't have permission to do this." },
+        { status: 403 }
+      ),
+    };
   }
   return { ok: true, userId: user.id, role: role as AdminRole, profile };
 }
@@ -197,8 +280,11 @@ export async function checkManageableTarget(
 }
 
 /** Combined admin + target guard for user-account route handlers. */
-export async function requireManageableTargetApi(targetUserId: string): Promise<ApiAuthResult> {
-  const auth = await requireAdminApi();
+export async function requireManageableTargetApi(
+  targetUserId: string,
+  permission: Permission
+): Promise<ApiAuthResult> {
+  const auth = await requireAdminApi({ permission });
   if (!auth.ok) return auth;
   const rejection = await checkManageableTarget(auth, targetUserId);
   if (rejection) {

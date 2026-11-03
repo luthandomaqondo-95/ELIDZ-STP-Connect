@@ -17,7 +17,7 @@ export async function POST(
       )
     }
 
-    const auth = await requireManageableTargetApi(userId)
+    const auth = await requireManageableTargetApi(userId, "users.delete")
     if (!auth.ok) return auth.response
 
     const result = await deleteUserAccount(userId)

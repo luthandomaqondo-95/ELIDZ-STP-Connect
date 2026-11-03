@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { Save, X, ShieldAlert, CheckCircle2 } from "lucide-react";
 import { saveRolePermissions, type PermissionDef } from "../actions";
+import type { AdminRole } from "@/lib/authz";
 
 const ROLE_ORDER = ["Super Admin", "Admin", "Entrepreneur", "SMME", "Tenant"];
 
@@ -20,7 +21,7 @@ export function PermissionsClient({
   initialRolePermissions,
 }: {
   selectedRole?: string;
-  currentUserRole: "Super Admin";
+  currentUserRole: AdminRole;
   allPermissions: PermissionDef[];
   initialRolePermissions: Record<string, string[]>;
 }) {
@@ -55,8 +56,12 @@ export function PermissionsClient({
     ? allRoles.filter((r) => r === selectedRole)
     : allRoles;
 
+  // Mirrors saveRolePermissions: Super Admin is immutable; non-Super Admins can't edit their own role.
+  const canEditTarget = (targetRole: string) =>
+    targetRole !== "Super Admin" && (currentUserRole === "Super Admin" || targetRole !== currentUserRole);
+
   const handleToggle = (targetRole: string, key: string) => {
-    if (targetRole === "Super Admin") return;
+    if (!canEditTarget(targetRole)) return;
     setRolePermissions((prev) => {
       const current = new Set(prev[targetRole] ?? []);
       current.has(key) ? current.delete(key) : current.add(key);
@@ -71,7 +76,7 @@ export function PermissionsClient({
     setIsSaving(true);
     setSaveError(null);
 
-    const rolesToSave = displayedRoles.filter((r) => r !== "Super Admin");
+    const rolesToSave = displayedRoles.filter(canEditTarget);
     for (const role of rolesToSave) {
       const result = await saveRolePermissions(role, rolePermissions[role] ?? []);
       if (!result.success) {
@@ -119,7 +124,9 @@ export function PermissionsClient({
       <div className="flex items-center gap-2 rounded-lg bg-orange-50 p-3 dark:bg-orange-950/30">
         <ShieldAlert className="h-4 w-4 text-orange-600 dark:text-orange-400" />
         <p className="text-sm text-orange-800 dark:text-orange-200">
-          Super Admin access confirmed. You can modify permissions for all roles.
+          {currentUserRole === "Super Admin"
+            ? "Super Admin access confirmed. You can modify permissions for all roles."
+            : "You can modify permissions for other roles. Your own role can only be changed by a Super Admin."}
         </p>
       </div>
 
@@ -192,7 +199,7 @@ export function PermissionsClient({
                               id={`${roleName}-${perm.permission_key}`}
                               checked={isAssigned}
                               onCheckedChange={() => handleToggle(roleName, perm.permission_key)}
-                              disabled={isSuperAdmin}
+                              disabled={!canEditTarget(roleName)}
                               className="shrink-0 mt-0.5"
                             />
                           </div>

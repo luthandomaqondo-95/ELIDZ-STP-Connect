@@ -1,12 +1,12 @@
 "use server"
 
 import { createAdminClient } from "@/lib/supabase/admin"
-import { createDashboardClient, requireAdmin, requireSuperAdmin } from "@/lib/authz"
+import { createDashboardClient, requirePermission, requireSuperAdmin } from "@/lib/authz"
 import { isCustomAuthEnabled } from "@/lib/custom-auth/feature-flag"
 import { revalidatePath } from "next/cache"
 
 export async function updateSmmeStatus(userId: string, status: string) {
-    await requireAdmin()
+    await requirePermission("smme.verify")
     const supabase = await createDashboardClient()
 
     // Verifying must not silently lift a suspension; that goes through unsuspend.

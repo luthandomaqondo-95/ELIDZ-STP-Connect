@@ -17,7 +17,7 @@ const recentNews = new Map<string, number>();
 export async function POST(request: NextRequest) {
   try {
     console.log("Starting news API call...");
-    const auth = await requireAdminApi();
+    const auth = await requireAdminApi({ permission: "content.news.manage" });
     if (!auth.ok) return auth.response;
     const profile = auth.profile;
     const user = { id: auth.userId };

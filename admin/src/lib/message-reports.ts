@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin } from "@/lib/authz"
+import { requirePermission } from "@/lib/authz"
 
 export type ReportStatus = "pending" | "reviewing" | "resolved" | "dismissed"
 
@@ -38,7 +38,7 @@ const ALLOWED_STATUSES = new Set<ReportStatus>([
 ])
 
 export async function getMessageReportsForAdmin(): Promise<ReportTableItem[]> {
-  await requireAdmin()
+  await requirePermission("messages.moderate")
   const adminSupabase = createAdminClient()
 
   const { data: reportsData, error: reportsError } = await adminSupabase
@@ -109,7 +109,7 @@ export async function updateMessageReportStatus(reportId: string, status: Report
     return { success: false, error: "Invalid report status." }
   }
 
-  const userId = await requireAdmin().then(
+  const userId = await requirePermission("messages.moderate").then(
     (auth) => auth.userId,
     () => null
   )

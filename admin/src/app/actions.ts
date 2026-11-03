@@ -1,7 +1,7 @@
 'use server'
 
 import { createAdminClient } from "@/lib/supabase/admin"
-import { getAuthedProfile } from "@/lib/authz"
+import { getAuthedProfile, roleHasPermission } from "@/lib/authz"
 import { notifySuperAdminsOfAdminAction } from "@/lib/admin/super-admin-alerts"
 import { getAppOrigin } from "@/lib/app-url"
 import { revalidatePath } from "next/cache"
@@ -154,6 +154,9 @@ export async function inviteUser(formData: FormData) {
   const actorRole = (profile?.role as string) ?? ""
   if (actorRole !== "Admin" && actorRole !== "Super Admin") {
     return { error: "Only Admin or Super Admin can invite users" }
+  }
+  if (!(await roleHasPermission(actorRole, "users.invite"))) {
+    return { error: "You don't have permission to invite users" }
   }
 
   if (ADMIN_INVITE_ROLES.has(role)) {

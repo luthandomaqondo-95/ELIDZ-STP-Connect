@@ -3,10 +3,10 @@
 import { revalidatePath } from "next/cache"
 
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin } from "@/lib/authz"
+import { requirePermission } from "@/lib/authz"
 
 async function getAuthenticatedUserId(): Promise<string> {
-  const { userId } = await requireAdmin()
+  const { userId } = await requirePermission("content.events.manage")
   return userId
 }
 

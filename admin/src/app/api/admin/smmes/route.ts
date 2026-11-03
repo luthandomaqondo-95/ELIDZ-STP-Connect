@@ -6,7 +6,7 @@ import { createHash } from "crypto";
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await requireAdminApi();
+    const auth = await requireAdminApi({ permission: "smme.verify" });
     if (!auth.ok) return auth.response;
 
     const { searchParams } = new URL(request.url);

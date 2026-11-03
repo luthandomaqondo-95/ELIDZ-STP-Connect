@@ -2,13 +2,13 @@
 
 import { randomUUID } from "crypto"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin } from "@/lib/authz"
+import { requirePermission } from "@/lib/authz"
 import { isAllowedNewsImageType, NEWS_IMAGE_BUCKET, NEWS_IMAGE_MAX_BYTES } from "@/lib/news"
 import { isAllowedTenantLogoType, TENANT_LOGO_BUCKET, TENANT_LOGO_MAX_BYTES } from "@/lib/tenants"
 
 const KINDS = {
-  "tenant-logo": { bucket: TENANT_LOGO_BUCKET, maxBytes: TENANT_LOGO_MAX_BYTES, isAllowed: isAllowedTenantLogoType },
-  "news-image": { bucket: NEWS_IMAGE_BUCKET, maxBytes: NEWS_IMAGE_MAX_BYTES, isAllowed: isAllowedNewsImageType },
+  "tenant-logo": { permission: "tenants.manage", bucket: TENANT_LOGO_BUCKET, maxBytes: TENANT_LOGO_MAX_BYTES, isAllowed: isAllowedTenantLogoType },
+  "news-image": { permission: "content.news.manage", bucket: NEWS_IMAGE_BUCKET, maxBytes: NEWS_IMAGE_MAX_BYTES, isAllowed: isAllowedNewsImageType },
 } as const
 
 export type ImageUploadKind = keyof typeof KINDS
@@ -26,9 +26,9 @@ export async function createImageUpload(
   | { success: false; error: string }
 > {
   try {
-    const { userId } = await requireAdmin()
     const config = KINDS[kind]
     if (!config) return { success: false, error: "Unknown upload type." }
+    const { userId } = await requirePermission(config.permission)
     if (!config.isAllowed(file.type)) {
       return { success: false, error: "Invalid image type. Only JPEG, PNG, WEBP, and GIF are allowed." }
     }

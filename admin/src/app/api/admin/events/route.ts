@@ -16,7 +16,7 @@ const recentEvents = new Map<string, number>();
 export async function POST(request: NextRequest) {
   try {
     console.log("Starting events API call...");
-    const auth = await requireAdminApi();
+    const auth = await requireAdminApi({ permission: "content.events.manage" });
     if (!auth.ok) return auth.response;
     const profile = auth.profile;
     const user = { id: auth.userId };

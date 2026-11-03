@@ -5,7 +5,7 @@ import { requireAdminApi } from "@/lib/authz";
 type EnquiryStatus = "new" | "in_progress" | "resolved" | "closed";
 
 export async function GET(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ permission: "enquiries.manage" });
   if (!auth.ok) return auth.response;
 
   const url = new URL(request.url);
@@ -52,7 +52,7 @@ export async function GET(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const auth = await requireAdminApi();
+  const auth = await requireAdminApi({ permission: "enquiries.manage" });
   if (!auth.ok) return auth.response;
 
   const body = (await request.json().catch(() => null)) as

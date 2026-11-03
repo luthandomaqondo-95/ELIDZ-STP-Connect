@@ -2,20 +2,14 @@
 
 import { suspendProfileById, unsuspendProfileById } from "@/lib/admin/profile-suspend"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { checkManageableTarget, getAuthedProfile, requireAdminApi } from "@/lib/authz"
+import { checkManageableTarget, requireAdminApi, type Permission } from "@/lib/authz"
 import { deleteUserAccount } from "@/lib/admin/user-delete"
 import { revalidatePath } from "next/cache"
 
 export async function approveUser(userId: string) {
   try {
-    const { user, profile } = await getAuthedProfile()
-    if (!user || !profile) {
-      return { success: false, error: "Unauthorized" }
-    }
-    const actorRole = String(profile.role ?? "")
-    if (actorRole !== "Admin" && actorRole !== "Super Admin") {
-      return { success: false, error: "Forbidden" }
-    }
+    const auth = await requireAdminApi({ permission: "users.edit" })
+    if (!auth.ok) return { success: false, error: "You don't have permission to do this." }
 
     const supabase = createAdminClient()
     const { error } = await supabase
@@ -36,16 +30,16 @@ export async function approveUser(userId: string) {
 }
 
 /** Returns an error message when the caller may not act on this account. */
-async function authorizeTargetAction(userId: string): Promise<string | null> {
-    const auth = await requireAdminApi()
-    if (!auth.ok) return "Unauthorized"
+async function authorizeTargetAction(userId: string, permission: Permission): Promise<string | null> {
+    const auth = await requireAdminApi({ permission })
+    if (!auth.ok) return "You don't have permission to do this."
     const rejection = await checkManageableTarget(auth, userId)
     return rejection?.error ?? null
 }
 
 export async function deleteUser(userId: string) {
     try {
-        const denied = await authorizeTargetAction(userId)
+        const denied = await authorizeTargetAction(userId, "users.delete")
         if (denied) return { success: false, error: denied }
 
         const result = await deleteUserAccount(userId)
@@ -63,7 +57,7 @@ export async function deleteUser(userId: string) {
 
 export async function suspendUser(userId: string) {
     try {
-        const denied = await authorizeTargetAction(userId)
+        const denied = await authorizeTargetAction(userId, "users.edit")
         if (denied) return { success: false, error: denied }
 
         const result = await suspendProfileById(userId)
@@ -90,7 +84,7 @@ export async function suspendUser(userId: string) {
 
 export async function unsuspendUser(userId: string) {
     try {
-        const denied = await authorizeTargetAction(userId)
+        const denied = await authorizeTargetAction(userId, "users.edit")
         if (denied) return { success: false, error: denied }
 
         const result = await unsuspendProfileById(userId)

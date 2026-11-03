@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin } from "@/lib/authz"
+import { requirePermission } from "@/lib/authz"
 
 type CreateOpportunityResult =
 	| { success: true; id: string }
@@ -21,7 +21,7 @@ export async function createOpportunity(formData: FormData): Promise<CreateOppor
 	}
 
 	try {
-		const { userId } = await requireAdmin()
+		const { userId } = await requirePermission("opportunities.manage")
 
 		const supabaseAdmin = createAdminClient()
 		const { data, error } = await supabaseAdmin
@@ -52,7 +52,7 @@ export async function createOpportunity(formData: FormData): Promise<CreateOppor
 }
 
 export async function listTenantOptions(): Promise<{ id: string; name: string }[]> {
-	await requireAdmin()
+	await requirePermission("opportunities.manage")
 	const { data, error } = await createAdminClient()
 		.from("tenants")
 		.select("id, name")
@@ -63,7 +63,7 @@ export async function listTenantOptions(): Promise<{ id: string; name: string }[
 
 export async function deleteOpportunity(opportunityId: string): Promise<{ success: true } | { success: false; error: string }> {
 	try {
-		await requireAdmin()
+		await requirePermission("opportunities.manage")
 		const supabaseAdmin = createAdminClient()
 		const { error } = await supabaseAdmin.from("opportunities").delete().eq("id", opportunityId)
 
@@ -92,7 +92,7 @@ export async function getOpportunityForEdit(
 	opportunityId: string
 ): Promise<{ success: true; data: OpportunityUpdate } | { success: false; error: string }> {
 	try {
-		await requireAdmin()
+		await requirePermission("opportunities.manage")
 		const supabaseAdmin = createAdminClient()
 		const { data, error } = await supabaseAdmin
 			.from("opportunities")
@@ -119,7 +119,7 @@ export async function updateOpportunity(
 	}
 
 	try {
-		await requireAdmin()
+		await requirePermission("opportunities.manage")
 		const supabaseAdmin = createAdminClient()
 		const { data, error } = await supabaseAdmin
 			.from("opportunities")

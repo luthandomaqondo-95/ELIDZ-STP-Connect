@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin } from "@/lib/authz"
+import { requirePermission } from "@/lib/authz"
 import {
   buildTenantLogoPath,
   isAllowedTenantLogoType,
@@ -81,7 +81,7 @@ async function resolveLogoUrl(formData: FormData, userId: string, existingLogoUr
 
 export async function createTenant(formData: FormData): Promise<TenantMutationResult> {
   try {
-    const { userId } = await requireAdmin()
+    const { userId } = await requirePermission("tenants.manage")
 
     const payload = readTenantPayload(formData)
     if (!payload.name) {
@@ -116,7 +116,7 @@ export async function createTenant(formData: FormData): Promise<TenantMutationRe
 
 export async function updateTenant(tenantId: string, formData: FormData): Promise<TenantMutationResult> {
   try {
-    const { userId } = await requireAdmin()
+    const { userId } = await requirePermission("tenants.manage")
 
     if (!tenantId) {
       return { success: false, error: "Missing tenant id." }
@@ -163,7 +163,7 @@ export async function updateTenant(tenantId: string, formData: FormData): Promis
 
 export async function deleteTenant(tenantId: string): Promise<DeleteTenantResult> {
   try {
-    await requireAdmin()
+    await requirePermission("tenants.manage")
     if (!tenantId) {
       return { success: false, error: "Missing tenant id." }
     }

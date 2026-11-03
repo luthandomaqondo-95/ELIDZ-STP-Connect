@@ -14,7 +14,7 @@ export async function POST(
       return NextResponse.json({ error: "User ID is required" }, { status: 400 })
     }
 
-    const auth = await requireManageableTargetApi(userId)
+    const auth = await requireManageableTargetApi(userId, "users.edit")
     if (!auth.ok) return auth.response
 
     const result = await suspendProfileById(userId)

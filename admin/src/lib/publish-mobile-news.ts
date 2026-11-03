@@ -10,11 +10,11 @@ import {
   NEWS_IMAGE_MAX_BYTES,
 } from "@/lib/news"
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin } from "@/lib/authz"
+import { requirePermission } from "@/lib/authz"
 import { notifySuperAdminsOfAdminAction } from "@/lib/admin/super-admin-alerts"
 
 async function getAuthenticatedUserId(): Promise<string> {
-  const { userId } = await requireAdmin()
+  const { userId } = await requirePermission("content.news.manage")
   return userId
 }
 
@@ -32,7 +32,7 @@ export type PublishNewsResult = {
 }
 
 async function publishMobileNews(input: PublishMobileNewsInput) {
-  const { userId, role, profile } = await requireAdmin()
+  const { userId, role, profile } = await requirePermission("content.news.manage")
 
   const title = input.title.trim()
   const content = input.content.trim()

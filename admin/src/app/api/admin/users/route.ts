@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server"
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await requireAdminApi()
+    const auth = await requireAdminApi({ permission: "users.view" })
     if (!auth.ok) return auth.response
 
     const { searchParams } = new URL(request.url)

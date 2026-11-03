@@ -40,15 +40,20 @@ function iconForRole(role: string) {
   return Shield;
 }
 
-function canEditRole(actorRole: AdminRole) {
-  return actorRole === "Super Admin";
+// Mirrors saveRolePermissions: Super Admin is immutable, and only a Super Admin may edit
+// the permissions of their own role.
+function canEditRole(actorRole: AdminRole, canManage: boolean, targetRole: string) {
+  if (!canManage || targetRole === "Super Admin") return false;
+  return actorRole === "Super Admin" || targetRole !== actorRole;
 }
 
 export function RolesClient({
   actorRole,
+  canManage,
   summaries,
 }: {
   actorRole: AdminRole;
+  canManage: boolean;
   summaries: Array<{ role: string; users: number; permissions: string[] }>;
 }) {
   const router = useRouter();
@@ -152,7 +157,7 @@ export function RolesClient({
         emptyMessage="No roles found."
         theme="orange"
         renderRow={(role: RoleRow) => {
-          const editable = canEditRole(actorRole);
+          const editable = canEditRole(actorRole, canManage, role.role);
           return (
             <>
               <TableCell>
@@ -174,7 +179,7 @@ export function RolesClient({
                   variant="ghost"
                   size="sm"
                   disabled={!editable}
-                  title={!editable ? "Only Super Admin can edit permissions" : undefined}
+                  title={!editable ? "You can't edit this role's permissions" : undefined}
                   onClick={() => router.push(`/dashboard/users/roles/permissions?role=${encodeURIComponent(role.role)}`)}
                 >
                   Edit

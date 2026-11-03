@@ -181,3 +181,36 @@ describe("session cookie helpers", () => {
     expect(response.cookies.get(ACCESS_COOKIE)?.maxAge).toBe(0);
   });
 });
+
+describe("roleHasPermission", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.resetModules();
+  });
+
+  function mockRolePermissions(result: { data: { permission_key: string }[] | null; error: { message: string } | null }) {
+    const eq = vi.fn(async () => result);
+    createAdminClient.mockReturnValue({ from: () => ({ select: () => ({ eq }) }) });
+    return eq;
+  }
+
+  it("grants Super Admin everything without reading the table", async () => {
+    const eq = mockRolePermissions({ data: [], error: null });
+    const { roleHasPermission } = await import("./authz");
+    await expect(roleHasPermission("Super Admin", "users.delete")).resolves.toBe(true);
+    expect(eq).not.toHaveBeenCalled();
+  });
+
+  it("checks other roles against role_permissions", async () => {
+    mockRolePermissions({ data: [{ permission_key: "users.view" }], error: null });
+    const { roleHasPermission } = await import("./authz");
+    await expect(roleHasPermission("Admin", "users.view")).resolves.toBe(true);
+    await expect(roleHasPermission("Admin", "users.delete")).resolves.toBe(false);
+  });
+
+  it("denies when the permissions table can't be read", async () => {
+    mockRolePermissions({ data: null, error: { message: "boom" } });
+    const { roleHasPermission } = await import("./authz");
+    await expect(roleHasPermission("Admin", "users.view")).resolves.toBe(false);
+  });
+});

@@ -13,7 +13,13 @@ import { GeographicDistributionChart, UserDemographicsCharts } from "./reports/d
 import { AnalyticsCharts } from "./reports/analytics/analytics-charts"
 import { daysAgoIso, fetchAllRows, lastTwelveMonths, monthKey } from "@/lib/report-utils"
 
-export default async function Page() {
+export default async function Page({
+    searchParams,
+}: {
+    searchParams?: Promise<{ error?: string }>
+}) {
+    const { error: errorParam } = (await searchParams) ?? {}
+    const accessDenied = errorParam === "forbidden" || errorParam === "unauthorized"
     // Prefer custom-auth session when enabled; fall back stays Guest/"there".
     const { user, profile } = await getAuthedProfile()
     const displayName = (
@@ -139,6 +145,11 @@ export default async function Page() {
 
     return (
     <>
+        {accessDenied && (
+            <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-900/20 dark:text-amber-100">
+                You don&apos;t have permission to open that page. Ask a Super Admin to grant it on the Permissions page.
+            </div>
+        )}
         {/* Welcome banner */}
         <div className="rounded-3xl bg-gradient-to-r from-slate-800 via-orange-200/15 to-cyan-900 text-white shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6),0_6px_14px_rgba(0,0,0,0.3)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)] px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
             <div className="flex items-center gap-4">

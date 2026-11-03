@@ -22,7 +22,7 @@ function calculateEstimatedStorage(facilities: number, services: number, product
 
 export async function GET(request: NextRequest) {
   try {
-    const auth = await requireAdminApi()
+    const auth = await requireAdminApi({ permission: "reports.view" })
     if (!auth.ok) return auth.response
 
     const { searchParams } = new URL(request.url)
