@@ -46,7 +46,7 @@ export interface User {
 const ROLES = ["All", "Entrepreneur", "Researcher", "SME", "Tenant", "Investor", "Admin", "Super Admin"]
 const ITEMS_PER_PAGE = 10
 const MENU_ICON_CLASS =
-    "flex size-7 shrink-0 items-center justify-center rounded-full shadow-[0_3px_8px_rgba(0,0,0,0.25)] dark:shadow-[0_3px_10px_rgba(0,0,0,0.7)]"
+    "flex size-7 shrink-0 items-center justify-center rounded-full shadow-chip"
 const ROLE_FILTER_COLORS: Record<string, string> = {
     All: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700/80",
     Entrepreneur: "bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/35 dark:text-amber-200 dark:hover:bg-amber-900/50",
@@ -127,7 +127,7 @@ export function UsersTable({ users }: { users: User[] }) {
                             placeholder="Search users..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                        className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-900/60 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]"
+                        className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-raised dark:bg-slate-900/60"
                         />
                 </div>
                 <div className="relative w-full max-w-md">
@@ -147,7 +147,7 @@ export function UsersTable({ users }: { users: User[] }) {
                             variant="ghost"
                             size="sm"
                             onClick={() => setSelectedRole(role)}
-                            className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-[0_6px_14px_-4px_rgba(0,0,0,0.4)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_18px_-6px_rgba(0,0,0,0.5)] dark:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.85)] dark:hover:shadow-[0_10px_20px_-6px_rgba(0,0,0,0.95)] ${
+                            className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-raised transition-all hover:-translate-y-0.5 hover:shadow-card ${
                                 selectedRole === role
                                     ? "bg-orange-500 text-white hover:bg-orange-500/90"
                                     : ROLE_FILTER_COLORS[role]
@@ -166,7 +166,6 @@ export function UsersTable({ users }: { users: User[] }) {
 
             <AnimatedTable
                 columns={[
-                    { header: "Avatar", className: "w-[80px]" },
                     { header: "Name" },
                     { header: "Email" },
                     { header: "Company" },
@@ -180,12 +179,14 @@ export function UsersTable({ users }: { users: User[] }) {
                 renderRow={(user: User) => (
                     <>
                                     <TableCell>
-                                        <Avatar className="h-9 w-9 shadow-[0_4px_10px_rgba(0,0,0,0.35)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
-                                            <AvatarImage src={user.avatar} alt={user.name} />
-                                <AvatarFallback>{user.name ? user.name.slice(0, 2).toUpperCase() : "UN"}</AvatarFallback>
-                                        </Avatar>
+                                        <div className="flex min-w-0 items-center gap-3">
+                                            <Avatar className="h-9 w-9 shrink-0 shadow-chip">
+                                                <AvatarImage src={user.avatar} alt={user.name} />
+                                                <AvatarFallback>{user.name ? user.name.slice(0, 2).toUpperCase() : "UN"}</AvatarFallback>
+                                            </Avatar>
+                                            <span className="font-medium">{user.name}</span>
+                                        </div>
                                     </TableCell>
-                                    <TableCell className="font-medium">{user.name}</TableCell>
                                     <TableCell>{user.email}</TableCell>
                                     <TableCell>{user.company}</TableCell>
                                     <TableCell>{user.role}</TableCell>
@@ -201,7 +202,7 @@ export function UsersTable({ users }: { users: User[] }) {
                                         <div className="flex items-center justify-end gap-2">
                                             <DropdownMenu modal={false}>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon-sm" className="h-8 w-8 rounded-full bg-white/90 p-0 shadow-[0_4px_10px_rgba(0,0,0,0.35)] hover:bg-white dark:bg-slate-800/90 dark:shadow-[0_4px_12px_rgba(0,0,0,0.8)] dark:hover:bg-slate-800">
+                                                    <Button variant="ghost" size="icon-sm" className="h-8 w-8 rounded-full bg-white/90 p-0 shadow-chip hover:bg-white dark:bg-slate-800/90 dark:hover:bg-slate-800">
                                                         <span className="sr-only">Open menu</span>
                                                         <MoreHorizontal className="h-4 w-4" />
                                                     </Button>
@@ -257,7 +258,7 @@ export function UsersTable({ users }: { users: User[] }) {
                     className="gap-5 p-6 sm:max-w-md sm:p-9"
                 >
                     <DialogHeader className="items-center text-center sm:text-center">
-                        <div className="mb-2 flex size-16 items-center justify-center rounded-full bg-red-100 text-red-600 shadow-[0_8px_20px_-6px_rgba(220,38,38,0.55)] dark:bg-red-900/40 dark:text-red-300 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]">
+                        <div className="mb-2 flex size-16 items-center justify-center rounded-full bg-red-100 text-red-600 shadow-[0_8px_20px_-6px_rgba(220,38,38,0.55)] dark:bg-red-900/40 dark:text-red-300">
                             <Trash2 className="size-7" />
                         </div>
                         <DialogTitle className="text-xl">Delete Account</DialogTitle>
@@ -269,7 +270,7 @@ export function UsersTable({ users }: { users: User[] }) {
                     </DialogHeader>
 
                     {deleteError && (
-                        <p className="rounded-2xl bg-red-50 px-4 py-2.5 text-center text-sm text-red-700 shadow-[0_6px_16px_-6px_rgba(0,0,0,0.3)] dark:bg-red-950/40 dark:text-red-300">
+                        <p className="rounded-2xl bg-red-50 px-4 py-2.5 text-center text-sm text-red-700 shadow-raised dark:bg-red-950/40 dark:text-red-300">
                             {deleteError}
                         </p>
                     )}
@@ -287,7 +288,7 @@ export function UsersTable({ users }: { users: User[] }) {
                         <Button
                             onClick={handleDelete}
                             disabled={isPending}
-                            className="h-11 min-w-36 rounded-3xl bg-red-600 px-6 text-white shadow-[0_8px_20px_-6px_rgba(220,38,38,0.7)] hover:bg-red-600/90 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]"
+                            className="h-11 min-w-36 rounded-3xl bg-red-600 px-6 text-white shadow-[0_8px_20px_-6px_rgba(220,38,38,0.7)] hover:bg-red-600/90"
                         >
                             {isPending ? <Loader2 className="size-4 animate-spin" /> : <Trash2 className="size-4" />}
                             {isPending ? "Deleting..." : "Delete"}

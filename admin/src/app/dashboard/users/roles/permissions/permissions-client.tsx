@@ -105,7 +105,7 @@ export function PermissionsClient({
           ) : null
         }
       />
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
+      <p className="max-w-3xl text-sm text-muted-foreground">
         Changes apply to every admin on the level the next time they load a page. Super Admins always
         have full access, so they aren&apos;t listed here.
         {!isSuperAdmin && actorLevel ? ` Your own level (${actorLevel}) can only be changed by a Super Admin.` : ""}
@@ -130,7 +130,7 @@ export function PermissionsClient({
           return (
             <Card
               key={level}
-              className="flex flex-col rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]"
+              className="flex flex-col rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
             >
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">{level}</CardTitle>

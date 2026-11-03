@@ -26,7 +26,7 @@ export default async function EventRsvpsPage({ params }: PageProps) {
 
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
-      <DashboardPageHeader
+      <DashboardPageHeader description="People who RSVP'd for this event in the mobile app."
         title={event.title || "Event RSVPs"}
         icon={<CalendarDays className="h-5 w-5" />}
         backHref="/dashboard/communication/events"
@@ -38,11 +38,7 @@ export default async function EventRsvpsPage({ params }: PageProps) {
           </div>
         }
       />
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
-        People who RSVP&apos;d for this event in the mobile app.
-      </p>
-
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
         <CardHeader>
           <div className="space-y-2">
             <CardTitle className="text-xl">{event.title || "Untitled event"}</CardTitle>

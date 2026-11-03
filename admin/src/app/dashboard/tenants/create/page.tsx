@@ -23,10 +23,7 @@ export default async function CreateTenantPage() {
 
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
-      <DashboardPageHeader title="Add Tenant" backHref="/dashboard/tenants" />
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
-        Add a tenant or partner organisation so it appears in the ELIDZ-STP Connect mobile app.
-      </p>
+      <DashboardPageHeader title="Add Tenant" description="Add a tenant or partner so it appears in the mobile app." backHref="/dashboard/tenants" />
       <TenantForm mode="create" initialValues={createEmptyTenantForm()} facilities={facilities} />
     </div>
   )

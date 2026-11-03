@@ -7,7 +7,7 @@ import { AnimatedDashboardButton } from "@/components/animated-dashboard-button"
 import { AUTH_BUTTON_CLASS, AUTH_LINK_CLASS, AuthCard } from "@/components/auth-card";
 
 const OTP_SLOT_CLASS =
-    "h-11 w-10 rounded-2xl border-0 bg-gray-800 dark:bg-gray-800 [&_.animate-caret-blink]:bg-zinc-100 text-base text-zinc-100 shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),inset_0_-1px_0_rgba(255,255,255,0.06),0_1px_2px_rgba(0,0,0,0.6)] first:rounded-l-2xl first:border-l-0 last:rounded-r-2xl sm:h-12 sm:w-12 data-[active=true]:ring-2 data-[active=true]:ring-indigo-500/50";
+    "h-11 w-10 rounded-2xl border-0 bg-gray-800 dark:bg-gray-800 [&_.animate-caret-blink]:bg-zinc-100 text-base text-zinc-100 shadow-field first:rounded-l-2xl first:border-l-0 last:rounded-r-2xl sm:h-12 sm:w-12 data-[active=true]:ring-2 data-[active=true]:ring-indigo-500/50";
 
 export function OTPForm({ className, ...props }: React.ComponentProps<"div">) {
     const [otp, setOtp] = useState("");

@@ -83,7 +83,7 @@ export function SmmeTable({ initialData }: SmmeTableProps) {
                         placeholder="Search SMMEs..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-900/60 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]"
+                        className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-raised dark:bg-slate-900/60"
                     />
                 </div>
                 <div className="relative w-full max-w-md">
@@ -103,7 +103,7 @@ export function SmmeTable({ initialData }: SmmeTableProps) {
                             variant="ghost"
                             size="sm"
                             onClick={() => setStatusFilter(status)}
-                            className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-[0_6px_14px_-4px_rgba(0,0,0,0.4)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_18px_-6px_rgba(0,0,0,0.5)] dark:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.85)] dark:hover:shadow-[0_10px_20px_-6px_rgba(0,0,0,0.95)] ${
+                            className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-raised transition-all hover:-translate-y-0.5 hover:shadow-card ${
                                 statusFilter === status
                                     ? "bg-orange-500 text-white hover:bg-orange-500/90"
                                     : SMME_FILTER_COLORS[status]
@@ -166,7 +166,7 @@ export function SmmeTable({ initialData }: SmmeTableProps) {
         <Dialog open={statusError !== null} onOpenChange={(open) => !open && setStatusError(null)}>
             <DialogContent showCloseButton={false} className="gap-5 p-6 sm:max-w-md sm:p-9">
                 <DialogHeader className="items-center text-center sm:text-center">
-                    <div className="mb-2 flex size-16 items-center justify-center rounded-full bg-amber-100 text-amber-600 shadow-[0_8px_20px_-6px_rgba(217,119,6,0.55)] dark:bg-amber-900/40 dark:text-amber-300 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]">
+                    <div className="mb-2 flex size-16 items-center justify-center rounded-full bg-amber-100 text-amber-600 shadow-[0_8px_20px_-6px_rgba(217,119,6,0.55)] dark:bg-amber-900/40 dark:text-amber-300">
                         <AlertTriangle className="size-7" />
                     </div>
                     <DialogTitle className="text-xl">Update Failed</DialogTitle>

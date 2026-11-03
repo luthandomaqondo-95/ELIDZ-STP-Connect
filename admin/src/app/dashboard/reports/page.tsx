@@ -67,18 +67,14 @@ const reports = [
 export default function ReportsPage() {
     return (
         <div className="flex flex-1 flex-col gap-6 pt-0">
-            <DashboardPageHeader title="Reports" />
-            <p className="max-w-3xl text-sm italic text-muted-foreground">
-                In-depth analytics across users, engagement, opportunities, SMMEs, and platform safety — the data investors and administrators need to assess ELIDZ STP Connect performance.
-            </p>
-
+            <DashboardPageHeader title="Reports" description="Pick a report to see how the platform is being used." />
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
                 {reports.map((report) => {
                     const Icon = report.icon
                     return (
                         <Card
                             key={report.href}
-                            className={`group flex flex-col rounded-3xl border-0 ${report.color} shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.18)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]`}
+                            className={`group flex flex-col rounded-3xl border-0 ${report.color} shadow-card backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.18)]`}
                         >
                             <CardHeader className="pb-3">
                                 <div className="flex items-start gap-3">

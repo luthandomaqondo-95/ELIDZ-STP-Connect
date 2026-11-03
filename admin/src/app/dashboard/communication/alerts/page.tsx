@@ -69,12 +69,9 @@ export default function SendAlertsPage() {
 
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
-            <DashboardPageHeader title="Send Alerts" icon={<BellRing className="h-5 w-5" />} />
-            <p className="max-w-3xl text-sm italic text-muted-foreground">
-                Broadcast important ELIDZ announcements, maintenance notices, and urgent operational updates to the right audience in real time.
-            </p>
+            <DashboardPageHeader title="Send Alerts" description="Push an announcement to app users by audience." icon={<BellRing className="h-5 w-5" />} />
             <div>
-                <Card className="w-full min-h-[calc(100vh-8rem)] rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+                <Card className="w-full min-h-[calc(100vh-8rem)] rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                     <CardHeader>
                         <CardTitle>Broadcast Alert</CardTitle>
                         <CardDescription>
@@ -88,7 +85,7 @@ export default function SendAlertsPage() {
                                 placeholder="Select audience"
                                 value={form.targetAudience}
                                 onValueChange={update("targetAudience")}
-                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                             >
                                 <SelectItem value="all">All Users</SelectItem>
                                 <SelectItem value="entrepreneurs">Entrepreneurs Only</SelectItem>
@@ -100,7 +97,7 @@ export default function SendAlertsPage() {
                                 placeholder="Select type"
                                 value={form.type}
                                 onValueChange={update("type")}
-                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                             >
                                 <SelectItem value="info">Information</SelectItem>
                                 <SelectItem value="warning">Warning</SelectItem>
@@ -116,7 +113,7 @@ export default function SendAlertsPage() {
                             value={form.title}
                             onChange={(e) => update("title")(e.target.value)}
                             maxLength={120}
-                            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                         />
 
                         <FloatingLabelTextarea
@@ -125,7 +122,7 @@ export default function SendAlertsPage() {
                             placeholder="Type your message here..."
                             value={form.message}
                             onChange={(e) => update("message")(e.target.value)}
-                            className="min-h-[140px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                            className="min-h-[140px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                         />
 
                         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -134,7 +131,7 @@ export default function SendAlertsPage() {
                             <div className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 Delivery Tips
                             </div>
-                            <div className="text-sm space-y-2 rounded-2xl bg-gradient-to-br from-orange-100 via-amber-100 to-rose-100 p-3 sm:p-4 text-orange-900 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)] dark:from-orange-900/30 dark:via-amber-900/25 dark:to-rose-900/25 dark:text-orange-100 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.85)]">
+                            <div className="text-sm space-y-2 rounded-2xl bg-gradient-to-br from-orange-100 via-amber-100 to-rose-100 p-3 sm:p-4 text-orange-900 shadow-raised dark:from-orange-900/30 dark:via-amber-900/25 dark:to-rose-900/25 dark:text-orange-100">
                                 <p>• Keep alerts short and action-oriented for faster response.</p>
                                 <p>• Use Critical only for urgent incidents to avoid alert fatigue.</p>
                                 <p>• Include clear time windows and contact details when relevant.</p>
@@ -151,7 +148,7 @@ export default function SendAlertsPage() {
                             type="button"
                             disabled={sending}
                             onClick={() => { setForm(EMPTY_ALERT); setError(null) }}
-                            className="h-10 rounded-3xl border-0 bg-red-600 px-5 font-semibold text-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] hover:bg-red-700 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)] dark:bg-red-700 dark:hover:bg-red-800"
+                            className="h-10 rounded-3xl border-0 bg-red-600 px-5 font-semibold text-white shadow-raised hover:bg-red-700 dark:bg-red-700 dark:hover:bg-red-800"
                         >
                             Cancel
                         </Button>

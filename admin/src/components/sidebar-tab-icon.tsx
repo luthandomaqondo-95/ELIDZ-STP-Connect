@@ -7,17 +7,17 @@ import { cn } from "@/lib/utils"
 // Raised tab: top highlight, darker bottom edge and layered drop shadows. The selected tab looks pressed in.
 const SIDEBAR_TAB_CLASS = [
   "border-0 bg-white",
-  "shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-3px_6px_-2px_rgba(15,23,42,0.14),0_1px_1px_rgba(15,23,42,0.18),0_3px_5px_-1px_rgba(15,23,42,0.22),0_10px_18px_-8px_rgba(15,23,42,0.5)]",
-  "hover:-translate-y-px hover:bg-white hover:text-sidebar-foreground hover:shadow-[inset_0_1px_0_rgba(255,255,255,1),inset_0_-3px_6px_-2px_rgba(15,23,42,0.14),0_2px_2px_rgba(15,23,42,0.18),0_6px_10px_-2px_rgba(15,23,42,0.25),0_16px_24px_-10px_rgba(15,23,42,0.55)]",
-  "active:translate-y-px active:bg-slate-100 active:shadow-[inset_0_2px_5px_rgba(15,23,42,0.22),inset_0_1px_2px_rgba(15,23,42,0.16),0_1px_0_rgba(255,255,255,0.9)]",
+  "shadow-field",
+  "hover:-translate-y-px hover:bg-white hover:text-sidebar-foreground hover:shadow-field",
+  "active:translate-y-px active:bg-slate-100 active:shadow-field",
   "data-[active=true]:ring-2 data-[active=true]:ring-orange-400/80 dark:data-[active=true]:ring-orange-400/70",
-  "data-[active=true]:shadow-[inset_0_2px_5px_rgba(15,23,42,0.22),inset_0_1px_2px_rgba(15,23,42,0.16),0_1px_0_rgba(255,255,255,0.9)]",
-  "data-[active=true]:hover:translate-y-0 data-[active=true]:hover:shadow-[inset_0_2px_5px_rgba(15,23,42,0.22),inset_0_1px_2px_rgba(15,23,42,0.16),0_1px_0_rgba(255,255,255,0.9)]",
-  "dark:bg-slate-800 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.1),inset_0_12px_14px_-10px_rgba(255,255,255,0.08),inset_0_-3px_6px_-2px_rgba(0,0,0,0.5),0_1px_1px_rgba(0,0,0,0.6),0_3px_5px_-1px_rgba(0,0,0,0.6),0_10px_20px_-8px_rgba(0,0,0,0.95)]",
-  "dark:hover:bg-slate-700 dark:hover:text-sidebar-foreground dark:hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.12),inset_0_12px_14px_-10px_rgba(255,255,255,0.1),inset_0_-3px_6px_-2px_rgba(0,0,0,0.5),0_2px_2px_rgba(0,0,0,0.6),0_6px_10px_-2px_rgba(0,0,0,0.7),0_16px_26px_-10px_rgba(0,0,0,1)]",
-  "dark:active:bg-slate-900 dark:active:shadow-[inset_0_2px_6px_rgba(0,0,0,0.85),inset_0_1px_2px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]",
-  "dark:data-[active=true]:shadow-[inset_0_2px_6px_rgba(0,0,0,0.85),inset_0_1px_2px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]",
-  "dark:data-[active=true]:hover:shadow-[inset_0_2px_6px_rgba(0,0,0,0.85),inset_0_1px_2px_rgba(0,0,0,0.7),0_1px_0_rgba(255,255,255,0.06)]",
+  "data-[active=true]:shadow-field",
+  "data-[active=true]:hover:translate-y-0 data-[active=true]:hover:shadow-field",
+  "dark:bg-slate-800",
+  "dark:hover:bg-slate-700 dark:hover:text-sidebar-foreground",
+  "dark:active:bg-slate-900",
+  "",
+  "",
   "group-data-[collapsible=icon]:-ml-10 group-data-[collapsible=icon]:translate-y-0! group-data-[collapsible=icon]:bg-transparent! group-data-[collapsible=icon]:shadow-none! group-data-[collapsible=icon]:ring-0!",
 ].join(" ")
 
@@ -139,19 +139,19 @@ export function SidebarTabIcon({
 }: SidebarTabIconProps) {
   const classes = cn(
     "relative z-10 flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full outline-hidden transition-[box-shadow,translate] duration-200",
-    "bg-[radial-gradient(circle_at_32%_28%,#ffffff_0%,#f4f6f9_45%,#d5dbe4_100%)] shadow-[inset_0_1px_1px_rgba(255,255,255,1),inset_0_-2px_4px_rgba(15,23,42,0.2),0_1px_1px_rgba(15,23,42,0.25),0_3px_6px_-1px_rgba(15,23,42,0.35),0_8px_14px_-6px_rgba(15,23,42,0.5)]",
-    "hover:-translate-y-px hover:shadow-[inset_0_1px_1px_rgba(255,255,255,1),inset_0_-2px_4px_rgba(15,23,42,0.2),0_2px_2px_rgba(15,23,42,0.25),0_5px_9px_-1px_rgba(15,23,42,0.35),0_12px_18px_-6px_rgba(15,23,42,0.55)]",
-    "active:translate-y-px active:shadow-[inset_0_2px_4px_rgba(15,23,42,0.25),inset_0_-1px_1px_rgba(255,255,255,0.8),0_1px_1px_rgba(15,23,42,0.2)]",
-    "dark:bg-[radial-gradient(circle_at_32%_28%,#4b5b70_0%,#1e293b_55%,#0b1220_100%)] dark:shadow-[inset_0_1px_1px_rgba(255,255,255,0.18),inset_0_-2px_4px_rgba(0,0,0,0.6),0_1px_1px_rgba(0,0,0,0.7),0_3px_6px_-1px_rgba(0,0,0,0.7),0_8px_16px_-6px_rgba(0,0,0,0.95)]",
-    "dark:hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.22),inset_0_-2px_4px_rgba(0,0,0,0.6),0_2px_2px_rgba(0,0,0,0.7),0_5px_9px_-1px_rgba(0,0,0,0.75),0_12px_20px_-6px_rgba(0,0,0,1)]",
-    "dark:active:shadow-[inset_0_2px_5px_rgba(0,0,0,0.8),inset_0_-1px_1px_rgba(255,255,255,0.08),0_1px_1px_rgba(0,0,0,0.6)]",
+    "bg-[radial-gradient(circle_at_32%_28%,#ffffff_0%,#f4f6f9_45%,#d5dbe4_100%)] shadow-field",
+    "hover:-translate-y-px hover:shadow-field",
+    "active:translate-y-px active:shadow-field",
+    "dark:bg-[radial-gradient(circle_at_32%_28%,#4b5b70_0%,#1e293b_55%,#0b1220_100%)]",
+    "",
+    "",
     "group-data-[collapsible=icon]:pointer-events-none",
     active && "ring-2 ring-orange-400/80 dark:ring-orange-400/70",
     sidebarTabIconColor(name),
     className
   )
   const glyph = (
-    <Icon className="size-4 drop-shadow-[0_1.5px_1px_rgba(0,0,0,0.3)] dark:drop-shadow-[0_1.5px_1px_rgba(0,0,0,0.8)]" strokeWidth={2.25} />
+    <Icon className="size-4 drop-shadow-chip dark:drop-shadow-chip" strokeWidth={2.25} />
   )
 
   if (href) {

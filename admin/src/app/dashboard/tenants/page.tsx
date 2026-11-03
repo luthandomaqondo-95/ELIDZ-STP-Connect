@@ -17,6 +17,7 @@ export default async function TenantsPage() {
     <div className="flex flex-1 flex-col gap-4 pt-0">
       <DashboardPageHeader
         title="Tenants"
+        description="Tenants and partners shown in the app's directory and opportunity publisher."
         icon={<Building2 className="h-5 w-5" />}
         action={
           <Link href="/dashboard/tenants/create">
@@ -24,10 +25,6 @@ export default async function TenantsPage() {
           </Link>
         }
       />
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
-        Manage ELIDZ STP tenants and partners shown in the mobile app Tenants directory and
-        opportunity publisher.
-      </p>
       <TenantsList tenants={(tenants || []) as TenantRecord[]} />
     </div>
   )

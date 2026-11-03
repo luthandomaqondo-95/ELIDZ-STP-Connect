@@ -38,6 +38,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -88,7 +89,7 @@ function PublishedItemsListCard<T>({
   const visibleItems = filteredItems.slice(startIndex, startIndex + itemsPerPage)
 
   return (
-    <Card className="rounded-3xl border-0 bg-white/90 text-slate-900 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:text-slate-100 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+    <Card className="rounded-3xl border-0 bg-white/90 text-slate-900 shadow-card backdrop-blur-sm dark:bg-slate-900/75 dark:text-slate-100">
       <CardHeader className="space-y-4">
         <CardTitle className="text-lg text-slate-900 dark:text-slate-100">{title}</CardTitle>
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -274,8 +275,8 @@ export function NewsPublisher() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
           <CardHeader>
             <CardTitle>Write Article</CardTitle>
             <CardDescription>
@@ -409,20 +410,20 @@ export function NewsPublisher() {
               required
             />
           </CardContent>
-        </Card>
-
-        <div className="flex w-full flex-col gap-4 lg:w-[380px]">
-          <div className="flex justify-end">
+          <CardFooter className="justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
             <Button
               type="submit"
               disabled={loading}
-              className="h-10 rounded-3xl border border-orange-200/60 bg-orange-100/80 px-6 text-sm text-orange-800 shadow-sm hover:bg-orange-200/80 dark:border-orange-800/40 dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
+              className="h-10 rounded-full bg-[#002147] px-6 text-sm font-semibold text-white shadow-raised hover:bg-[#0a2f5c] dark:bg-orange-500 dark:hover:bg-orange-400"
             >
               {loading ? "Publishing..." : "Publish News"}
             </Button>
-          </div>
+          </CardFooter>
+        </Card>
 
-          <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+        <div className="flex w-full flex-col gap-4 xl:w-[380px]">
+
+          <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
             <CardHeader>
               <CardTitle>Mobile Preview</CardTitle>
               <CardDescription>
@@ -626,8 +627,8 @@ export function EventPublisher() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
           <CardHeader>
             <CardTitle>Create Event</CardTitle>
             <CardDescription>
@@ -699,20 +700,20 @@ export function EventPublisher() {
               required
             />
           </CardContent>
-        </Card>
-
-        <div className="flex w-full flex-col gap-4 lg:w-[380px]">
-          <div className="flex justify-end">
+          <CardFooter className="justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
             <Button
               type="submit"
               disabled={loading}
-              className="h-10 rounded-3xl border border-orange-200/60 bg-orange-100/80 px-6 text-sm text-orange-800 shadow-sm hover:bg-orange-200/80 dark:border-orange-800/40 dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
+              className="h-10 rounded-full bg-[#002147] px-6 text-sm font-semibold text-white shadow-raised hover:bg-[#0a2f5c] dark:bg-orange-500 dark:hover:bg-orange-400"
             >
               {loading ? "Publishing..." : "Publish Event"}
             </Button>
-          </div>
+          </CardFooter>
+        </Card>
 
-          <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+        <div className="flex w-full flex-col gap-4 xl:w-[380px]">
+
+          <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
             <CardHeader>
               <CardTitle>Mobile Preview</CardTitle>
               <CardDescription>
@@ -845,7 +846,7 @@ export function PublishedNewsList({ items }: { items: PublishedNewsItem[] }) {
         return (
           <article
             key={item.id}
-            className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-white/90 p-5 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
+            className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-white/90 p-5 shadow-card backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
           >
             <div className="mb-2 flex items-start justify-between gap-3">
               <h3 className="line-clamp-3 text-xl font-semibold leading-tight text-slate-900 dark:text-slate-100">
@@ -944,7 +945,7 @@ export function PublishedEventsList({ items }: { items: PublishedEventItem[] }) 
         return (
           <article
             key={item.id}
-            className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-white/90 p-5 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
+            className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-white/90 p-5 shadow-card backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
           >
             <div className="mb-3 flex items-start justify-between gap-3">
               <h3 className="line-clamp-2 text-lg font-semibold leading-tight text-slate-900 dark:text-slate-100">

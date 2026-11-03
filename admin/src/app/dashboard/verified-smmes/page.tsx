@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { AnimatedTable } from "@/components/animated-table"
+import { TableCell } from "@/components/ui/table"
+import { FILTER_ROW_CLASS } from "@/lib/utils"
 import { AnimatedDashboardButton } from "@/components/animated-dashboard-button"
 import { DashboardPageHeader } from "@/components/dashboard-page-header"
 import { Search, BadgeCheck } from "lucide-react"
@@ -43,14 +45,11 @@ export default function VerifiedSmmePage() {
         setDetailsDialogOpen(true)
     }
 
-    if (loading) {
-        return <div className="flex items-center justify-center h-64">Loading SMMEs...</div>
-    }
-
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
             <DashboardPageHeader
                 title="Verified SMMEs"
+                description="Businesses whose documents have been checked."
                 icon={<BadgeCheck className="h-5 w-5" />}
             />
 
@@ -62,7 +61,7 @@ export default function VerifiedSmmePage() {
                         placeholder="Search SMMEs..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="h-11 rounded-2xl border-orange-200/60 bg-white/80 pl-10 shadow-sm dark:bg-slate-900/60 dark:border-orange-800/40"
+                        className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-raised dark:bg-slate-900/60"
                     />
                 </div>
                 <div className="relative w-full max-w-md">
@@ -75,14 +74,14 @@ export default function VerifiedSmmePage() {
                         </span>
                     </div>
                 </div>
-                <div className="flex flex-wrap gap-2">
+                <div className={FILTER_ROW_CLASS}>
                     {["All", "Verified", "Pending"].map((status) => (
                         <Button
                             key={status}
                             variant="ghost"
                             size="sm"
                             onClick={() => setStatusFilter(status)}
-                            className={`h-9 rounded-3xl px-4 border-0 shadow-none transition-all ${
+                            className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-raised transition-all hover:-translate-y-0.5 hover:shadow-card ${
                                 statusFilter === status
                                     ? "bg-orange-500 text-white hover:bg-orange-500/90"
                                     : SMME_FILTER_COLORS[status]
@@ -106,15 +105,16 @@ export default function VerifiedSmmePage() {
                     { header: "Actions", align: "right" },
                 ]}
                 data={filteredSmmes}
+                loading={loading}
                 emptyMessage="No SMMEs found."
                 theme="orange"
                 renderRow={(smme) => (
                     <>
-                        <td className="font-medium">{smme.name}</td>
-                        <td>{smme.email}</td>
-                        <td>{smme.role}</td>
-                        <td>{smme.organization || "-"}</td>
-                        <td>
+                        <TableCell className="font-medium">{smme.name}</TableCell>
+                        <TableCell className="max-w-[240px] truncate" title={smme.email}>{smme.email}</TableCell>
+                        <TableCell>{smme.role}</TableCell>
+                        <TableCell>{smme.organization || "-"}</TableCell>
+                        <TableCell>
                             {(() => {
                                 const isVerified = smme.verification_status === "verified"
                                 const isSuspended = smme.verification_status === "suspended"
@@ -134,8 +134,8 @@ export default function VerifiedSmmePage() {
                                     </Badge>
                                 )
                             })()}
-                        </td>
-                        <td className="text-right">
+                        </TableCell>
+                        <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
                                 <Button
                                     variant="outline"
@@ -156,7 +156,7 @@ export default function VerifiedSmmePage() {
                                     {updatingId === smme.id ? "Updating..." : (smme.verification_status === 'verified' ? "Revoke" : "Verify")}
                                 </Button>
                             </div>
-                        </td>
+                        </TableCell>
                     </>
                 )}
             />

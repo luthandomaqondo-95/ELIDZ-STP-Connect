@@ -131,12 +131,8 @@ export default async function AdminActivityPage({
 
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
-      <DashboardPageHeader title="Admin Activity" icon={<Activity className="h-5 w-5" />} />
-      <p className="max-w-4xl text-sm italic text-muted-foreground">
-        Timeline of important admin actions that automatically alert Super Admins.
-      </p>
-
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <DashboardPageHeader title="Admin Activity" description="Important admin actions, which also alert Super Admins." icon={<Activity className="h-5 w-5" />} />
+      <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
         <CardHeader className="pb-2">
           <CardTitle>Filters</CardTitle>
         </CardHeader>
@@ -164,7 +160,7 @@ export default async function AdminActivityPage({
         </CardContent>
       </Card>
 
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
         <CardHeader className="pb-2">
           <CardTitle>Recent Activity ({filteredByAdmin.length})</CardTitle>
         </CardHeader>

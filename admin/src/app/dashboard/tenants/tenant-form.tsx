@@ -109,7 +109,7 @@ export function TenantForm({ mode, tenantId, initialValues, facilities }: Tenant
   }
 
   return (
-    <Card className="w-full rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+    <Card className="w-full rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
       <CardHeader>
         <CardTitle className="text-xl">
           {mode === "create" ? "Tenant Details" : "Edit Tenant"}

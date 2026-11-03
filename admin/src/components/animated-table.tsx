@@ -108,13 +108,13 @@ export function AnimatedTable({
   return (
     <div
       className={cn(
-        "rounded-3xl border-0 bg-gradient-to-br overflow-hidden shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]",
+        "rounded-3xl border-0 bg-gradient-to-br overflow-hidden shadow-card",
         themeClass.border,
         themeClass.bg
       )}
     >
-      <div className="w-full overflow-x-auto md:overflow-visible">
-        <div className="min-w-[700px] md:min-w-0">
+      <div className="w-full overflow-x-auto">
+        <div className="min-w-[700px]">
           <Table>
         <TableHeader>
           <TableRow

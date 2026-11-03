@@ -151,9 +151,9 @@ export default async function Page({
             </div>
         )}
         {/* Welcome banner */}
-        <div className="rounded-3xl bg-gradient-to-r from-slate-800 via-orange-200/15 to-cyan-900 text-white shadow-[0_18px_40px_-12px_rgba(0,0,0,0.6),0_6px_14px_rgba(0,0,0,0.3)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)] px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
+        <div className="rounded-3xl bg-gradient-to-r from-slate-800 via-orange-200/15 to-cyan-900 text-white shadow-card px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
             <div className="flex items-center gap-4">
-                <div className="relative h-12 w-12 overflow-hidden rounded-full shadow-[0_6px_14px_-2px_rgba(0,0,0,0.6)]">
+                <div className="relative h-12 w-12 overflow-hidden rounded-full shadow-raised">
                     <Image
                         src="/user.jpg"
                         alt="Profile"
@@ -190,13 +190,10 @@ export default async function Page({
 
         <div className="space-y-3">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            <p className="col-span-full text-sm italic text-muted-foreground">
-                Track user growth, understand role distribution, and see where users are most active across ELIDZ.
-            </p>
-            <Card className="gap-2 py-4 rounded-3xl border-0 bg-blue-50/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] dark:bg-blue-900/20 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+            <Card className="gap-2 py-4 rounded-3xl border-0 bg-blue-50/90 shadow-card dark:bg-blue-900/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-[0_6px_14px_-2px_rgba(0,0,0,0.45)] bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200 dark:shadow-[0_6px_16px_-2px_rgba(0,0,0,0.85)]">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-raised bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">
                         <UsersRound className="h-4 w-4" />
                     </div>
                 </CardHeader>
@@ -205,10 +202,10 @@ export default async function Page({
                     <p className="text-xs text-muted-foreground">{userTrendText}</p>
                 </CardContent>
             </Card>
-            <Card className="gap-2 py-4 rounded-3xl border-0 bg-amber-50/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] dark:bg-amber-900/20 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+            <Card className="gap-2 py-4 rounded-3xl border-0 bg-amber-50/90 shadow-card dark:bg-amber-900/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Active Opportunities</CardTitle>
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-[0_6px_14px_-2px_rgba(0,0,0,0.45)] bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200 dark:shadow-[0_6px_16px_-2px_rgba(0,0,0,0.85)]">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-raised bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200">
                         <BriefcaseBusiness className="h-4 w-4" />
                     </div>
                 </CardHeader>
@@ -217,10 +214,10 @@ export default async function Page({
                     <p className="text-xs text-muted-foreground">+{newOpportunitiesThisWeek || 0} new this week</p>
                 </CardContent>
             </Card>
-            <Card className="gap-2 py-4 rounded-3xl border-0 bg-emerald-50/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] dark:bg-emerald-900/20 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+            <Card className="gap-2 py-4 rounded-3xl border-0 bg-emerald-50/90 shadow-card dark:bg-emerald-900/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
                     <CardTitle className="text-sm font-medium">Total Visits</CardTitle>
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-[0_6px_14px_-2px_rgba(0,0,0,0.45)] bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200 dark:shadow-[0_6px_16px_-2px_rgba(0,0,0,0.85)]">
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-raised bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200">
                         <Activity className="h-4 w-4" />
                     </div>
                 </CardHeader>

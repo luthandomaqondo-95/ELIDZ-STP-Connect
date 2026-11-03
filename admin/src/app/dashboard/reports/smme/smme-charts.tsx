@@ -56,7 +56,7 @@ export function SmmeCharts({
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Verification breakdown donut */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Verification Status</CardTitle>
                     <CardDescription>
@@ -102,7 +102,7 @@ export function SmmeCharts({
             </Card>
 
             {/* Services vs Products split */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Services vs Products</CardTitle>
                     <CardDescription>
@@ -150,7 +150,7 @@ export function SmmeCharts({
             </Card>
 
             {/* Category breakdown */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Top Categories</CardTitle>
                     <CardDescription>Most common service and product categories</CardDescription>
@@ -190,7 +190,7 @@ export function SmmeCharts({
             </Card>
 
             {/* Monthly SMME registration trend */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Business Registration Trend</CardTitle>
                     <CardDescription>Monthly SMME registrations on the platform</CardDescription>

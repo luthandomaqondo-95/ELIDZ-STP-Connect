@@ -94,7 +94,7 @@ export function InviteAdminDialog({ accessLevels }: InviteAdminDialogProps) {
       <DialogTrigger asChild>
         <AnimatedDashboardButton label="+ Invite Admin" />
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[480px] rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.12)] backdrop-blur-sm dark:bg-slate-900/80 dark:shadow-[0_10px_30px_rgba(2,6,23,0.4)]">
+      <DialogContent className="sm:max-w-[480px] rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/80">
         {sent ? (
           <>
             <DialogHeader>

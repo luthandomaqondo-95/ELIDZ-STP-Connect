@@ -46,7 +46,7 @@ import {
 } from "./actions";
 
 const CARD =
-  "rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]";
+  "rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75";
 const SECTION_TITLE = "text-sm font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-300";
 
 const APP_ROLE_DESCRIPTIONS: Record<string, string> = {
@@ -100,6 +100,7 @@ export function RolesClient({
     <div className="flex flex-1 flex-col gap-5 pt-0">
       <DashboardPageHeader
         title="User Roles"
+        description="Super Admins have full access. Every other admin is on an access level that decides what they can do."
         icon={<ShieldCheck className="h-5 w-5" />}
         action={
           isSuperAdmin ? (
@@ -109,11 +110,6 @@ export function RolesClient({
           ) : undefined
         }
       />
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
-        Super Admins have full access. Every other admin is on an access level that decides what they
-        can do, so admins with different jobs can have different permissions.
-      </p>
-
       {!migrated && (
         <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-900/20 dark:text-amber-100">
           Access levels aren&apos;t set up yet: every admin currently shares one set of permissions. Run the

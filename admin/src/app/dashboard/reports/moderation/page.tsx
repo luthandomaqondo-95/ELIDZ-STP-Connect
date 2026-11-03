@@ -58,16 +58,12 @@ export default async function ModerationSafetyPage() {
         resolved: monthlyResolved[m.key] || 0,
     }))
 
-    const base = "rounded-3xl border-0 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]"
+    const base = "rounded-3xl border-0 shadow-card"
     const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-2xl"
 
     return (
         <div className="flex flex-1 flex-col gap-4 pt-0">
-            <DashboardPageHeader title="Moderation & Safety" backHref="/dashboard/reports" />
-            <p className="max-w-3xl text-sm italic text-muted-foreground">
-                Monitor the health and safety of the ELIDZ STP Connect platform. Track message report volumes, resolution rates, and the most commonly reported issues to maintain a trusted environment for users and businesses.
-            </p>
-
+            <DashboardPageHeader title="Moderation & Safety" description="Reported messages, their status and the most common reasons." backHref="/dashboard/reports" />
             {/* KPI cards */}
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
                 <Card className={`${base} bg-slate-50/90 dark:bg-slate-900/20`}>

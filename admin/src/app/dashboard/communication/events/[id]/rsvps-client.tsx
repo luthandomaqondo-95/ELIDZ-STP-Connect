@@ -30,7 +30,7 @@ export function EventRsvpsClient({ rsvps }: { rsvps: EventRsvpPerson[] }) {
   }, [rsvps, query])
 
   return (
-    <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+    <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
       <CardHeader className="space-y-4">
         <div>
           <CardTitle className="inline-flex items-center gap-2 text-xl">

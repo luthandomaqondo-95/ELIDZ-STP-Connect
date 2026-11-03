@@ -73,16 +73,12 @@ export default async function PlatformEngagementPage() {
         .select("*", { count: "exact", head: true })
         .eq("type", "Product")
 
-    const base = "rounded-3xl border-0 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]"
+    const base = "rounded-3xl border-0 shadow-card"
     const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-2xl"
 
     return (
         <div className="flex flex-1 flex-col gap-4 pt-0">
-            <DashboardPageHeader title="Platform Engagement" backHref="/dashboard/reports" />
-            <p className="max-w-3xl text-sm italic text-muted-foreground">
-                Track how users interact with ELIDZ facilities, services, and products. Identify the most visited content types and observe monthly engagement trends to inform investment and content strategy.
-            </p>
-
+            <DashboardPageHeader title="Platform Engagement" description="Visits to facilities, services and products over time." backHref="/dashboard/reports" />
             {/* KPI cards */}
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
                 <Card className={`${base} bg-indigo-50/90 dark:bg-indigo-900/20`}>

@@ -18,13 +18,9 @@ export default async function PublishNewsPage() {
     <div className="flex min-w-0 flex-1 flex-col gap-3 pt-0">
       <DashboardPageHeader
         title="Publish News"
+        description="Articles published here appear in the app's news tab."
         icon={<Newspaper className="h-5 w-5" />}
       />
-
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
-        Add mobile news updates for the ELIDZ Science and Technology Park app. Articles are saved
-        to Supabase and then shown in the app&apos;s news tab.
-      </p>
 
       <NewsPublisher />
 

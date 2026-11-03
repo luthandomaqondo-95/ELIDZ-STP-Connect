@@ -45,7 +45,7 @@ export function EngagementCharts({ trendData, typeBreakdown }: EngagementChartsP
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Monthly visit trend */}
-            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Monthly Visit Trend</CardTitle>
                     <CardDescription>
@@ -74,7 +74,7 @@ export function EngagementCharts({ trendData, typeBreakdown }: EngagementChartsP
             </Card>
 
             {/* Visit type donut */}
-            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Visits by Content Type</CardTitle>
                     <CardDescription>

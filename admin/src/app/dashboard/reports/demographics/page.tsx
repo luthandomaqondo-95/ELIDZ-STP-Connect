@@ -74,7 +74,7 @@ export default async function UserDemographicsPage() {
 
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
-            <DashboardPageHeader title="User Demographics" icon={<PieChart className="h-5 w-5" />} />
+            <DashboardPageHeader title="User Demographics" description="User growth, roles and where users are based." icon={<PieChart className="h-5 w-5" />} />
             <p className="max-w-3xl text-sm text-muted-foreground">
                 Analyze user growth, role distribution, and location trends across ELIDZ to understand where engagement is strongest.
             </p>

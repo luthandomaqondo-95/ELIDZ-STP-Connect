@@ -101,14 +101,11 @@ export default function FacilityPage() {
 
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
-            <DashboardPageHeader
+            <DashboardPageHeader description={`Virtual tour, featured sections and key information for ${facility.name}.`}
                 title={facility.name}
                 icon={<Building2 className="h-5 w-5" />}
                 action={<AnimatedDashboardButton label="Manage Facility" />}
             />
-            <p className="max-w-3xl text-sm italic text-muted-foreground">
-                Explore the {facility.name} virtual tour, featured sections, and key facility information in one place.
-            </p>
             <Tabs value={activeTab} onValueChange={setActiveTab} className="gap-3 sm:gap-4">
                 <div className="flex justify-center">
                     <TabsList className={TOGGLE_LIST_CLASS}>
@@ -117,18 +114,18 @@ export default function FacilityPage() {
                     </TabsList>
                 </div>
                 <TabsContent value="overview" className="order-2 space-y-3 sm:space-y-4">
-                     <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+                     <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                         <CardHeader className="pb-3">
                             <CardTitle>About {facility.name}</CardTitle>
                             <CardDescription className="text-sm">{facility.description}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-                                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-800/60 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]">
+                                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-raised dark:bg-slate-800/60">
                                     <h4 className="text-sm font-semibold mb-2">Location</h4>
                                     <p className="text-sm text-muted-foreground">{facility.location}</p>
                                 </div>
-                                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-800/60 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]">
+                                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-raised dark:bg-slate-800/60">
                                     <h4 className="text-sm font-semibold mb-2">Facility Type</h4>
                                     <p className="text-sm text-muted-foreground">{facility.type}</p>
                                 </div>
@@ -139,7 +136,7 @@ export default function FacilityPage() {
                 <TabsContent value="services" className="order-2 space-y-3 sm:space-y-4">
                      <div className="grid items-stretch gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {vrSections.map((section) => (
-                            <Card key={section.id} className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+                            <Card key={section.id} className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                                 <CardHeader className="pb-1">
                                     <CardTitle className="text-[15px] leading-tight">{section.title}</CardTitle>
                                 </CardHeader>
@@ -166,7 +163,7 @@ export default function FacilityPage() {
             {activeScene && (
                 <Card
                     className={cn(
-                        "order-3 gap-0 overflow-hidden rounded-3xl border-0 py-0 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]",
+                        "order-3 gap-0 overflow-hidden rounded-3xl border-0 py-0 shadow-card",
                         activeTab === "overview" && "order-1"
                     )}
                 >

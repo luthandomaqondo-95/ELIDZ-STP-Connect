@@ -54,16 +54,12 @@ export default async function OpportunitiesPipelinePage() {
         .map(([name, count]) => ({ name: name.charAt(0).toUpperCase() + name.slice(1), count }))
         .sort((a, b) => b.count - a.count)
 
-    const base = "rounded-3xl border-0 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]"
+    const base = "rounded-3xl border-0 shadow-card"
     const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-2xl"
 
     return (
         <div className="flex flex-1 flex-col gap-4 pt-0">
-            <DashboardPageHeader title="Opportunities Pipeline" backHref="/dashboard/reports" />
-            <p className="max-w-3xl text-sm italic text-muted-foreground">
-                Analyse the full opportunities funnel — from posting through to application and acceptance. Track which opportunity types attract the most interest and how the pipeline has grown over time.
-            </p>
-
+            <DashboardPageHeader title="Opportunities Pipeline" description="Applications by opportunity and status." backHref="/dashboard/reports" />
             {/* KPI cards */}
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
                 <Card className={`${base} bg-amber-50/90 dark:bg-amber-900/20`}>

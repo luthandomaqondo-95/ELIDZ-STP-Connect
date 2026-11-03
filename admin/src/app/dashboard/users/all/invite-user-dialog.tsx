@@ -58,7 +58,7 @@ export function InviteUserDialog() {
         <form onSubmit={onSubmit}>
             <div className="grid gap-3 sm:gap-4 py-4">
                 {error && (
-                    <div className="rounded-xl bg-red-50 p-2 text-sm text-red-500 shadow-[0_6px_14px_-6px_rgba(0,0,0,0.35)] dark:bg-red-950/30 dark:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.8)]">
+                    <div className="rounded-xl bg-red-50 p-2 text-sm text-red-500 shadow-raised dark:bg-red-950/30">
                         {error}
                     </div>
                 )}

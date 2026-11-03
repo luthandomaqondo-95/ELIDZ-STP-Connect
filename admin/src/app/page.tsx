@@ -76,7 +76,7 @@ export default function LandingPage() {
                             className="h-14 w-14 object-contain saturate-200 contrast-125 brightness-110"
                         />
                     </div>
-                    <h1 className="mb-0 text-3xl sm:text-4xl md:text-5xl font-semibold font-serif italic tracking-normal leading-tight drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
+                    <h1 className="mb-0 text-3xl sm:text-4xl md:text-5xl font-semibold font-serif italic tracking-normal leading-tight drop-shadow-chip">
                         <span className="text-orange-400">ELIDZ </span>
                         <span className="relative inline-block font-extrabold text-orange-100">
                             <span className="absolute inset-x-0 bottom-1/4 h-1/2 rounded-full bg-orange-400/35 blur-[10px] pointer-events-none" />

@@ -76,7 +76,7 @@ export default function FundingInfoPage() {
 
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
-            <DashboardPageHeader title="Funding Information" icon={<Banknote className="h-5 w-5" />} />
+            <DashboardPageHeader title="Funding Information" description="Funding sources available to SMMEs." icon={<Banknote className="h-5 w-5" />} />
             <p className="text-muted-foreground">
                 Available funding sources and grants for ELIDZ tenants and STP partners.
             </p>
@@ -87,7 +87,7 @@ export default function FundingInfoPage() {
                         placeholder="Search funding..."
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-900/60 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]"
+                        className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-raised dark:bg-slate-900/60"
                     />
                 </div>
                 <div className="relative w-full max-w-md">
@@ -107,7 +107,7 @@ export default function FundingInfoPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setStatusFilter(status)}
-                            className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-[0_6px_14px_-4px_rgba(0,0,0,0.4)] transition-all hover:-translate-y-0.5 hover:shadow-[0_10px_18px_-6px_rgba(0,0,0,0.5)] dark:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.85)] dark:hover:shadow-[0_10px_20px_-6px_rgba(0,0,0,0.95)] ${
+                            className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-raised transition-all hover:-translate-y-0.5 hover:shadow-card ${
                                 statusFilter === status
                                     ? "bg-orange-500 text-white hover:bg-orange-500/90"
                                     : FUND_FILTER_COLORS[status]
@@ -121,7 +121,7 @@ export default function FundingInfoPage() {
             </div>
             <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
                 {filteredFunds.map((fund) => (
-                    <Card key={fund.name} className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-3xl border-0 py-3 sm:gap-6 sm:py-6 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+                    <Card key={fund.name} className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-3xl border-0 py-3 sm:gap-6 sm:py-6 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                         <CardHeader className="gap-1.5 px-3 pb-0 sm:gap-2 sm:px-6 sm:pb-2">
                             <div className="flex flex-col-reverse items-start gap-1.5 sm:flex-row sm:justify-between sm:gap-2">
                                 <CardTitle className="line-clamp-2 text-sm leading-snug sm:line-clamp-none sm:text-lg">{fund.name}</CardTitle>
@@ -136,7 +136,7 @@ export default function FundingInfoPage() {
                         </CardHeader>
                         <CardContent className="flex flex-1 flex-col px-3 sm:px-6">
                             <div className="mb-2 flex min-w-0 items-center gap-1.5 sm:mb-4 sm:gap-2">
-                                <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100 shadow-[0_4px_10px_rgba(0,0,0,0.35)] sm:size-8 dark:bg-green-900/40 dark:shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+                                <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100 shadow-chip sm:size-8 dark:bg-green-900/40">
                                     <DollarSign className="size-3.5 text-green-600 sm:size-4" />
                                 </div>
                                 <span className="min-w-0 truncate text-sm font-semibold sm:text-base">{fund.amount}</span>

@@ -16,7 +16,7 @@ import { DASHBOARD_CARD_CLASS } from "@/lib/utils"
 export default function BillingSettingsPage() {
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
-            <DashboardPageHeader title="Billing & Model" icon={<CreditCard className="h-5 w-5" />} />
+            <DashboardPageHeader title="Billing & Model" description="Current plan and payment methods." icon={<CreditCard className="h-5 w-5" />} />
             
             <Card className={DASHBOARD_CARD_CLASS}>
                 <CardHeader>
@@ -43,9 +43,9 @@ export default function BillingSettingsPage() {
                     <CardDescription>Manage your payment details.</CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div className="flex items-center justify-between rounded-3xl bg-white/80 p-3 sm:p-4 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)] dark:bg-slate-900/60 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.85)]">
+                    <div className="flex items-center justify-between rounded-3xl bg-white/80 p-3 sm:p-4 shadow-raised dark:bg-slate-900/60">
                         <div className="flex items-center gap-4">
-                            <div className="flex h-8 w-12 items-center justify-center rounded-lg bg-slate-200 text-xs font-bold shadow-[0_4px_10px_-2px_rgba(0,0,0,0.4)] dark:bg-slate-700 dark:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.85)]">VISA</div>
+                            <div className="flex h-8 w-12 items-center justify-center rounded-lg bg-slate-200 text-xs font-bold shadow-chip dark:bg-slate-700">VISA</div>
                             <div>
                                 <p className="font-medium">•••• •••• •••• 4242</p>
                                 <p className="text-xs text-muted-foreground">Expires 12/25</p>

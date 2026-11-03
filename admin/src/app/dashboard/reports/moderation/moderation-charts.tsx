@@ -49,7 +49,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Status donut */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Reports by Status</CardTitle>
                     <CardDescription>
@@ -95,7 +95,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
             </Card>
 
             {/* Top reported reasons */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Top Report Reasons</CardTitle>
                     <CardDescription>Most common reasons users flag messages</CardDescription>
@@ -135,7 +135,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
             </Card>
 
             {/* Monthly reports vs resolved trend */}
-            <Card className="col-span-1 md:col-span-2 rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="col-span-1 md:col-span-2 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Monthly Moderation Activity</CardTitle>
                     <CardDescription>

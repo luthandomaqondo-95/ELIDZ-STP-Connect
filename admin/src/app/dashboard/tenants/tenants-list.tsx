@@ -84,13 +84,13 @@ export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75">
+        <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
             No tenants match your search.
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((tenant) => {
             const initials = (tenant.name || "T")
               .split(" ")
@@ -102,7 +102,7 @@ export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
             return (
               <Card
                 key={tenant.id}
-                className="group flex flex-col overflow-hidden rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
+                className="group flex flex-col overflow-hidden rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
               >
                 <CardHeader className="space-y-3 pb-3">
                   <div className="flex items-center gap-3">

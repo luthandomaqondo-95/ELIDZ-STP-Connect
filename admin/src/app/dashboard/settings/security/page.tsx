@@ -19,7 +19,7 @@ import { DASHBOARD_CARD_CLASS } from "@/lib/utils"
 export default function SecuritySettingsPage() {
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
-            <DashboardPageHeader title="Security Settings" icon={<Lock className="h-5 w-5" />} />
+            <DashboardPageHeader title="Security Settings" description="How admins sign in to the dashboard." icon={<Lock className="h-5 w-5" />} />
             
             <Card className={DASHBOARD_CARD_CLASS}>
                 <CardHeader>

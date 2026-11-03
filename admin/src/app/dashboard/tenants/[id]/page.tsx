@@ -87,7 +87,7 @@ export default async function TenantDetailPage({ params }: PageProps) {
       </p>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+        <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
           <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
               <Avatar className="h-16 w-16 rounded-2xl border border-border bg-white">

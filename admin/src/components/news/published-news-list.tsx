@@ -88,7 +88,7 @@ export function PublishedNewsList({ items }: PublishedNewsListProps) {
         return (
           <article
             key={item.id}
-            className="group flex h-full min-w-0 flex-col rounded-3xl bg-[#06122a] p-4 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)] sm:p-5"
+            className="group flex h-full min-w-0 flex-col rounded-3xl bg-[#06122a] p-4 shadow-card sm:p-5"
           >
             <div className="mb-2 flex flex-col-reverse items-start gap-2 min-[400px]:flex-row min-[400px]:justify-between min-[400px]:gap-3">
               <h3 className="line-clamp-3 min-w-0 break-words text-lg font-semibold leading-tight text-slate-100 sm:text-xl">

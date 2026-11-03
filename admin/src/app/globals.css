@@ -446,3 +446,30 @@
     line-height: 0.95rem !important;
   }
 }
+
+/* Elevation tokens: soft, layered shadows with a hairline edge so borderless cards still
+   separate from the page. Each token switches for dark mode on its own, so components use
+   one class (shadow-card) instead of a light/dark pair of hand-written shadows. */
+@theme inline {
+  --shadow-chip: var(--elev-chip);
+  --shadow-raised: var(--elev-raised);
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+  --shadow-field: var(--elev-field);
+}
+
+:root {
+  --elev-chip: 0 0 0 1px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.06);
+  --elev-raised: 0 0 0 1px rgb(15 23 42 / 0.05), 0 1px 2px rgb(15 23 42 / 0.05), 0 2px 8px -2px rgb(15 23 42 / 0.08);
+  --elev-card: 0 0 0 1px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.05), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  --elev-lift: 0 0 0 1px rgb(15 23 42 / 0.06), 0 2px 4px rgb(15 23 42 / 0.05), 0 16px 32px -12px rgb(15 23 42 / 0.18);
+  --elev-field: inset 0 0 0 1px rgb(15 23 42 / 0.1), inset 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.dark {
+  --elev-chip: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+  --elev-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 8px -2px rgb(0 0 0 / 0.5);
+  --elev-card: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.4), 0 12px 28px -12px rgb(0 0 0 / 0.6);
+  --elev-lift: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.4), 0 20px 36px -12px rgb(0 0 0 / 0.7);
+  --elev-field: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 2px rgb(0 0 0 / 0.3);
+}

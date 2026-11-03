@@ -28,10 +28,7 @@ async function ReportsSection() {
 export default function UserMessageReportsPage() {
   return (
     <div className="flex flex-1 flex-col gap-4 px-0 md:px-0 py-0 pt-0">
-      <DashboardPageHeader title="Message Reports" icon={<ShieldAlert className="h-5 w-5" />} />
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
-        Review user-submitted chat reports, track abuse trends, and update moderation status.
-      </p>
+      <DashboardPageHeader title="Message Reports" description="Review reported chat messages and update their moderation status." icon={<ShieldAlert className="h-5 w-5" />} />
       <Suspense fallback={<ReportsTableFallback />}>
         <ReportsSection />
       </Suspense>

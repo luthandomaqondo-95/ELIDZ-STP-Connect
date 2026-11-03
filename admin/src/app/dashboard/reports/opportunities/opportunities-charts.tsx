@@ -58,7 +58,7 @@ export function OpportunitiesCharts({
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Status donut */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Opportunity Status</CardTitle>
                     <CardDescription>
@@ -101,7 +101,7 @@ export function OpportunitiesCharts({
             </Card>
 
             {/* Opportunities by type */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>By Opportunity Type</CardTitle>
                     <CardDescription>Number of opportunities per category</CardDescription>
@@ -134,7 +134,7 @@ export function OpportunitiesCharts({
             </Card>
 
             {/* Monthly creation trend */}
-            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Monthly Creation Trend</CardTitle>
                     <CardDescription>New opportunities posted each month</CardDescription>
@@ -165,7 +165,7 @@ export function OpportunitiesCharts({
             </Card>
 
             {/* Application status breakdown */}
-            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
                 <CardHeader className="pb-2">
                     <CardTitle>Application Status Breakdown</CardTitle>
                     <CardDescription>Pending, accepted, and rejected applications</CardDescription>

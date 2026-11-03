@@ -72,16 +72,12 @@ export default async function SmmeBusinessPage() {
         businesses: monthlyRegistrations[m.key] || 0,
     }))
 
-    const base = "rounded-3xl border-0 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]"
+    const base = "rounded-3xl border-0 shadow-card"
     const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-2xl"
 
     return (
         <div className="flex flex-1 flex-col gap-4 pt-0">
-            <DashboardPageHeader title="SMME & Business Directory" backHref="/dashboard/reports" />
-            <p className="max-w-3xl text-sm italic text-muted-foreground">
-                Measure the health of the ELIDZ SMME ecosystem — verification rates, services and products by category, active listing counts, and business registration growth over time. Key indicators for investors assessing economic impact.
-            </p>
-
+            <DashboardPageHeader title="SMME & Business Directory" description="Registered businesses, verification and listings." backHref="/dashboard/reports" />
             {/* KPI cards */}
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
                 <Card className={`${base} bg-emerald-50/90 dark:bg-emerald-900/20`}>

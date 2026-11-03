@@ -45,7 +45,7 @@ export function AddSmmeDialog({ open, onOpenChange, onAddSmme }: AddSmmeDialogPr
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="sm:max-w-[560px] rounded-3xl border-0 bg-white/90 p-4 md:p-6 shadow-[0_10px_30px_rgba(2,6,23,0.12)] backdrop-blur-sm dark:bg-slate-900/80 dark:shadow-[0_10px_30px_rgba(2,6,23,0.4)]">
+            <DialogContent className="sm:max-w-[560px] rounded-3xl border-0 bg-white/90 p-4 md:p-6 shadow-card backdrop-blur-sm dark:bg-slate-900/80">
                 <form onSubmit={handleSubmit}>
                     <DialogHeader>
                         <DialogTitle>Add Verified SMME</DialogTitle>
@@ -143,7 +143,7 @@ export function SmmeDetailsDialog({ open, onOpenChange, smme }: SmmeDetailsDialo
 
     return (
         <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent className="rounded-3xl border-0 bg-white/90 p-4 md:p-6 shadow-[0_10px_30px_rgba(2,6,23,0.12)] backdrop-blur-sm dark:bg-slate-900/80 dark:shadow-[0_10px_30px_rgba(2,6,23,0.4)]">
+            <DialogContent className="rounded-3xl border-0 bg-white/90 p-4 md:p-6 shadow-card backdrop-blur-sm dark:bg-slate-900/80">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2">
                         <ShieldCheck className="h-5 w-5" />
