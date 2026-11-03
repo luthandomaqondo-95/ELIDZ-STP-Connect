@@ -21,13 +21,11 @@ import { inviteAdmin } from "./invite-actions"
 type InviteAdminDialogProps = {
   /** Access levels an invited Admin can be placed on. Empty before the migration. */
   accessLevels: string[]
-  /** Custom auth issues our own invitation links; legacy mode uses Supabase's invite email. */
-  customAuth: boolean
 }
 
 type Sent = { email: string; inviteUrl: string | null; emailSent: boolean }
 
-export function InviteAdminDialog({ accessLevels, customAuth }: InviteAdminDialogProps) {
+export function InviteAdminDialog({ accessLevels }: InviteAdminDialogProps) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -39,7 +37,7 @@ export function InviteAdminDialog({ accessLevels, customAuth }: InviteAdminDialo
   const [sent, setSent] = useState<Sent | null>(null)
   const [copied, setCopied] = useState(false)
 
-  const needsLevel = customAuth && role === "Admin"
+  const needsLevel = role === "Admin"
   const levelsMissing = needsLevel && accessLevels.length === 0
 
   function reset() {
@@ -141,9 +139,8 @@ export function InviteAdminDialog({ accessLevels, customAuth }: InviteAdminDialo
             <DialogHeader>
               <DialogTitle>Invite Admin</DialogTitle>
               <DialogDescription>
-                {customAuth
-                  ? "They'll get an email with a link to set their password. Their account is only created when they accept."
-                  : "The invitation email is sent by Supabase. Configure SMTP and redirect URLs in the Supabase dashboard."}
+                They&apos;ll get an email with a link to set their password. Their admin account is only created, and
+                only becomes active, once they accept.
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">

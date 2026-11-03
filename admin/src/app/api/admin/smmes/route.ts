@@ -92,7 +92,6 @@ export async function POST(request: NextRequest) {
         role,
         organization,
         verificationStatus: "verified",
-        allowAdminRoles: false,
       });
       invitedUserId = provisioned.userId;
     } else {

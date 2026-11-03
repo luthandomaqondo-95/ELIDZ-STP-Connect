@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache"
 import { requireSuperAdmin } from "@/lib/authz"
-import { isCustomAuthEnabled } from "@/lib/custom-auth/feature-flag"
 import { notifySuperAdminsOfAdminAction } from "@/lib/admin/super-admin-alerts"
 import {
   createAdminInvitation,
@@ -10,7 +9,6 @@ import {
   revokeAdminInvitation,
   type InviteRole,
 } from "@/lib/admin-invitations"
-import { inviteAdminUser } from "@/app/actions"
 
 type InviteResult =
   | { success: true; inviteUrl: string | null; emailSent: boolean }
@@ -20,7 +18,7 @@ function errorMessage(err: unknown, fallback: string) {
   return err instanceof Error ? err.message : fallback
 }
 
-/** Super Admin invites an admin by email. The account is created when they accept. */
+/** Super Admin invites an admin by email. The account only exists once they accept (both auth modes). */
 export async function inviteAdmin(input: {
   email: string
   name: string
@@ -32,16 +30,6 @@ export async function inviteAdmin(input: {
     actor = await requireSuperAdmin()
   } catch {
     return { success: false, error: "Only a Super Admin can invite admins." }
-  }
-
-  // Legacy Supabase Auth mode keeps the Supabase invite email flow (no access levels).
-  if (!isCustomAuthEnabled()) {
-    const fd = new FormData()
-    fd.set("email", input.email)
-    fd.set("name", input.name)
-    fd.set("role", input.role)
-    const result = await inviteAdminUser(fd)
-    return result.error ? { success: false, error: result.error } : { success: true, inviteUrl: null, emailSent: true }
   }
 
   try {

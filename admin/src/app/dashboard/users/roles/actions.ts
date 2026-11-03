@@ -225,6 +225,11 @@ export async function updateAccessLevelDescription(name: string, description: st
 export async function deleteAccessLevel(name: string): Promise<ActionResult> {
   try {
     await requirePermission("rbac.permissions.manage");
+    // role_permissions also holds the Super Admin master list and the legacy 'Admin' set;
+    // only real access levels may be deleted.
+    if (RESERVED_NAMES.has(name.trim().toLowerCase()) || !(await levelExists(name))) {
+      return { success: false, error: "That access level doesn't exist." };
+    }
     const db = createAdminClient();
 
     const { count: adminCount } = await db

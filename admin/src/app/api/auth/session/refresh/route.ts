@@ -4,6 +4,7 @@ import { jsonError, requestMeta } from "@/lib/custom-auth/request";
 import { isCustomAuthEnabled } from "@/lib/custom-auth/feature-flag";
 import { REFRESH_COOKIE, setSessionCookies, clearSessionCookies } from "@/lib/custom-auth/cookies";
 import { isAdminRole } from "@/lib/custom-auth/admin-session";
+import { safeDashboardPath } from "@/lib/custom-auth/safe-redirect";
 
 export async function POST(request: NextRequest) {
   if (!isCustomAuthEnabled()) {
@@ -47,9 +48,7 @@ export async function POST(request: NextRequest) {
  */
 export async function GET(request: NextRequest) {
   const loginUrl = new URL("/auth/login", request.url);
-  const nextParam = request.nextUrl.searchParams.get("next") ?? "/dashboard";
-  // Only allow same-origin relative paths to avoid an open redirect.
-  const next = nextParam.startsWith("/") && !nextParam.startsWith("//") ? nextParam : "/dashboard";
+  const next = safeDashboardPath(request.nextUrl.searchParams.get("next"), request.url);
 
   const refreshToken = request.cookies.get(REFRESH_COOKIE)?.value;
   if (!isCustomAuthEnabled() || !refreshToken) {

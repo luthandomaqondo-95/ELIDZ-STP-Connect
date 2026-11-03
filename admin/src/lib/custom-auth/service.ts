@@ -206,10 +206,6 @@ export async function loginWithPassword(
     throw new Error(GENERIC_AUTH_ERROR);
   }
 
-  if (isProfileSuspended(profile)) {
-    throw new Error(ACCOUNT_SUSPENDED_MESSAGE);
-  }
-
   const { data: creds } = await supabase
     .from("auth_credentials")
     .select("*")
@@ -232,10 +228,6 @@ export async function loginWithPassword(
     );
   }
 
-  if (!credentials.email_verified_at) {
-    throw new Error("Please check your email and confirm your account before logging in.");
-  }
-
   const ok = await verifyPassword(credentials.password_hash, password);
   if (!ok) {
     const failed = (credentials.failed_login_count || 0) + 1;
@@ -249,6 +241,15 @@ export async function loginWithPassword(
     }
     await supabase.from("auth_credentials").update(patch).eq("user_id", profile.id);
     throw new Error(GENERIC_AUTH_ERROR);
+  }
+
+  // Account-state messages only after the password is correct, so they can't be used to
+  // discover which emails are registered, suspended or unconfirmed.
+  if (isProfileSuspended(profile)) {
+    throw new Error(ACCOUNT_SUSPENDED_MESSAGE);
+  }
+  if (!credentials.email_verified_at) {
+    throw new Error("Please check your email and confirm your account before logging in.");
   }
 
   await supabase
@@ -599,8 +600,9 @@ export async function loginWithAppleIdToken(
 const ADMIN_ROLES = new Set(["Admin", "Super Admin"]);
 
 /**
- * Provision an invited user under custom auth (profile + credentials, must reset).
- * Does not grant Admin/Super Admin unless caller already authorized that role.
+ * Provision an invited app user under custom auth (profile + credentials, must reset).
+ * Never creates Admin/Super Admin accounts: those only come from accepted admin
+ * invitations (createInvitedAdminAccount).
  * Existing profile UUIDs are never overwritten — duplicate email fails.
  */
 export async function provisionInvitedUser(input: {
@@ -609,14 +611,13 @@ export async function provisionInvitedUser(input: {
   role: string;
   organization?: string | null;
   verificationStatus?: string | null;
-  allowAdminRoles?: boolean;
 }): Promise<{ userId: string }> {
   const email = normalizeEmail(input.email);
   const name = input.name.trim();
   if (!name) throw new Error("Name is required.");
   if (!isValidEmail(email)) throw new Error("A valid email address is required.");
 
-  if (ADMIN_ROLES.has(input.role) && !input.allowAdminRoles) {
+  if (ADMIN_ROLES.has(input.role)) {
     throw new Error("Cannot provision administrator accounts through this path.");
   }
 

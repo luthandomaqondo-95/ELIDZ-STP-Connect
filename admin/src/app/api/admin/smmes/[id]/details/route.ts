@@ -55,7 +55,7 @@ export async function GET(
 
     const allItems = items || [];
     return NextResponse.json({
-      documents: await signPrivateStorageUrls(docs || [], "document_url"),
+      documents: await signPrivateStorageUrls(docs || [], "document_url", () => id),
       products: allItems.filter((i: any) => i.type === "Product"),
       services: allItems.filter((i: any) => i.type === "Service"),
     });

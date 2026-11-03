@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseStorageUrl } from "./storage-signing";
+import { isInFolder, parseStorageUrl } from "./storage-signing";
 
 const BASE = "https://abc.supabase.co/storage/v1/object";
 
@@ -25,5 +25,19 @@ describe("parseStorageUrl", () => {
   it("returns null for non-storage URLs", () => {
     expect(parseStorageUrl("https://example.com/file.pdf")).toBeNull();
     expect(parseStorageUrl("")).toBeNull();
+  });
+});
+
+describe("isInFolder", () => {
+  it("accepts files inside the owner's folder", () => {
+    expect(isInFolder("user-1/id_doc.pdf", "user-1")).toBe(true);
+    expect(isInFolder("chat-9/user-1/file.png", "chat-9")).toBe(true);
+  });
+
+  it("rejects other folders, prefixes and traversal", () => {
+    expect(isInFolder("user-2/id_doc.pdf", "user-1")).toBe(false);
+    expect(isInFolder("user-10/id_doc.pdf", "user-1")).toBe(false);
+    expect(isInFolder("user-1/../user-2/id_doc.pdf", "user-1")).toBe(false);
+    expect(isInFolder("user-1/a.pdf", "")).toBe(false);
   });
 });

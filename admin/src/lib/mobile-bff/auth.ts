@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { getBearerToken, jsonError } from "@/lib/custom-auth/request";
 import { verifyAccessToken } from "@/lib/custom-auth/tokens";
 import { assertSessionActive } from "@/lib/custom-auth/session";
+import { isProfileSuspended } from "@/lib/account-status";
 
 export type MobileAuthContext = {
   userId: string;
@@ -32,6 +33,8 @@ export async function requireMobileAuth(
     try {
       const claims = await verifyAccessToken(token);
       await assertSessionActive(claims.sid, claims.sub);
+      const blocked = await rejectIfSuspended(claims.sub);
+      if (blocked) return blocked;
       return {
         ok: true,
         auth: {
@@ -51,6 +54,8 @@ export async function requireMobileAuth(
     if (error || !data.user?.id) {
       return { ok: false, response: jsonError("Unauthorized", 401) };
     }
+    const blocked = await rejectIfSuspended(data.user.id);
+    if (blocked) return blocked;
     return {
       ok: true,
       auth: { userId: data.user.id, source: "supabase" },
@@ -58,6 +63,21 @@ export async function requireMobileAuth(
   } catch {
     return { ok: false, response: jsonError("Unauthorized", 401) };
   }
+}
+
+/**
+ * Suspended accounts lose API access immediately, even with a still-valid token (sessions
+ * are also revoked on suspend, but auto-suspend and older tokens can outlive that).
+ */
+async function rejectIfSuspended(userId: string): Promise<{ ok: false; response: NextResponse } | null> {
+  const { data: profile } = await createAdminClient()
+    .from("profiles")
+    .select("verification_status")
+    .eq("id", userId)
+    .maybeSingle();
+  if (!profile) return { ok: false, response: jsonError("Unauthorized", 401) };
+  if (isProfileSuspended(profile)) return { ok: false, response: jsonError("Account suspended", 403) };
+  return null;
 }
 
 export function parseLimit(

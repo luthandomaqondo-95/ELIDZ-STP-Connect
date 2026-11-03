@@ -8,6 +8,7 @@ vi.mock("@/lib/custom-auth/service", () => ({
   createInvitedAdminAccount: (...args: unknown[]) => createInvitedAdminAccount(...args),
 }));
 vi.mock("@/lib/email-service", () => ({ isEmailConfigured: () => false, sendEmail: vi.fn() }));
+vi.mock("@/lib/custom-auth/feature-flag", () => ({ isCustomAuthEnabled: () => true }));
 
 const future = new Date(Date.now() + 86_400_000).toISOString();
 const past = new Date(Date.now() - 86_400_000).toISOString();

@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { signPrivateStorageUrl, signPrivateStorageUrls } from "@/lib/storage-signing";
+import { isInFolder, parseStorageUrl, signPrivateStorageUrl, signPrivateStorageUrls } from "@/lib/storage-signing";
 
 const DOC_TYPES = [
   "Business Registration",
@@ -18,7 +18,7 @@ export async function listOwnVerifications(userId: string) {
     .order("created_at", { ascending: false });
 
   if (error) throw new Error(error.message);
-  return signPrivateStorageUrls(data || [], "document_url");
+  return signPrivateStorageUrls(data || [], "document_url", () => userId);
 }
 
 export async function submitOwnVerification(
@@ -31,6 +31,12 @@ export async function submitOwnVerification(
   }
   if (!documentUrl?.trim() || documentUrl.length > 2000) {
     throw new Error("document_url is required");
+  }
+  // Only the user's own uploads: otherwise they could store someone else's document path
+  // and have the server sign it for them.
+  const stored = parseStorageUrl(documentUrl.trim());
+  if (!stored || stored.bucket !== "verification-documents" || !isInFolder(stored.path, userId)) {
+    throw new Error("document_url must be a document you uploaded");
   }
 
   const supabase = createAdminClient();
@@ -50,5 +56,5 @@ export async function submitOwnVerification(
     .single();
 
   if (error) throw new Error(error.message);
-  return signPrivateStorageUrl(data, "document_url");
+  return signPrivateStorageUrl(data, "document_url", () => userId);
 }

@@ -63,7 +63,7 @@ export async function listAdminChats(): Promise<Chat[]> {
   }
 
   const lastMessageByChat = new Map<string, Message>()
-  const recentMessages = await signPrivateStorageUrls(allMessagesResult.data ?? [], "attachment_url")
+  const recentMessages = await signPrivateStorageUrls(allMessagesResult.data ?? [], "attachment_url", (m) => String(m.chat_id))
   for (const msg of recentMessages) {
     if (!lastMessageByChat.has(msg.chat_id)) lastMessageByChat.set(msg.chat_id, msg as Message)
   }
@@ -98,7 +98,7 @@ export async function listChatMessages(chatId: string): Promise<Message[]> {
     .order("created_at", { ascending: false })
     .limit(50)
   if (error) throw new Error(error.message)
-  return ((await signPrivateStorageUrls(data ?? [], "attachment_url")) as Message[]).reverse()
+  return ((await signPrivateStorageUrls(data ?? [], "attachment_url", (m) => String(m.chat_id))) as Message[]).reverse()
 }
 
 export async function sendChatMessage(chatId: string, content: string): Promise<Message> {
@@ -116,7 +116,7 @@ export async function sendChatMessage(chatId: string, content: string): Promise<
   if (error || !data) throw new Error(error?.message || "Failed to send message")
 
   await supabase.from("chats").update({ updated_at: new Date().toISOString() }).eq("id", chatId)
-  return (await signPrivateStorageUrl(data, "attachment_url")) as Message
+  return (await signPrivateStorageUrl(data, "attachment_url", () => chatId)) as Message
 }
 
 export async function markChatRead(chatId: string): Promise<void> {

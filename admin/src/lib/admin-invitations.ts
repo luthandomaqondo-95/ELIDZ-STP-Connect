@@ -4,9 +4,11 @@ import { isEmailConfigured, sendEmail } from "@/lib/email-service";
 import { generateOpaqueToken, hashOpaqueToken } from "@/lib/custom-auth/tokens";
 import { createInvitedAdminAccount } from "@/lib/custom-auth/service";
 import { isValidEmail, normalizeEmail } from "@/lib/custom-auth/normalize";
+import { validatePasswordStrength } from "@/lib/custom-auth/password";
+import { isCustomAuthEnabled } from "@/lib/custom-auth/feature-flag";
 
 /**
- * Admin email invitations (custom auth). Nothing is created until the invitee opens the
+ * Admin email invitations (both auth modes). Nothing is created until the invitee opens the
  * link and sets a password; only the token's SHA-256 is stored. Callers authorize.
  */
 
@@ -78,7 +80,8 @@ export async function createAdminInvitation(input: {
   name: string;
   role: InviteRole;
   accessLevel: string | null;
-  invitedBy: { id: string; name: string | null };
+  /** Null only for the bootstrap invitation of the first Super Admin. */
+  invitedBy: { id: string; name: string | null } | null;
 }): Promise<InviteIssued> {
   const email = normalizeEmail(input.email);
   const name = input.name.trim();
@@ -113,7 +116,7 @@ export async function createAdminInvitation(input: {
     role: input.role,
     access_level: accessLevel,
     token_hash: hashOpaqueToken(token),
-    invited_by: input.invitedBy.id,
+    invited_by: input.invitedBy?.id ?? null,
     expires_at: expiryIso(),
   });
   if (error) {
@@ -129,7 +132,7 @@ export async function createAdminInvitation(input: {
     name,
     role: input.role,
     accessLevel,
-    inviterName: input.invitedBy.name,
+    inviterName: input.invitedBy?.name ?? null,
     url,
   }).catch((err) => {
     console.error("[admin-invitations] email failed:", err instanceof Error ? err.message : err);
@@ -245,6 +248,50 @@ export async function findInvitationByToken(token: string): Promise<InvitationLo
 }
 
 /**
+ * Supabase Auth mode (custom auth off): create the admin as a confirmed Supabase user with
+ * the chosen password. Same rule as custom auth: nothing exists until the invite is accepted.
+ */
+async function createSupabaseAuthAdminAccount(input: {
+  email: string;
+  name: string;
+  role: InviteRole;
+  accessLevel: string | null;
+  password: string;
+}): Promise<{ userId: string }> {
+  const passwordError = validatePasswordStrength(input.password);
+  if (passwordError) throw new Error(passwordError);
+  const name = input.name.trim();
+  if (!name) throw new Error("Name is required.");
+
+  const db = createAdminClient();
+  const { data: existing } = await db.from("profiles").select("id").eq("email", input.email).maybeSingle();
+  if (existing) throw new Error("This email is already registered. Sign in instead.");
+
+  const { data, error } = await db.auth.admin.createUser({
+    email: input.email,
+    password: input.password,
+    email_confirm: true,
+    user_metadata: { name },
+  });
+  if (error || !data.user) {
+    throw new Error(/already/i.test(error?.message ?? "") ? "This email is already registered. Sign in instead." : error?.message || "Couldn't create the account.");
+  }
+
+  const { error: profileError } = await db.from("profiles").insert({
+    id: data.user.id,
+    name,
+    email: input.email,
+    role: input.role,
+    admin_access_level: input.role === "Admin" ? input.accessLevel : null,
+  });
+  if (profileError) {
+    await db.auth.admin.deleteUser(data.user.id);
+    throw new Error(profileError.message);
+  }
+  return { userId: data.user.id };
+}
+
+/**
  * Accept an invitation: claim it (so it can't be used twice), then create the account.
  * If account creation fails the claim is released so the link can be retried.
  */
@@ -278,7 +325,8 @@ export async function acceptAdminInvitation(input: {
   if (!claimed) throw new Error("This invitation has already been used. Sign in instead.");
 
   try {
-    const { userId } = await createInvitedAdminAccount({
+    const createAccount = isCustomAuthEnabled() ? createInvitedAdminAccount : createSupabaseAuthAdminAccount;
+    const { userId } = await createAccount({
       email: invitation.email,
       name: input.name.trim() || invitation.name,
       role: invitation.role,

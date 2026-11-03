@@ -1,6 +1,6 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { assertChatParticipant } from "./guards";
-import { signPrivateStorageUrl, signPrivateStorageUrls } from "@/lib/storage-signing";
+import { isInFolder, parseStorageUrl, signPrivateStorageUrl, signPrivateStorageUrls } from "@/lib/storage-signing";
 
 export async function listOwnChats(userId: string, limit: number) {
   const supabase = createAdminClient();
@@ -39,7 +39,7 @@ export async function listOwnChats(userId: string, limit: number) {
 
   if (mErr) throw new Error(mErr.message);
 
-  const signedMessages = await signPrivateStorageUrls(recentMessages || [], "attachment_url");
+  const signedMessages = await signPrivateStorageUrls(recentMessages || [], "attachment_url", (m) => String(m.chat_id));
   const lastByChat = new Map<string, (typeof recentMessages)[0]>();
   for (const msg of signedMessages) {
     if (!lastByChat.has(msg.chat_id)) lastByChat.set(msg.chat_id, msg);
@@ -73,7 +73,7 @@ export async function listChatMessages(userId: string, chatId: string, limit: nu
     .limit(limit);
 
   if (error) throw new Error(error.message);
-  return (await signPrivateStorageUrls(data || [], "attachment_url")).reverse();
+  return (await signPrivateStorageUrls(data || [], "attachment_url", (m) => String(m.chat_id))).reverse();
 }
 
 export async function sendChatMessage(
@@ -91,6 +91,14 @@ export async function sendChatMessage(
     throw new Error("Message content is required");
   }
   if (text.length > 5000) throw new Error("Message too long");
+  if (attachment?.url) {
+    // Attachments must be files uploaded into this chat's folder (see uploads.ts), so a
+    // message can't be used to get another chat's or user's file signed.
+    const stored = parseStorageUrl(attachment.url);
+    if (!stored || stored.bucket !== "chat-attachments" || !isInFolder(stored.path, chatId)) {
+      throw new Error("Attachment must be a file uploaded to this chat");
+    }
+  }
 
   const supabase = createAdminClient();
   const { data, error } = await supabase
@@ -114,7 +122,7 @@ export async function sendChatMessage(
     .update({ updated_at: new Date().toISOString() })
     .eq("id", chatId);
 
-  return signPrivateStorageUrl(data, "attachment_url");
+  return signPrivateStorageUrl(data, "attachment_url", () => chatId);
 }
 
 export async function createDirectChat(userId: string, otherUserId: string) {

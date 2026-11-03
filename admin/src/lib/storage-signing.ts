@@ -17,25 +17,43 @@ export function parseStorageUrl(url: string): { bucket: string; path: string } |
   return { bucket: match[1], path: decodeURIComponent(match[2]) };
 }
 
+/** True when `path` is inside `folder` (no traversal). */
+export function isInFolder(path: string, folder: string): boolean {
+  if (!folder || path.includes("..") || path.includes("\\")) return false;
+  return path.startsWith(`${folder}/`);
+}
+
 /**
  * Return copies of `rows` with `field` replaced by a signed URL when it points into a
- * private bucket. Other values pass through unchanged. One storage call per bucket.
+ * private bucket. One storage call per bucket.
+ *
+ * `ownerFolder(row)` is the folder the file must live in (the uploader's user id for
+ * verification documents, the chat id for attachments). Rows store client-supplied URLs,
+ * so without this anyone could store another user's file path and get it signed. Private
+ * links outside the owner's folder are blanked rather than signed. Non-private values pass
+ * through unchanged.
  */
 export async function signPrivateStorageUrls<T extends Record<string, unknown>>(
   rows: T[],
-  field: keyof T & string
+  field: keyof T & string,
+  ownerFolder: (row: T) => string
 ): Promise<T[]> {
   const pathsByBucket = new Map<string, Set<string>>();
+  const rejected = new Set<T>();
   for (const row of rows) {
     const value = row[field];
     if (typeof value !== "string" || !value) continue;
     const parsed = parseStorageUrl(value);
     if (!parsed || !(PRIVATE_BUCKETS as readonly string[]).includes(parsed.bucket)) continue;
+    if (!isInFolder(parsed.path, ownerFolder(row))) {
+      rejected.add(row);
+      continue;
+    }
     const set = pathsByBucket.get(parsed.bucket) ?? new Set<string>();
     set.add(parsed.path);
     pathsByBucket.set(parsed.bucket, set);
   }
-  if (pathsByBucket.size === 0) return rows;
+  if (pathsByBucket.size === 0 && rejected.size === 0) return rows;
 
   const supabase = createAdminClient();
   const signed = new Map<string, string>(); // "bucket/path" -> signed URL
@@ -55,6 +73,7 @@ export async function signPrivateStorageUrls<T extends Record<string, unknown>>(
   );
 
   return rows.map((row) => {
+    if (rejected.has(row)) return { ...row, [field]: null };
     const value = row[field];
     if (typeof value !== "string") return row;
     const parsed = parseStorageUrl(value);
@@ -66,8 +85,9 @@ export async function signPrivateStorageUrls<T extends Record<string, unknown>>(
 /** Single-row convenience wrapper. */
 export async function signPrivateStorageUrl<T extends Record<string, unknown>>(
   row: T,
-  field: keyof T & string
+  field: keyof T & string,
+  ownerFolder: (row: T) => string
 ): Promise<T> {
-  const [signedRow] = await signPrivateStorageUrls([row], field);
+  const [signedRow] = await signPrivateStorageUrls([row], field, ownerFolder);
   return signedRow;
 }

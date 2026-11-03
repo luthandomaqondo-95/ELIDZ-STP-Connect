@@ -47,7 +47,6 @@ export async function createVerifiedSmme(data: { email: string, name: string, or
             role: data.role,
             organization: data.organization,
             verificationStatus: "verified",
-            allowAdminRoles: false,
         })
         revalidatePath('/dashboard/verified-smmes')
         return { success: true }

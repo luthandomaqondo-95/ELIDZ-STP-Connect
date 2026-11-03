@@ -5,7 +5,6 @@ import { DashboardPageHeader } from "@/components/dashboard-page-header"
 import { Users } from "lucide-react"
 import { listAdminUsers } from "@/lib/admin/users-list"
 import { getAuthedProfile } from "@/lib/authz"
-import { isCustomAuthEnabled } from "@/lib/custom-auth/feature-flag"
 import { listAccessLevelNames, listPendingAdminInvitations, type PendingInvitation } from "@/lib/admin-invitations"
 
 export const dynamic = "force-dynamic"
@@ -38,11 +37,10 @@ export default async function AllUsersPage({
     const { profile } = await getAuthedProfile()
     // Only Super Admins invite admins and see pending invitations.
     const isSuperAdmin = (profile?.role as string) === "Super Admin"
-    const customAuth = isCustomAuthEnabled()
 
     let accessLevels: string[] = []
     let invitations: PendingInvitation[] = []
-    if (isSuperAdmin && customAuth) {
+    if (isSuperAdmin) {
         ;[accessLevels, invitations] = await Promise.all([
             listAccessLevelNames(),
             listPendingAdminInvitations().catch((error) => {
@@ -59,7 +57,7 @@ export default async function AllUsersPage({
                 icon={<Users className="h-5 w-5" />}
                 action={
                     isSuperAdmin ? (
-                        <InviteAdminDialog accessLevels={accessLevels} customAuth={customAuth} />
+                        <InviteAdminDialog accessLevels={accessLevels} />
                     ) : undefined
                 }
                 backHref={selectedRole ? "/dashboard/users/roles" : undefined}

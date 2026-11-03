@@ -6,6 +6,8 @@ import { createSession } from "@/lib/custom-auth/session"
 import { ACCESS_COOKIE, REFRESH_COOKIE, sessionCookieOptions } from "@/lib/custom-auth/cookies"
 import { createAdminClient } from "@/lib/supabase/admin"
 import { rateLimit } from "@/lib/custom-auth/rate-limit"
+import { isCustomAuthEnabled } from "@/lib/custom-auth/feature-flag"
+import { createClient } from "@/lib/supabase/server"
 
 /**
  * Finish an admin invitation: create the account with the chosen password and sign in.
@@ -31,6 +33,13 @@ export async function acceptInvite(input: {
       .eq("id", userId)
       .single()
     if (!profile) return { success: false, error: "Account created. Please sign in." }
+
+    if (!isCustomAuthEnabled()) {
+      // Supabase Auth mode: sign in through the SSR client so its session cookies are set.
+      const supabase = await createClient()
+      const { error } = await supabase.auth.signInWithPassword({ email: profile.email, password: input.password })
+      return error ? { success: false, error: "Account created. Please sign in." } : { success: true }
+    }
 
     const session = await createSession(profile, {
       userAgent: h.get("user-agent"),
