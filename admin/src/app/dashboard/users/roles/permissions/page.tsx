@@ -1,39 +1,42 @@
 import { DashboardPageHeader } from "@/components/dashboard-page-header"
-import { roleHasPermission } from "@/lib/authz"
+import { getAuthedProfile, permissionSetFor, currentUserHasPermission } from "@/lib/authz"
 import { PermissionsClient } from "./permissions-client"
-import { getAllPermissions, getAllRolePermissions, getCurrentAdminRole } from "../actions"
+import { getAllPermissions, getRolesOverview } from "../actions"
 
 export default async function ManagePermissionsPage({
   searchParams,
 }: {
-  searchParams: Promise<{ role?: string }>
+  searchParams: Promise<{ level?: string }>
 }) {
-  const { role } = await searchParams
-  const actorRole = await getCurrentAdminRole()
+  const { level } = await searchParams
 
-  // Editing needs rbac.permissions.manage (saveRolePermissions enforces this too).
-  if (!(await roleHasPermission(actorRole, "rbac.permissions.manage"))) {
+  // Editing needs rbac.permissions.manage (saveAccessLevelPermissions enforces this too).
+  if (!(await currentUserHasPermission("rbac.permissions.manage"))) {
     return (
       <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
         <DashboardPageHeader title="Manage Permissions" backHref="/dashboard/users/roles" className="pb-2" />
         <p className="max-w-3xl text-sm text-muted-foreground">
-          You can view roles, but you don&apos;t have permission to change role permissions.
+          You can view access levels, but you don&apos;t have permission to change them.
         </p>
       </div>
     )
   }
 
-  const [allPermissions, initialRolePermissions] = await Promise.all([
+  const [{ profile }, overview, allPermissions] = await Promise.all([
+    getAuthedProfile(),
+    getRolesOverview(),
     getAllPermissions(),
-    getAllRolePermissions(),
   ])
+  const role = String(profile?.role ?? "")
 
   return (
     <PermissionsClient
-      selectedRole={role}
-      currentUserRole={actorRole}
+      levels={overview.levels.map((l) => l.name)}
+      selectedLevel={level}
+      actorLevel={role === "Super Admin" ? null : permissionSetFor(role, profile)}
+      isSuperAdmin={role === "Super Admin"}
       allPermissions={allPermissions}
-      initialRolePermissions={initialRolePermissions}
+      initialPermissions={Object.fromEntries(overview.levels.map((l) => [l.name, l.permissions]))}
     />
   )
 }

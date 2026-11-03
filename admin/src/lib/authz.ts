@@ -59,15 +59,48 @@ const loadRolePermissions = cache(async (role: string): Promise<ReadonlySet<stri
   return new Set((data ?? []).map((row) => String(row.permission_key)));
 });
 
-/** Super Admin always has every permission, so nobody can lock themselves out. */
-export async function roleHasPermission(role: string, permission: Permission): Promise<boolean> {
-  if (role === "Super Admin") return true;
-  return (await loadRolePermissions(role)).has(permission);
+/** Legacy shared permission set for every Admin, used until access levels are migrated. */
+const LEGACY_ADMIN_PERMISSION_SET = "Admin";
+
+/**
+ * Which role_permissions set applies to this user. Admins use their access level
+ * (profiles.admin_access_level); an Admin without a level gets nothing. Before the access
+ * level migration the column doesn't exist, so fall back to the shared 'Admin' set.
+ */
+export function permissionSetFor(role: string, profile: Record<string, unknown> | null): string | null {
+  if (role !== "Admin") return role;
+  if (profile && "admin_access_level" in profile) {
+    const level = profile.admin_access_level;
+    return typeof level === "string" && level ? level : null;
+  }
+  return LEGACY_ADMIN_PERMISSION_SET;
 }
 
-/** All permission keys for a role (Super Admin: every key in the master list). */
-export async function getRolePermissions(role: string): Promise<string[]> {
-  return Array.from(await loadRolePermissions(role === "Super Admin" ? "Super Admin" : role));
+/** Super Admin always has every permission, so nobody can lock themselves out. */
+export async function actorHasPermission(
+  role: string,
+  profile: Record<string, unknown> | null,
+  permission: Permission
+): Promise<boolean> {
+  if (role === "Super Admin") return true;
+  const set = permissionSetFor(role, profile);
+  return set ? (await loadRolePermissions(set)).has(permission) : false;
+}
+
+/** All permission keys this user has (Super Admin: every key in the master list). */
+export async function getActorPermissions(
+  role: string,
+  profile: Record<string, unknown> | null
+): Promise<string[]> {
+  const set = role === "Super Admin" ? "Super Admin" : permissionSetFor(role, profile);
+  return set ? Array.from(await loadRolePermissions(set)) : [];
+}
+
+/** Whether the signed-in user has `permission` (false when signed out). */
+export async function currentUserHasPermission(permission: Permission): Promise<boolean> {
+  const { user, profile } = await getAuthedProfile();
+  if (!user) return false;
+  return actorHasPermission(String(profile?.role ?? ""), profile, permission);
 }
 
 export type AuthedProfileResult = {
@@ -205,7 +238,7 @@ export async function requirePagePermission(permission: Permission) {
   const { user, profile } = await getAuthedProfile();
   if (!user) redirect("/auth/login");
   const role = String(profile?.role ?? "");
-  if (!isAdminRole(role) || !(await roleHasPermission(role, permission))) {
+  if (!isAdminRole(role) || !(await actorHasPermission(role, profile, permission))) {
     redirect("/dashboard?error=forbidden");
   }
 }
@@ -213,7 +246,7 @@ export async function requirePagePermission(permission: Permission) {
 /** Server-action guard: an admin whose role holds `permission`. Throws "Forbidden" otherwise. */
 export async function requirePermission(permission: Permission) {
   const auth = await requireAdmin();
-  if (!(await roleHasPermission(auth.role, permission))) {
+  if (!(await actorHasPermission(auth.role, auth.profile, permission))) {
     throw new Error("Forbidden");
   }
   return auth;
@@ -239,7 +272,7 @@ export async function requireAdminApi(
   if (!allowed) {
     return { ok: false, response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
   }
-  if (options.permission && !(await roleHasPermission(role, options.permission))) {
+  if (options.permission && !(await actorHasPermission(role, profile, options.permission))) {
     return {
       ok: false,
       response: NextResponse.json(

@@ -182,7 +182,7 @@ describe("session cookie helpers", () => {
   });
 });
 
-describe("roleHasPermission", () => {
+describe("actorHasPermission / permissionSetFor", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.resetModules();
@@ -196,21 +196,42 @@ describe("roleHasPermission", () => {
 
   it("grants Super Admin everything without reading the table", async () => {
     const eq = mockRolePermissions({ data: [], error: null });
-    const { roleHasPermission } = await import("./authz");
-    await expect(roleHasPermission("Super Admin", "users.delete")).resolves.toBe(true);
+    const { actorHasPermission } = await import("./authz");
+    await expect(actorHasPermission("Super Admin", null, "users.delete")).resolves.toBe(true);
     expect(eq).not.toHaveBeenCalled();
   });
 
-  it("checks other roles against role_permissions", async () => {
-    mockRolePermissions({ data: [{ permission_key: "users.view" }], error: null });
-    const { roleHasPermission } = await import("./authz");
-    await expect(roleHasPermission("Admin", "users.view")).resolves.toBe(true);
-    await expect(roleHasPermission("Admin", "users.delete")).resolves.toBe(false);
+  it("checks an Admin against their access level", async () => {
+    const eq = mockRolePermissions({ data: [{ permission_key: "content.news.manage" }], error: null });
+    const { actorHasPermission } = await import("./authz");
+    const profile = { role: "Admin", admin_access_level: "Content Manager" };
+    await expect(actorHasPermission("Admin", profile, "content.news.manage")).resolves.toBe(true);
+    await expect(actorHasPermission("Admin", profile, "users.view")).resolves.toBe(false);
+    expect(eq).toHaveBeenCalledWith("role", "Content Manager");
+  });
+
+  it("gives an Admin with no access level nothing", async () => {
+    const eq = mockRolePermissions({ data: [{ permission_key: "users.view" }], error: null });
+    const { actorHasPermission } = await import("./authz");
+    await expect(
+      actorHasPermission("Admin", { role: "Admin", admin_access_level: null }, "users.view")
+    ).resolves.toBe(false);
+    expect(eq).not.toHaveBeenCalled();
+  });
+
+  it("falls back to the shared Admin set before the access level migration", async () => {
+    const { permissionSetFor } = await import("./authz");
+    expect(permissionSetFor("Admin", { role: "Admin" })).toBe("Admin");
+    expect(permissionSetFor("Admin", { role: "Admin", admin_access_level: "Content Manager" })).toBe(
+      "Content Manager"
+    );
   });
 
   it("denies when the permissions table can't be read", async () => {
     mockRolePermissions({ data: null, error: { message: "boom" } });
-    const { roleHasPermission } = await import("./authz");
-    await expect(roleHasPermission("Admin", "users.view")).resolves.toBe(false);
+    const { actorHasPermission } = await import("./authz");
+    await expect(
+      actorHasPermission("Admin", { role: "Admin", admin_access_level: "General Admin" }, "users.view")
+    ).resolves.toBe(false);
   });
 });

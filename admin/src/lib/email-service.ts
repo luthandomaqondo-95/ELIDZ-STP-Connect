@@ -32,6 +32,11 @@ function mobileVerifyDeepLink(token: string): string {
   return `${web}/auth/email-confirmed?token=${encodeURIComponent(token)}`;
 }
 
+/** Whether SMTP is configured; sendEmail silently skips sending otherwise. */
+export function isEmailConfigured(): boolean {
+  return Boolean(process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASSWORD);
+}
+
 export async function sendEmail(options: EmailOptions): Promise<void> {
   const { to, subject, html, text } = options;
 

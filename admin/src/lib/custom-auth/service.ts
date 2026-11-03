@@ -673,6 +673,64 @@ export async function provisionInvitedUser(input: {
   return { userId };
 }
 
+/**
+ * Create an admin account from an accepted invitation, with the password the invitee chose.
+ * The invitation link proved control of the email, so the address is marked verified.
+ * Callers must have validated and claimed the invitation first.
+ */
+export async function createInvitedAdminAccount(input: {
+  email: string;
+  name: string;
+  role: "Admin" | "Super Admin";
+  accessLevel: string | null;
+  password: string;
+}): Promise<{ userId: string }> {
+  const email = normalizeEmail(input.email);
+  const name = input.name.trim();
+  if (!name) throw new Error("Name is required.");
+  if (!isValidEmail(email)) throw new Error("A valid email address is required.");
+  const passwordError = validatePasswordStrength(input.password);
+  if (passwordError) throw new Error(passwordError);
+
+  const supabase = createAdminClient();
+  const { data: existing } = await supabase.from("profiles").select("id").eq("email", email).maybeSingle();
+  if (existing) throw new Error("This email is already registered. Sign in instead.");
+
+  const userId = randomUUID();
+  const passwordHash = await hashPassword(input.password);
+  await createAuthUserStub(email, userId);
+
+  const { error: profileError } = await supabase.from("profiles").insert({
+    id: userId,
+    name,
+    email,
+    role: input.role,
+    admin_access_level: input.role === "Admin" ? input.accessLevel : null,
+  });
+  if (profileError) {
+    await deleteAuthUserStub(userId);
+    if (profileError.code === "23505") throw new Error("This email is already registered. Sign in instead.");
+    throw new Error(profileError.message);
+  }
+
+  const nowIso = new Date().toISOString();
+  const { error: credError } = await supabase.from("auth_credentials").insert({
+    user_id: userId,
+    password_hash: passwordHash,
+    password_algo: "argon2id",
+    password_updated_at: nowIso,
+    email_verified_at: nowIso,
+    must_reset_password: false,
+  });
+  if (credError) {
+    await supabase.from("profiles").delete().eq("id", userId);
+    await deleteAuthUserStub(userId);
+    throw new Error(credError.message);
+  }
+
+  return { userId };
+}
+
 /** Soft-delete custom auth rows then Auth stub + profile (FK order). */
 export async function deleteProvisionedUser(userId: string): Promise<void> {
   const supabase = createAdminClient();

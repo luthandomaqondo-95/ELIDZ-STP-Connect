@@ -2,7 +2,7 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { DynamicBreadcrumb } from "@/components/ui/dynamic-breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { buildSidebarUser, getAuthedProfile, getRolePermissions } from "@/lib/authz"
+import { buildSidebarUser, getActorPermissions, getAuthedProfile } from "@/lib/authz"
 
 // Dashboard reads request cookies (custom-auth session) and must not prerender.
 export const dynamic = "force-dynamic"
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic"
 export default async function Page({ children }: { children: React.ReactNode }) {
     const { user, profile } = await getAuthedProfile()
     const userData = buildSidebarUser(user, profile)
-    const permissions = userData.role ? await getRolePermissions(userData.role) : []
+    const permissions = userData.role ? await getActorPermissions(userData.role, profile) : []
 
     return (
         <SidebarProvider>

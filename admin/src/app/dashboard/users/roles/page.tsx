@@ -1,10 +1,23 @@
-import { roleHasPermission } from "@/lib/authz"
+import { currentUserHasPermission, getAuthedProfile, permissionSetFor } from "@/lib/authz"
 import { RolesClient } from "./roles-client"
-import { getCurrentAdminRole, getRoleSummaries } from "./actions"
+import { getAllPermissions, getRolesOverview } from "./actions"
 
 export default async function UserRolesPage() {
-    const [actorRole, summaries] = await Promise.all([getCurrentAdminRole(), getRoleSummaries()])
-    const canManage = await roleHasPermission(actorRole, "rbac.permissions.manage")
+    const [{ profile }, overview, allPermissions, canManage] = await Promise.all([
+        getAuthedProfile(),
+        getRolesOverview(),
+        getAllPermissions(),
+        currentUserHasPermission("rbac.permissions.manage"),
+    ])
+    const role = String(profile?.role ?? "")
 
-    return <RolesClient actorRole={actorRole} canManage={canManage} summaries={summaries} />
+    return (
+        <RolesClient
+            overview={overview}
+            allPermissions={allPermissions}
+            canManage={canManage}
+            isSuperAdmin={role === "Super Admin"}
+            actorLevel={role === "Super Admin" ? null : permissionSetFor(role, profile)}
+        />
+    )
 }

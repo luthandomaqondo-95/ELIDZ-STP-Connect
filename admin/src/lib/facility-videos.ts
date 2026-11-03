@@ -1,7 +1,7 @@
 "use server"
 
 import { createAdminClient } from "@/lib/supabase/admin"
-import { requireAdmin, roleHasPermission, type Permission } from "@/lib/authz"
+import { actorHasPermission, requireAdmin, type Permission } from "@/lib/authz"
 
 const VIDEO_BUCKET = "videos"
 
@@ -18,7 +18,7 @@ const CENTRE_PERMISSIONS: [RegExp, Permission][] = [
 
 async function requireFacilityPermission(facilityId: string) {
   const auth = await requireAdmin()
-  if (await roleHasPermission(auth.role, "facilities.manage")) return auth
+  if (await actorHasPermission(auth.role, auth.profile, "facilities.manage")) return auth
 
   const { data } = await createAdminClient()
     .from("facilities")
@@ -28,7 +28,7 @@ async function requireFacilityPermission(facilityId: string) {
     .maybeSingle()
   const name = String(data?.service_name ?? "")
   const centrePermission = CENTRE_PERMISSIONS.find(([pattern]) => pattern.test(name))?.[1]
-  if (centrePermission && (await roleHasPermission(auth.role, centrePermission))) return auth
+  if (centrePermission && (await actorHasPermission(auth.role, auth.profile, centrePermission))) return auth
   throw new Error("You don't have permission to manage this facility.")
 }
 
