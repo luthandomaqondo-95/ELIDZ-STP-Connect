@@ -132,7 +132,7 @@ export default async function AdminActivityPage({
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
       <DashboardPageHeader title="Admin Activity" description="Important admin actions, which also alert Super Admins." icon={<Activity className="h-5 w-5" />} />
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
+      <Card className="rounded-3xl border-0 bg-card shadow-card ">
         <CardHeader className="pb-2">
           <CardTitle>Filters</CardTitle>
         </CardHeader>
@@ -145,7 +145,7 @@ export default async function AdminActivityPage({
             <div className="md:col-span-4 flex items-center gap-3">
               <button
                 type="submit"
-                className="inline-flex h-9 items-center justify-center rounded-md bg-[#002147] px-4 text-sm font-medium text-white transition hover:opacity-90"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-[#003e63] px-4 text-sm font-medium text-white transition hover:opacity-90"
               >
                 Apply filters
               </button>
@@ -160,7 +160,7 @@ export default async function AdminActivityPage({
         </CardContent>
       </Card>
 
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
+      <Card className="rounded-3xl border-0 bg-card shadow-card ">
         <CardHeader className="pb-2">
           <CardTitle>Recent Activity ({filteredByAdmin.length})</CardTitle>
         </CardHeader>

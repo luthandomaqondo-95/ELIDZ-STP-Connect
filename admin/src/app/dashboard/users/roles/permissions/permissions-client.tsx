@@ -117,9 +117,9 @@ export function PermissionsClient({
         </div>
       )}
       {saved && dirty.size === 0 && (
-        <div className="flex items-center gap-2 rounded-2xl bg-green-50 p-3 dark:bg-green-950/30">
-          <CheckCircle2 className="h-4 w-4 text-green-600 dark:text-green-400" />
-          <p className="text-sm text-green-800 dark:text-green-200">Permissions saved.</p>
+        <div className="flex items-center gap-2 rounded-2xl bg-navy-50 p-3 dark:bg-navy-950/30">
+          <CheckCircle2 className="h-4 w-4 text-navy-600 dark:text-navy-400" />
+          <p className="text-sm text-navy-800 dark:text-navy-200">Permissions saved.</p>
         </div>
       )}
 
@@ -130,7 +130,7 @@ export function PermissionsClient({
           return (
             <Card
               key={level}
-              className="flex flex-col rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
+              className="flex flex-col rounded-3xl border-0 bg-card shadow-card "
             >
               <CardHeader className="pb-3">
                 <CardTitle className="text-base">{level}</CardTitle>
@@ -149,7 +149,7 @@ export function PermissionsClient({
                         {editable && (
                           <button
                             type="button"
-                            className="text-[11px] font-medium text-indigo-600 hover:underline dark:text-indigo-300"
+                            className="text-[11px] font-medium text-navy-600 hover:underline dark:text-navy-300"
                             onClick={() =>
                               update(level, (current) =>
                                 perms.forEach((p) =>

@@ -48,14 +48,14 @@ const ITEMS_PER_PAGE = 10
 const MENU_ICON_CLASS =
     "flex size-7 shrink-0 items-center justify-center rounded-full shadow-chip"
 const ROLE_FILTER_COLORS: Record<string, string> = {
-    All: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700/80",
-    Entrepreneur: "bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/35 dark:text-amber-200 dark:hover:bg-amber-900/50",
-    Researcher: "bg-sky-100 text-sky-800 hover:bg-sky-200 dark:bg-sky-900/35 dark:text-sky-200 dark:hover:bg-sky-900/50",
-    SME: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/35 dark:text-emerald-200 dark:hover:bg-emerald-900/50",
-    Tenant: "bg-purple-100 text-purple-800 hover:bg-purple-200 dark:bg-purple-900/35 dark:text-purple-200 dark:hover:bg-purple-900/50",
-    Investor: "bg-rose-100 text-rose-800 hover:bg-rose-200 dark:bg-rose-900/35 dark:text-rose-200 dark:hover:bg-rose-900/50",
-    Admin: "bg-indigo-100 text-indigo-800 hover:bg-indigo-200 dark:bg-indigo-900/35 dark:text-indigo-200 dark:hover:bg-indigo-900/50",
-    "Super Admin": "bg-orange-100 text-orange-800 hover:bg-orange-200 dark:bg-orange-900/35 dark:text-orange-200 dark:hover:bg-orange-900/50",
+    All: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Entrepreneur: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Researcher: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    SME: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Tenant: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Investor: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Admin: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    "Super Admin": "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
 }
 
 export function UsersTable({ users }: { users: User[] }) {
@@ -132,10 +132,10 @@ export function UsersTable({ users }: { users: User[] }) {
                 </div>
                 <div className="relative w-full max-w-md">
                     <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-orange-200/70 dark:border-orange-800/40" />
+                        <span className="w-full border-t border-slate-200 dark:border-white/10" />
                     </div>
                     <div className="relative flex justify-start">
-                        <span className="rounded-full bg-background px-3 text-xs font-medium uppercase tracking-wide text-orange-600 dark:text-orange-300">
+                        <span className="rounded-full bg-background px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             Filters
                         </span>
                     </div>
@@ -149,15 +149,10 @@ export function UsersTable({ users }: { users: User[] }) {
                             onClick={() => setSelectedRole(role)}
                             className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-raised transition-all hover:-translate-y-0.5 hover:shadow-card ${
                                 selectedRole === role
-                                    ? "bg-orange-500 text-white hover:bg-orange-500/90"
+                                    ? "bg-navy-700 text-white hover:bg-navy-700/90 dark:bg-white dark:text-slate-900 dark:hover:bg-white/90"
                                     : ROLE_FILTER_COLORS[role]
                             }`}
                         >
-                            <span
-                                className={`mr-2 inline-block h-2 w-2 rounded-full ${
-                                    selectedRole === role ? "bg-emerald-400" : "bg-zinc-400"
-                                }`}
-                            />
                             <span>{role}</span>
                         </Button>
                     ))}
@@ -193,7 +188,7 @@ export function UsersTable({ users }: { users: User[] }) {
                                     <TableCell>
                             <Badge
                                 variant={user.status === "Active" ? "default" : user.status === "Pending" ? "secondary" : "destructive"}
-                                className={user.status === "Active" ? "bg-emerald-600 text-white hover:bg-emerald-600" : undefined}
+                                className={user.status === "Active" ? "bg-navy-600 text-white hover:bg-navy-600" : undefined}
                             >
                                             {user.status}
                                         </Badge>
@@ -210,14 +205,14 @@ export function UsersTable({ users }: { users: User[] }) {
                                                 <DropdownMenuContent align="end" className="w-52">
                                                     <DropdownMenuLabel>Actions</DropdownMenuLabel>
                                                     <DropdownMenuItem onClick={() => navigator.clipboard.writeText(user.id)}>
-                                                        <span className={cn(MENU_ICON_CLASS, "bg-sky-100 text-sky-600 dark:bg-sky-900/40 dark:text-sky-300")}>
+                                                        <span className={cn(MENU_ICON_CLASS, "bg-navy-100 text-navy-600 dark:bg-navy-900/40 dark:text-navy-300")}>
                                                             <Copy className="size-3.5 text-current" />
                                                         </span>
                                                         Copy User ID
                                                     </DropdownMenuItem>
                                                     <DropdownMenuSeparator />
                                                     <DropdownMenuItem onClick={() => handleApprove(user.id)}>
-                                                        <span className={cn(MENU_ICON_CLASS, "bg-emerald-100 text-emerald-600 dark:bg-emerald-900/40 dark:text-emerald-300")}>
+                                                        <span className={cn(MENU_ICON_CLASS, "bg-navy-100 text-navy-600 dark:bg-navy-900/40 dark:text-navy-300")}>
                                                             <CheckCircle className="size-3.5 text-current" />
                                                         </span>
                                                         Approve Account

@@ -46,8 +46,8 @@ import {
 } from "./actions";
 
 const CARD =
-  "rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75";
-const SECTION_TITLE = "text-sm font-semibold uppercase tracking-wide text-orange-600 dark:text-orange-300";
+  "rounded-3xl border-0 bg-card shadow-card ";
+const SECTION_TITLE = "text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400";
 
 const APP_ROLE_DESCRIPTIONS: Record<string, string> = {
   Entrepreneur: "Entrepreneur using the mobile app.",
@@ -111,7 +111,7 @@ export function RolesClient({
         }
       />
       {!migrated && (
-        <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-900/20 dark:text-amber-100">
+        <div role="alert" className="rounded-2xl border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-900 dark:border-orange-700/60 dark:bg-orange-900/20 dark:text-orange-100">
           Access levels aren&apos;t set up yet: every admin currently shares one set of permissions. Run the
           migration <code className="font-mono text-xs">20261104120000_admin_access_levels_and_invitations.sql</code> in
           Supabase to enable levels and admin invitations.
@@ -121,7 +121,7 @@ export function RolesClient({
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {stats.map(({ label, value, icon: Icon }) => (
           <div key={label} className={`${CARD} flex items-center gap-3 p-4`}>
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-200">
+            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200">
               <Icon className="h-4 w-4" />
             </span>
             <div className="min-w-0">
@@ -134,7 +134,7 @@ export function RolesClient({
 
       {/* Super Admin: full access, nothing to configure */}
       <section className={`${CARD} flex flex-col gap-3 p-5 sm:flex-row sm:items-center`}>
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-700 dark:bg-orange-900/40 dark:text-orange-200">
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200">
           <ShieldAlert className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -246,11 +246,11 @@ export function RolesClient({
                 <tbody>
                   {categories.map(({ name, perms }) => (
                     <React.Fragment key={name}>
-                      <tr className="bg-orange-50/70 dark:bg-orange-950/20">
+                      <tr className="bg-slate-50 dark:bg-white/[0.03]">
                         <th
                           scope="rowgroup"
                           colSpan={1 + levels.length}
-                          className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-orange-700 dark:text-orange-300"
+                          className="px-4 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400"
                         >
                           {name}
                         </th>
@@ -264,7 +264,7 @@ export function RolesClient({
                           {levels.map((level) => (
                             <td key={level.name} className="px-4 py-2.5 text-center">
                               {level.permissions.includes(perm.permission_key) ? (
-                                <Check className="mx-auto h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-label="Granted" />
+                                <Check className="mx-auto h-4 w-4 text-navy-600 dark:text-navy-400" aria-label="Granted" />
                               ) : (
                                 <Minus className="mx-auto h-4 w-4 text-slate-400" aria-label="Not granted" />
                               )}
@@ -321,7 +321,7 @@ function AccessLevelCard({
   return (
     <article className={`${CARD} flex flex-col gap-4 p-5`}>
       <header className="flex items-start gap-3">
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-200">
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-navy-100 text-navy-700 dark:bg-navy-900/40 dark:text-navy-200">
           <Layers className="h-5 w-5" />
         </span>
         <div className="min-w-0 flex-1">
@@ -361,7 +361,7 @@ function AccessLevelCard({
           aria-valuemax={total}
           aria-label={`${level.name} has ${count} of ${total} permissions`}
         >
-          <div className="h-full rounded-full bg-indigo-500" style={{ width: `${total ? (count / total) * 100 : 0}%` }} />
+          <div className="h-full rounded-full bg-navy-500" style={{ width: `${total ? (count / total) * 100 : 0}%` }} />
         </div>
       </div>
 
@@ -372,13 +372,13 @@ function AccessLevelCard({
             <li
               key={name}
               className={`flex items-center justify-between rounded-2xl px-3 py-2 text-sm ${
-                inCategory === 0 ? "bg-slate-100/70 text-muted-foreground dark:bg-slate-800/40" : "bg-orange-50 dark:bg-orange-950/30"
+                inCategory === 0 ? "bg-slate-100/70 text-muted-foreground dark:bg-slate-800/40" : "bg-navy-50 dark:bg-white/5"
               }`}
             >
               <span className="truncate">{name}</span>
               <span
                 className={`ml-2 shrink-0 text-xs font-medium ${
-                  inCategory === perms.length ? "text-emerald-700 dark:text-emerald-300" : ""
+                  inCategory === perms.length ? "text-navy-700 dark:text-navy-300" : ""
                 }`}
               >
                 {inCategory}/{perms.length}

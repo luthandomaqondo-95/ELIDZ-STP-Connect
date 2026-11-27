@@ -114,7 +114,7 @@ export function PublishedEventsList({ items }: PublishedEventsListProps) {
           ) : null}
 
           <div className="mt-5 rounded-2xl bg-[#071936] p-3 shadow-field">
-            <p className="mb-2 inline-flex items-center gap-2 text-sm font-medium text-cyan-200">
+            <p className="mb-2 inline-flex items-center gap-2 text-sm font-medium text-navy-200">
               <Users className="h-4 w-4" />
               RSVP&apos;d ({item.rsvps.length})
             </p>

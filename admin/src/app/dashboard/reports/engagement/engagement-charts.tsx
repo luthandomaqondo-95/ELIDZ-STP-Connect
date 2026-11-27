@@ -22,12 +22,12 @@ import {
 } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 
-const TYPE_COLORS = ["#6366f1", "#10b981", "#f59e0b"]
+const TYPE_COLORS = ["#7daacb", "#2a6591", "#f26120"]
 
 const trendChartConfig = {
-    facility: { label: "Facilities", color: "#6366f1" },
-    service: { label: "Services", color: "#10b981" },
-    product: { label: "Products", color: "#f59e0b" },
+    facility: { label: "Facilities", color: "#7daacb" },
+    service: { label: "Services", color: "#2a6591" },
+    product: { label: "Products", color: "#f26120" },
 } satisfies ChartConfig
 
 interface EngagementChartsProps {
@@ -45,7 +45,7 @@ export function EngagementCharts({ trendData, typeBreakdown }: EngagementChartsP
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Monthly visit trend */}
-            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Monthly Visit Trend</CardTitle>
                     <CardDescription>
@@ -74,7 +74,7 @@ export function EngagementCharts({ trendData, typeBreakdown }: EngagementChartsP
             </Card>
 
             {/* Visit type donut */}
-            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Visits by Content Type</CardTitle>
                     <CardDescription>

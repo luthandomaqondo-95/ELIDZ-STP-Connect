@@ -10,13 +10,12 @@ export default function AuthLayout({
     children: React.ReactNode;
 }) {
     return (
-        <div className="relative min-h-screen w-full overflow-hidden bg-gray-900 bg-[url('/planet2.png')] bg-cover bg-center bg-no-repeat text-white">
-            <NextTopLoader color="#1e3a8a" showSpinner={false} />
-            <div className="absolute inset-0 bg-orange-200/30 mix-blend-soft-light pointer-events-none" />
+        <div className="relative min-h-screen w-full overflow-hidden bg-navy-950 text-white">
+            <NextTopLoader color="#F26120" showSpinner={false} />
             <div className="auth-login-shell relative z-10 flex min-h-screen w-full flex-col px-4 py-6 md:justify-between md:px-6 md:py-8 lg:px-10 lg:py-10">
                 <Link
                     href="/"
-                    className="absolute top-6 left-6 z-20 inline-flex h-10 w-10 items-center justify-center rounded-3xl border border-white/20 bg-gray-900/70 text-white shadow-sm transition-colors hover:bg-gray-800/80"
+                    className="absolute top-6 left-6 z-20 inline-flex h-10 w-10 items-center justify-center rounded-3xl border border-white/20 bg-slate-900/70 text-white shadow-sm transition-colors hover:bg-slate-800/80"
                     aria-label="Go back to home"
                 >
                     <ArrowLeft className="h-4 w-4" />
@@ -27,7 +26,7 @@ export default function AuthLayout({
                     <div className="auth-login-panel mx-auto w-full max-w-sm min-[850px]:max-w-md lg:max-w-xl">
                         <div className="mb-4 flex justify-center">
                             <Image
-                                src="/logos/blue text-idz logo.png"
+                                src="/logos/white text-idz logo.png"
                                 alt="ELIDZ STP"
                                 width={190}
                                 height={56}

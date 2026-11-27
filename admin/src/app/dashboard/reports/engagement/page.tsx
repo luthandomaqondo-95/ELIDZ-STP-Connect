@@ -73,7 +73,7 @@ export default async function PlatformEngagementPage() {
         .select("*", { count: "exact", head: true })
         .eq("type", "Product")
 
-    const base = "rounded-3xl border-0 shadow-card"
+    const base = "rounded-2xl border-0 bg-card shadow-card"
     const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-2xl"
 
     return (
@@ -81,10 +81,10 @@ export default async function PlatformEngagementPage() {
             <DashboardPageHeader title="Platform Engagement" description="Visits to facilities, services and products over time." backHref="/dashboard/reports" />
             {/* KPI cards */}
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
-                <Card className={`${base} bg-indigo-50/90 dark:bg-indigo-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Visits</CardTitle>
-                        <div className={`${iconBox} bg-indigo-100 text-indigo-700 ring-1 ring-indigo-300 dark:bg-indigo-900/40 dark:text-indigo-200 dark:ring-indigo-700/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Visits</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <Activity className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -94,10 +94,10 @@ export default async function PlatformEngagementPage() {
                     </CardContent>
                 </Card>
 
-                <Card className={`${base} bg-blue-50/90 dark:bg-blue-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Facility Visits</CardTitle>
-                        <div className={`${iconBox} bg-blue-100 text-blue-700 ring-1 ring-blue-300 dark:bg-blue-900/40 dark:text-blue-200 dark:ring-blue-700/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Facility Visits</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <Building2 className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -109,10 +109,10 @@ export default async function PlatformEngagementPage() {
                     </CardContent>
                 </Card>
 
-                <Card className={`${base} bg-emerald-50/90 dark:bg-emerald-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Service Views</CardTitle>
-                        <div className={`${iconBox} bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-700/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Service Views</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <Wrench className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -126,10 +126,10 @@ export default async function PlatformEngagementPage() {
                     </CardContent>
                 </Card>
 
-                <Card className={`${base} bg-amber-50/90 dark:bg-amber-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Product Views</CardTitle>
-                        <div className={`${iconBox} bg-amber-100 text-amber-700 ring-1 ring-amber-300 dark:bg-amber-900/40 dark:text-amber-200 dark:ring-amber-700/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Product Views</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <Package className="h-4 w-4" />
                         </div>
                     </CardHeader>

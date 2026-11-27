@@ -19,8 +19,8 @@ interface AnimatedDashboardButtonProps {
 // Solid brand colours with a small lift on hover. The button used to cycle its colour and
 // pulse forever, which pulled the eye away from page content on every screen.
 const VARIANT_CLASS = {
-    blue: "bg-[#002147] text-white hover:bg-[#0a2f5c] focus-visible:ring-[#002147]/40 dark:bg-orange-500 dark:hover:bg-orange-400 dark:focus-visible:ring-orange-400/50",
-    green: "bg-emerald-600 text-white hover:bg-emerald-700 focus-visible:ring-emerald-500/40",
+    blue: "bg-orange-500 text-white hover:bg-orange-600 focus-visible:ring-orange-500/40",
+    green: "bg-navy-600 text-white hover:bg-navy-700 focus-visible:ring-navy-500/40",
 }
 
 export function AnimatedDashboardButton({

@@ -65,7 +65,7 @@ export function AddSmmeDialog({ open, onOpenChange, onAddSmme }: AddSmmeDialogPr
                                 name="name"
                                 label="Name"
                                 placeholder="Acme Innovations"
-                                className="rounded-3xl bg-gray-800"
+                                className="rounded-3xl bg-slate-800"
                                 required
                             />
                             <FloatingLabelInput
@@ -74,7 +74,7 @@ export function AddSmmeDialog({ open, onOpenChange, onAddSmme }: AddSmmeDialogPr
                                 type="email"
                                 label="Email"
                                 placeholder="contact@company.com"
-                                className="rounded-3xl bg-gray-800"
+                                className="rounded-3xl bg-slate-800"
                                 required
                             />
                             <FloatingLabelInput
@@ -82,14 +82,14 @@ export function AddSmmeDialog({ open, onOpenChange, onAddSmme }: AddSmmeDialogPr
                                 name="organization"
                                 label="Organization"
                                 placeholder="Acme Group"
-                                className="rounded-3xl bg-gray-800"
+                                className="rounded-3xl bg-slate-800"
                                 required
                             />
                             <FloatingLabelSelect
                                 label="Role"
                                 value={role}
                                 onValueChange={setRole}
-                                className="rounded-3xl bg-gray-800"
+                                className="rounded-3xl bg-slate-800"
                             >
                                 <SelectItem value="SME">SME</SelectItem>
                                 <SelectItem value="SMME">SMME</SelectItem>
@@ -171,7 +171,7 @@ export function SmmeDetailsDialog({ open, onOpenChange, smme }: SmmeDetailsDialo
                                 <span className="text-muted-foreground">
                                     {requiredSummary.submitted}/{requiredSummary.total} submitted
                                 </span>
-                                <span className="text-emerald-600">
+                                <span className="text-navy-600">
                                     {requiredSummary.verified}/{requiredSummary.total} verified
                                 </span>
                             </div>
@@ -299,7 +299,7 @@ export function SmmeDetailsDialog({ open, onOpenChange, smme }: SmmeDetailsDialo
                                                                         <p className="font-medium">{product.name}</p>
                                                                         <p className="text-sm text-muted-foreground">{product.description}</p>
                                                                         {product.price && (
-                                                                            <p className="text-sm font-medium text-emerald-600">{product.price}</p>
+                                                                            <p className="text-sm font-medium text-navy-600">{product.price}</p>
                                                                         )}
                                                                     </div>
                                                                 </div>

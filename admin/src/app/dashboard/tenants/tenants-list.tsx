@@ -6,8 +6,7 @@ import { Building2, MapPin, Search } from "lucide-react"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { AnimatedDashboardButton } from "@/components/animated-dashboard-button"
+import { TenantLogoAvatar } from "@/components/tenant-logo-avatar"
 import type { TenantRecord } from "@/lib/tenants"
 
 export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
@@ -51,15 +50,15 @@ export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
             placeholder="Search tenants..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-11 rounded-2xl border-orange-200/60 bg-white/80 pl-10 shadow-sm dark:bg-slate-900/60 dark:border-orange-800/40"
+            className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-raised dark:bg-slate-900/60"
           />
         </div>
         <div className="relative w-full max-w-md">
           <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t border-orange-200/70 dark:border-orange-800/40" />
+            <span className="w-full border-t border-slate-200 dark:border-white/10" />
           </div>
           <div className="relative flex justify-start">
-            <span className="rounded-full bg-background px-3 text-xs font-medium uppercase tracking-wide text-orange-600 dark:text-orange-300">
+            <span className="rounded-full bg-background px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Industry
             </span>
           </div>
@@ -73,7 +72,7 @@ export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
               onClick={() => setIndustryFilter(industry)}
               className={`h-9 rounded-3xl px-4 border-0 shadow-none transition-all ${
                 industryFilter === industry
-                  ? "bg-orange-500 text-white hover:bg-orange-500/90"
+                  ? "bg-navy-700 text-white hover:bg-navy-700/90 dark:bg-white dark:text-slate-900 dark:hover:bg-white/90"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700/80"
               }`}
             >
@@ -84,7 +83,7 @@ export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
       </div>
 
       {filtered.length === 0 ? (
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
+        <Card className="rounded-3xl border-0 bg-card shadow-card ">
           <CardContent className="py-12 text-center text-sm text-muted-foreground">
             No tenants match your search.
           </CardContent>
@@ -92,31 +91,24 @@ export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
       ) : (
         <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filtered.map((tenant) => {
-            const initials = (tenant.name || "T")
-              .split(" ")
-              .map((part) => part[0])
-              .join("")
-              .slice(0, 2)
-              .toUpperCase()
-
             return (
               <Card
                 key={tenant.id}
-                className="group flex flex-col overflow-hidden rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
+                className="group flex flex-col overflow-hidden rounded-2xl border-0 bg-card shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
               >
                 <CardHeader className="space-y-3 pb-3">
                   <div className="flex items-center gap-3">
-                    <Avatar className="h-12 w-12 rounded-2xl border border-border bg-white">
-                      <AvatarImage src={tenant.logo_url || undefined} alt={tenant.name} className="object-contain" />
-                      <AvatarFallback className="rounded-2xl bg-orange-100 text-orange-800">
-                        {initials}
-                      </AvatarFallback>
-                    </Avatar>
+                    <TenantLogoAvatar
+                      name={tenant.name || "T"}
+                      logoUrl={tenant.logo_url}
+                      className="h-12 w-12"
+                      initialsClassName="bg-navy-700 text-white"
+                    />
                     <div className="min-w-0">
                       <CardTitle className="line-clamp-1 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
                         {tenant.name}
                       </CardTitle>
-                      <p className="text-xs font-medium uppercase tracking-wide text-orange-700 dark:text-orange-300">
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
                         {tenant.industry || "Uncategorised"}
                       </p>
                     </div>
@@ -138,9 +130,9 @@ export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
                   )}
                 </CardContent>
                 <CardFooter>
-                  <Link href={`/dashboard/tenants/${tenant.id}`} className="w-full">
-                    <AnimatedDashboardButton label="View / Edit" className="w-full" />
-                  </Link>
+                  <Button asChild variant="outline" className="w-full rounded-full border-slate-200 bg-transparent hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5">
+                    <Link href={`/dashboard/tenants/${tenant.id}`}>View details</Link>
+                  </Button>
                 </CardFooter>
               </Card>
             )

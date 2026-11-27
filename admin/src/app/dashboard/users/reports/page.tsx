@@ -8,7 +8,7 @@ import { getMessageReportsForAdmin } from "@/lib/message-reports"
 
 function ReportsTableFallback() {
   return (
-    <div className="rounded-2xl border border-orange-200/50 bg-gradient-to-br from-orange-50/30 via-white to-white p-4 dark:border-orange-800/40 dark:from-orange-950/20 dark:via-slate-900 dark:to-slate-900">
+    <div className="rounded-2xl bg-card p-4 shadow-card">
       <Skeleton className="mb-3 h-11 w-full rounded-3xl bg-slate-200/70 dark:bg-slate-700/60" />
       <div className="flex gap-2 mb-4">
         <Skeleton className="h-9 w-16 rounded-3xl bg-slate-200/70 dark:bg-slate-700/60" />

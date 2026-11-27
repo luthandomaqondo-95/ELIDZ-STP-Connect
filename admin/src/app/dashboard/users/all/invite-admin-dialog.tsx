@@ -100,9 +100,9 @@ export function InviteAdminDialog({ accessLevels }: InviteAdminDialogProps) {
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 {sent.emailSent ? (
-                  <MailCheck className="h-5 w-5 text-emerald-600" />
+                  <MailCheck className="h-5 w-5 text-navy-600" />
                 ) : (
-                  <MailWarning className="h-5 w-5 text-amber-600" />
+                  <MailWarning className="h-5 w-5 text-orange-600" />
                 )}
                 {sent.emailSent ? "Invitation sent" : "Invitation created"}
               </DialogTitle>

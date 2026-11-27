@@ -71,7 +71,7 @@ export default function SendAlertsPage() {
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
             <DashboardPageHeader title="Send Alerts" description="Push an announcement to app users by audience." icon={<BellRing className="h-5 w-5" />} />
             <div>
-                <Card className="w-full min-h-[calc(100vh-8rem)] rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+                <Card className="w-full min-h-[calc(100vh-8rem)] rounded-3xl border-0 bg-card shadow-card ">
                     <CardHeader>
                         <CardTitle>Broadcast Alert</CardTitle>
                         <CardDescription>
@@ -85,7 +85,7 @@ export default function SendAlertsPage() {
                                 placeholder="Select audience"
                                 value={form.targetAudience}
                                 onValueChange={update("targetAudience")}
-                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                             >
                                 <SelectItem value="all">All Users</SelectItem>
                                 <SelectItem value="entrepreneurs">Entrepreneurs Only</SelectItem>
@@ -97,7 +97,7 @@ export default function SendAlertsPage() {
                                 placeholder="Select type"
                                 value={form.type}
                                 onValueChange={update("type")}
-                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+                                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                             >
                                 <SelectItem value="info">Information</SelectItem>
                                 <SelectItem value="warning">Warning</SelectItem>
@@ -113,7 +113,7 @@ export default function SendAlertsPage() {
                             value={form.title}
                             onChange={(e) => update("title")(e.target.value)}
                             maxLength={120}
-                            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+                            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                         />
 
                         <FloatingLabelTextarea
@@ -122,7 +122,7 @@ export default function SendAlertsPage() {
                             placeholder="Type your message here..."
                             value={form.message}
                             onChange={(e) => update("message")(e.target.value)}
-                            className="min-h-[140px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+                            className="min-h-[140px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                         />
 
                         {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
@@ -131,7 +131,7 @@ export default function SendAlertsPage() {
                             <div className="mb-3 text-sm font-semibold text-slate-900 dark:text-slate-100">
                                 Delivery Tips
                             </div>
-                            <div className="text-sm space-y-2 rounded-2xl bg-gradient-to-br from-orange-100 via-amber-100 to-rose-100 p-3 sm:p-4 text-orange-900 shadow-raised dark:from-orange-900/30 dark:via-amber-900/25 dark:to-rose-900/25 dark:text-orange-100">
+                            <div className="text-sm space-y-2 rounded-xl bg-slate-50 p-3 sm:p-4 text-slate-700 ring-1 ring-inset ring-slate-200 dark:bg-white/[0.03] dark:text-slate-300 dark:ring-white/10">
                                 <p>• Keep alerts short and action-oriented for faster response.</p>
                                 <p>• Use Critical only for urgent incidents to avoid alert fatigue.</p>
                                 <p>• Include clear time windows and contact details when relevant.</p>

@@ -89,14 +89,14 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
               label="Title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
               required
             />
             <FloatingLabelSelect
               label="Type"
               value={type}
               onValueChange={setType}
-              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
             >
               <SelectItem value="tender">Tender</SelectItem>
               <SelectItem value="challenge">Challenge</SelectItem>
@@ -110,14 +110,14 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
           />
 
           <FloatingLabelTextarea
             label="Description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="min-h-[130px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+            className="min-h-[130px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
             required
           />
 
@@ -125,7 +125,7 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
             label="Requirements"
             value={requirements}
             onChange={(e) => setRequirements(e.target.value)}
-            className="min-h-[100px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+            className="min-h-[100px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
           />
 
           <DialogFooter>

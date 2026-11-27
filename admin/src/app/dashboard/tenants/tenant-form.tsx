@@ -36,9 +36,9 @@ type TenantFormProps = {
 }
 
 const inputClass =
-  "h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+  "h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
 const textareaClass =
-  "min-h-[120px] rounded-3xl border-transparent bg-orange-100/80 px-4 py-3 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+  "min-h-[120px] rounded-3xl border-transparent bg-orange-100/80 px-4 py-3 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
 
 export function TenantForm({ mode, tenantId, initialValues, facilities }: TenantFormProps) {
   const router = useRouter()
@@ -109,7 +109,7 @@ export function TenantForm({ mode, tenantId, initialValues, facilities }: Tenant
   }
 
   return (
-    <Card className="w-full rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+    <Card className="w-full rounded-3xl border-0 bg-card shadow-card ">
       <CardHeader>
         <CardTitle className="text-xl">
           {mode === "create" ? "Tenant Details" : "Edit Tenant"}

@@ -66,13 +66,13 @@ function applicantCount(opp: OpportunityItem) {
 }
 
 const TYPE_ACCENT: Record<string, string> = {
-  funding: "bg-emerald-50 text-emerald-700 ring-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:ring-emerald-900",
-  program: "bg-sky-50 text-sky-700 ring-sky-200 dark:bg-sky-950/40 dark:text-sky-300 dark:ring-sky-900",
+  funding: "bg-navy-50 text-navy-700 ring-navy-200 dark:bg-navy-950/40 dark:text-navy-300 dark:ring-navy-900",
+  program: "bg-navy-50 text-navy-700 ring-navy-200 dark:bg-navy-950/40 dark:text-navy-300 dark:ring-navy-900",
   other: "bg-slate-100 text-slate-700 ring-slate-200 dark:bg-slate-800/60 dark:text-slate-300 dark:ring-slate-700",
 }
 
 function typeAccent(type: string) {
-  return TYPE_ACCENT[(type || "").toLowerCase()] ?? "bg-orange-50 text-orange-700 ring-orange-200 dark:bg-orange-950/40 dark:text-orange-300 dark:ring-orange-900"
+  return TYPE_ACCENT[(type || "").toLowerCase()] ?? "bg-navy-50 text-navy-700 ring-navy-200 dark:bg-navy-950/40 dark:text-navy-300 dark:ring-navy-900"
 }
 
 export function OpportunitiesList({ opportunities }: { opportunities: OpportunityItem[] }) {
@@ -115,7 +115,7 @@ export function OpportunitiesList({ opportunities }: { opportunities: Opportunit
   const chipClass = (active: boolean) =>
     `h-8 shrink-0 rounded-full border px-3 text-xs sm:text-sm transition-colors ${
       active
-        ? "border-orange-500 bg-orange-500 text-white hover:bg-orange-500/90 hover:text-white"
+        ? "border-navy-700 bg-navy-700 text-white hover:bg-navy-700/90 hover:text-white dark:border-white dark:bg-white dark:text-slate-900"
         : "border-slate-200 bg-white/80 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-200 dark:hover:bg-slate-800"
     }`
 
@@ -171,7 +171,7 @@ export function OpportunitiesList({ opportunities }: { opportunities: Opportunit
           const applicants = applicantCount(opp)
           return (
             <Link key={opp.id} href={`/dashboard/opportunities/${opp.id}`} className="group block min-w-0">
-              <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-white/90 p-0 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-orange-300 group-hover:shadow-md dark:border-slate-800 dark:bg-slate-900/75 dark:group-hover:border-orange-700">
+              <Card className="flex h-full flex-col gap-0 overflow-hidden rounded-2xl border border-slate-200/80 bg-card p-0 shadow-sm transition-all duration-200 group-hover:-translate-y-0.5 group-hover:border-orange-300 group-hover:shadow-md dark:border-slate-800 dark:group-hover:border-orange-700">
                 <div className="flex flex-1 flex-col gap-3 p-4 sm:p-5">
                   <div className="flex items-center justify-between gap-2">
                     <span className={`truncate rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ring-1 ring-inset ${typeAccent(opp.type)}`}>
@@ -179,10 +179,10 @@ export function OpportunitiesList({ opportunities }: { opportunities: Opportunit
                     </span>
                     <span
                       className={`inline-flex shrink-0 items-center gap-1.5 text-xs font-medium ${
-                        open ? "text-emerald-700 dark:text-emerald-400" : "text-slate-500 dark:text-slate-400"
+                        open ? "text-navy-700 dark:text-navy-400" : "text-slate-500 dark:text-slate-400"
                       }`}
                     >
-                      <span className={`h-1.5 w-1.5 rounded-full ${open ? "bg-emerald-500" : "bg-slate-400"}`} />
+                      <span className={`h-1.5 w-1.5 rounded-full ${open ? "bg-navy-500" : "bg-slate-400"}`} />
                       {statusLabel(opp)}
                     </span>
                   </div>

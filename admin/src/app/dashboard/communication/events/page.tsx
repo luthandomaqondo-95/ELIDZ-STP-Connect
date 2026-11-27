@@ -8,7 +8,7 @@ import { getPublishedEventsForAdmin } from "@/lib/events"
 
 function PublishedEventsListFallback() {
   return (
-    <div className="rounded-3xl border-0 bg-white/90 p-6 shadow-card dark:bg-slate-900/75">
+    <div className="rounded-3xl border-0 bg-card p-6 shadow-card">
       <Skeleton className="mb-2 h-6 w-56 rounded-lg bg-slate-200 dark:bg-slate-700" />
       <Skeleton className="mb-6 h-4 max-w-xl rounded-lg bg-slate-200 dark:bg-slate-700" />
       <Skeleton className="mb-3 h-11 w-full rounded-2xl bg-slate-200 dark:bg-slate-700" />

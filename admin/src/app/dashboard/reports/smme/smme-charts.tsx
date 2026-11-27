@@ -25,16 +25,16 @@ import {
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 
 const VERIFICATION_COLORS: Record<string, string> = {
-    Verified: "#10b981",
-    Pending: "#f59e0b",
-    Rejected: "#f43f5e",
+    Verified: "#2a6591",
+    Pending: "#f26120",
+    Rejected: "#dc2626",
     Suspended: "#64748b",
 }
-const LISTING_COLORS = ["#6366f1", "#f59e0b"]
-const CATEGORY_COLORS = ["#10b981", "#6366f1", "#f59e0b", "#f43f5e", "#8b5cf6", "#0ea5e9", "#ec4899", "#14b8a6"]
+const LISTING_COLORS = ["#7daacb", "#f26120"]
+const CATEGORY_COLORS = ["#2a6591", "#7daacb", "#f26120", "#dc2626", "#7daacb", "#4c84ae", "#f8a06e", "#4c84ae"]
 
 const registrationConfig = {
-    businesses: { label: "Businesses", color: "#10b981" },
+    businesses: { label: "Businesses", color: "#2a6591" },
 } satisfies ChartConfig
 
 interface SmmeChartsProps {
@@ -56,7 +56,7 @@ export function SmmeCharts({
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Verification breakdown donut */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Verification Status</CardTitle>
                     <CardDescription>
@@ -102,7 +102,7 @@ export function SmmeCharts({
             </Card>
 
             {/* Services vs Products split */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Services vs Products</CardTitle>
                     <CardDescription>
@@ -150,7 +150,7 @@ export function SmmeCharts({
             </Card>
 
             {/* Category breakdown */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Top Categories</CardTitle>
                     <CardDescription>Most common service and product categories</CardDescription>
@@ -190,7 +190,7 @@ export function SmmeCharts({
             </Card>
 
             {/* Monthly SMME registration trend */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Business Registration Trend</CardTitle>
                     <CardDescription>Monthly SMME registrations on the platform</CardDescription>
@@ -200,8 +200,8 @@ export function SmmeCharts({
                         <AreaChart data={registrationTrend}>
                             <defs>
                                 <linearGradient id="fillBiz" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.7} />
-                                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.05} />
+                                    <stop offset="5%" stopColor="#2a6591" stopOpacity={0.7} />
+                                    <stop offset="95%" stopColor="#2a6591" stopOpacity={0.05} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -212,7 +212,7 @@ export function SmmeCharts({
                                 dataKey="businesses"
                                 type="monotone"
                                 fill="url(#fillBiz)"
-                                stroke="#10b981"
+                                stroke="#2a6591"
                                 strokeWidth={2}
                             />
                         </AreaChart>

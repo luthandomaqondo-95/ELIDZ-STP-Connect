@@ -1,5 +1,4 @@
 import { ReactNode } from "react"
-import { AnimatedSeparator } from "@/components/animated-separator"
 import { cn } from "@/lib/utils"
 import { ArrowLeft, LayoutDashboard } from "lucide-react"
 import Link from "next/link"
@@ -36,14 +35,14 @@ export function DashboardPageHeader({
             <Link
               href={backHref}
               aria-label={backLabel}
-              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-0 bg-orange-100 text-orange-700 shadow-raised transition-colors hover:bg-orange-200/80 dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-0 bg-white text-slate-700 shadow-raised transition-colors hover:bg-slate-50 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10"
             >
               <ArrowLeft className="h-5 w-5" />
             </Link>
           ) : rawIcon ? (
             <>{resolvedIcon}</>
           ) : (
-            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-0 bg-orange-100 text-orange-700 shadow-raised dark:bg-orange-900/30 dark:text-orange-200">
+            <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border-0 bg-navy-50 text-navy-700 shadow-raised dark:bg-white/5 dark:text-navy-200">
               {resolvedIcon}
             </div>
           )}
@@ -58,13 +57,7 @@ export function DashboardPageHeader({
         </div>
         {action ? <div className="shrink-0 self-start sm:self-auto">{action}</div> : null}
       </div>
-      <AnimatedSeparator
-        className="!my-0"
-        fullWidth
-        lineClassName="w-full"
-        color="#fb923c"
-        showCenterDot={false}
-      />
+      <div className="h-px w-full bg-slate-200 dark:bg-white/10" />
     </div>
   )
 }

@@ -24,7 +24,7 @@ export default function RootLayout({
 				suppressHydrationWarning
 			>
 				<Providers>
-					<NextTopLoader color="#1e3a8a" showSpinner={false} />
+					<NextTopLoader color="#F26120" showSpinner={false} />
 					<Toaster position="top-center" richColors />
 					{children}
 				</Providers>

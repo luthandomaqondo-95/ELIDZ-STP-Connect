@@ -66,10 +66,10 @@ export default function VerifiedSmmePage() {
                 </div>
                 <div className="relative w-full max-w-md">
                     <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-orange-200/70 dark:border-orange-800/40" />
+                        <span className="w-full border-t border-slate-200 dark:border-white/10" />
                     </div>
                     <div className="relative flex justify-start">
-                        <span className="rounded-full bg-background px-3 text-xs font-medium uppercase tracking-wide text-orange-600 dark:text-orange-300">
+                        <span className="rounded-full bg-background px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             Filters
                         </span>
                     </div>
@@ -83,11 +83,10 @@ export default function VerifiedSmmePage() {
                             onClick={() => setStatusFilter(status)}
                             className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-raised transition-all hover:-translate-y-0.5 hover:shadow-card ${
                                 statusFilter === status
-                                    ? "bg-orange-500 text-white hover:bg-orange-500/90"
+                                    ? "bg-navy-700 text-white hover:bg-navy-700/90 dark:bg-white dark:text-slate-900 dark:hover:bg-white/90"
                                     : SMME_FILTER_COLORS[status]
                             }`}
                         >
-                            <span className={`mr-2 inline-block h-2 w-2 rounded-full ${statusFilter === status ? "bg-emerald-400" : "bg-zinc-400"}`} />
                             {status}
                         </Button>
                     ))}
@@ -124,7 +123,7 @@ export default function VerifiedSmmePage() {
                                         variant={isVerified ? "default" : "destructive"}
                                         className={
                                             isVerified
-                                                ? "bg-emerald-600 text-white hover:bg-emerald-600"
+                                                ? "bg-navy-600 text-white hover:bg-navy-600"
                                                 : isSuspended
                                                   ? "bg-slate-600 text-white hover:bg-slate-600"
                                                   : "bg-red-600 text-white hover:bg-red-600"

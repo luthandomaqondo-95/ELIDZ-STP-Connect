@@ -85,7 +85,7 @@ export default function FacilityPage() {
     if (loading) {
         return (
             <div className="flex h-full items-center justify-center p-4 sm:p-8">
-                <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+                <Loader2 className="h-8 w-8 animate-spin text-navy-500" />
             </div>
         )
     }
@@ -114,7 +114,7 @@ export default function FacilityPage() {
                     </TabsList>
                 </div>
                 <TabsContent value="overview" className="order-2 space-y-3 sm:space-y-4">
-                     <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+                     <Card className="rounded-3xl border-0 bg-card shadow-card ">
                         <CardHeader className="pb-3">
                             <CardTitle>About {facility.name}</CardTitle>
                             <CardDescription className="text-sm">{facility.description}</CardDescription>
@@ -136,7 +136,7 @@ export default function FacilityPage() {
                 <TabsContent value="services" className="order-2 space-y-3 sm:space-y-4">
                      <div className="grid items-stretch gap-3 sm:gap-4 md:grid-cols-2 xl:grid-cols-3">
                         {vrSections.map((section) => (
-                            <Card key={section.id} className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+                            <Card key={section.id} className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-card shadow-card ">
                                 <CardHeader className="pb-1">
                                     <CardTitle className="text-[15px] leading-tight">{section.title}</CardTitle>
                                 </CardHeader>
@@ -180,7 +180,7 @@ export default function FacilityPage() {
                         />
                         <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent p-4 sm:p-6">
                             <h3 className="mb-1 text-lg font-bold text-white sm:text-xl">{activeScene.title}</h3>
-                            <p className="text-sm text-zinc-300">Interactive 360° View</p>
+                            <p className="text-sm text-slate-300">Interactive 360° View</p>
                             
                             {/* Scene switcher if multiple scenes exist */}
                             {vrScenes.length > 1 && (

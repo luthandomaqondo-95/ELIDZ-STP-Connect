@@ -80,7 +80,7 @@ export default function EmailConfirmedPage() {
         return (
             <AuthCard title="Confirming Email" description="Confirming your email…">
                 <div className="flex justify-center py-4">
-                    <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-navy-400" />
                 </div>
             </AuthCard>
         );
@@ -93,7 +93,7 @@ export default function EmailConfirmedPage() {
                     <div className={AUTH_STATUS_ICON_CLASS}>
                         <XCircle className="text-red-400" />
                     </div>
-                    <p className="text-sm text-zinc-300">Sign in again or ask for a new confirmation email.</p>
+                    <p className="text-sm text-slate-300">Sign in again or ask for a new confirmation email.</p>
                     <AnimatedDashboardButton
                         label="Back to Login"
                         variant="blue"
@@ -109,9 +109,9 @@ export default function EmailConfirmedPage() {
         <AuthCard title="Email Confirmed" description="Your email address has been verified.">
             <div className="flex flex-col items-center gap-4 text-center">
                 <div className={AUTH_STATUS_ICON_CLASS}>
-                    <CheckCircle className="text-green-500" />
+                    <CheckCircle className="text-navy-500" />
                 </div>
-                <p className="text-sm text-zinc-300">You can now log in to the ELIDZ-STP Connect app with your account.</p>
+                <p className="text-sm text-slate-300">You can now log in to the ELIDZ-STP Connect app with your account.</p>
                 <AnimatedDashboardButton
                     label="Go to Login"
                     variant="green"

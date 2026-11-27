@@ -38,7 +38,7 @@ export default async function AcceptInvitePage({
     const problem = PROBLEMS[lookup.reason]
     return (
       <AuthCard title={problem.title} description={problem.body}>
-        <p className="text-center text-sm text-zinc-500">
+        <p className="text-center text-sm text-slate-500">
           <Link href="/auth/login" className={AUTH_LINK_CLASS}>
             Go to sign in
           </Link>

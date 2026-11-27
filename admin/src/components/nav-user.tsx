@@ -58,7 +58,7 @@ export function NavUser({
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm hover:bg-white dark:bg-slate-900/75 dark:hover:bg-slate-900 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              className="rounded-3xl border-0 bg-card shadow-card hover:bg-white dark:hover:bg-white/5 data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
             >
               <Avatar className="h-8 w-8 rounded-lg">
                 <AvatarImage src={user.avatar} alt={user.name} />
@@ -72,7 +72,7 @@ export function NavUser({
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
-            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
+            className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-3xl border-0 bg-card shadow-card "
             side={isMobile ? "bottom" : "top"}
             align="end"
             sideOffset={4}

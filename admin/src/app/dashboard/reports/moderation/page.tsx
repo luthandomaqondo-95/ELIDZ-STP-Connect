@@ -58,7 +58,7 @@ export default async function ModerationSafetyPage() {
         resolved: monthlyResolved[m.key] || 0,
     }))
 
-    const base = "rounded-3xl border-0 shadow-card"
+    const base = "rounded-2xl border-0 bg-card shadow-card"
     const iconBox = "inline-flex h-8 w-8 items-center justify-center rounded-2xl"
 
     return (
@@ -66,10 +66,10 @@ export default async function ModerationSafetyPage() {
             <DashboardPageHeader title="Moderation & Safety" description="Reported messages, their status and the most common reasons." backHref="/dashboard/reports" />
             {/* KPI cards */}
             <div className="grid gap-3 grid-cols-2 md:grid-cols-4">
-                <Card className={`${base} bg-slate-50/90 dark:bg-slate-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Total Reports</CardTitle>
-                        <div className={`${iconBox} bg-slate-100 text-slate-700 ring-1 ring-slate-300 dark:bg-slate-800/40 dark:text-slate-200 dark:ring-slate-600/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Reports</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <Flag className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -79,10 +79,10 @@ export default async function ModerationSafetyPage() {
                     </CardContent>
                 </Card>
 
-                <Card className={`${base} bg-rose-50/90 dark:bg-rose-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Action Required</CardTitle>
-                        <div className={`${iconBox} bg-rose-100 text-rose-700 ring-1 ring-rose-300 dark:bg-rose-900/40 dark:text-rose-200 dark:ring-rose-700/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Action Required</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <ShieldAlert className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -92,10 +92,10 @@ export default async function ModerationSafetyPage() {
                     </CardContent>
                 </Card>
 
-                <Card className={`${base} bg-emerald-50/90 dark:bg-emerald-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Resolution Rate</CardTitle>
-                        <div className={`${iconBox} bg-emerald-100 text-emerald-700 ring-1 ring-emerald-300 dark:bg-emerald-900/40 dark:text-emerald-200 dark:ring-emerald-700/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Resolution Rate</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <CheckCircle2 className="h-4 w-4" />
                         </div>
                     </CardHeader>
@@ -105,10 +105,10 @@ export default async function ModerationSafetyPage() {
                     </CardContent>
                 </Card>
 
-                <Card className={`${base} bg-amber-50/90 dark:bg-amber-900/20`}>
+                <Card className={base}>
                     <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Under Review</CardTitle>
-                        <div className={`${iconBox} bg-amber-100 text-amber-700 ring-1 ring-amber-300 dark:bg-amber-900/40 dark:text-amber-200 dark:ring-amber-700/50`}>
+                        <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Under Review</CardTitle>
+                        <div className={`${iconBox} bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200`}>
                             <Clock className="h-4 w-4" />
                         </div>
                     </CardHeader>

@@ -14,7 +14,7 @@ export default function UnauthorizedPage() {
         <div className={AUTH_STATUS_ICON_CLASS}>
           <ShieldAlert className="text-red-400" />
         </div>
-        <p className="text-sm text-zinc-300">
+        <p className="text-sm text-slate-300">
           This dashboard is restricted to administrators only. If you believe this is an error, please contact your system administrator.
         </p>
         <AnimatedDashboardButton

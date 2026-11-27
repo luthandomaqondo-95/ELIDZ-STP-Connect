@@ -197,7 +197,7 @@ export default function CenterFacilityPage({
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center p-4 sm:p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-navy-500" />
       </div>
     )
   }
@@ -251,7 +251,7 @@ export default function CenterFacilityPage({
         </div>
 
         <TabsContent value="overview" className="order-2 space-y-3 sm:space-y-4">
-          <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+          <Card className="rounded-3xl border-0 bg-card shadow-card ">
             <CardHeader className="pb-3">
               <CardTitle>About {facility.name}</CardTitle>
               <CardDescription className="text-sm">
@@ -283,7 +283,7 @@ export default function CenterFacilityPage({
             {vrSections.map((section) => (
               <Card
                 key={section.id}
-                className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
+                className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-card shadow-card "
               >
                 <CardHeader className="pb-1">
                   <CardTitle className="text-[15px] leading-tight">
@@ -345,7 +345,7 @@ export default function CenterFacilityPage({
               <h3 className="mb-1 text-lg font-bold text-white sm:text-xl">
                 {videos.length > 0 ? videos[0].title : activeScene.title}
               </h3>
-              <p className="text-sm text-zinc-300">
+              <p className="text-sm text-slate-300">
                 {videos.length > 0 ? "Video View" : "Interactive 360° View"}
               </p>
 

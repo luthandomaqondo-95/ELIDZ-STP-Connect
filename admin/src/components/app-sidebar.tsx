@@ -154,10 +154,6 @@ const baseData = {
 					title: "Manage Tenants",
 					url: "/dashboard/tenants",
 				},
-				{
-					title: "Add Tenant",
-					url: "/dashboard/tenants/create",
-				},
 			],
 		},
 		{

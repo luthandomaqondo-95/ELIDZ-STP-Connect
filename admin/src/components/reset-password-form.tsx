@@ -135,7 +135,7 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
         return (
             <AuthCard className={className} title="Reset Password" description="Checking your reset link…" {...props}>
                 <div className="flex justify-center py-4">
-                    <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-navy-400" />
                 </div>
             </AuthCard>
         );
@@ -148,7 +148,7 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
                     <div className={AUTH_STATUS_ICON_CLASS}>
                         <ShieldAlert className="text-orange-400" />
                     </div>
-                    <p className="text-sm text-zinc-300">Request a new link to reset your password.</p>
+                    <p className="text-sm text-slate-300">Request a new link to reset your password.</p>
                     <AnimatedDashboardButton
                         label="Request reset link"
                         variant="blue"

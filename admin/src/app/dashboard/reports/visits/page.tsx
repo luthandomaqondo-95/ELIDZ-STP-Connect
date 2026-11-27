@@ -54,7 +54,7 @@ export default function ProductLineVisitsPage() {
                 <ChartAreaInteractive
                     title="Daily Traffic"
                     description="Number of visits per day for the current week."
-                    cardClassName="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75 pt-0"
+                    cardClassName="rounded-3xl border-0 bg-card shadow-card  pt-0"
                     data={monthlyTrafficData[selectedMonth]}
                     xKey="day"
                     primaryKey="visits"

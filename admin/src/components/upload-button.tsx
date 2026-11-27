@@ -29,7 +29,7 @@ export function UploadButton({
 
   const palette = variant === "green"
     ? {
-        textClass: "text-emerald-50",
+        textClass: "text-navy-50",
         hoverShadow: "0 10px 25px -5px rgba(5, 150, 105, 0.45)",
         colors: ["rgb(5, 150, 105)", "rgb(4, 120, 87)", "rgb(5, 150, 105)"],
         pulse: ["0 0 0 0 rgba(5, 150, 105, 0.4)", "0 0 0 10px rgba(5, 150, 105, 0)"],

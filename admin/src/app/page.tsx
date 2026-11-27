@@ -49,8 +49,8 @@ export default function LandingPage() {
                 {/* Background Effects */}
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_20%,_rgba(99,102,241,0.22),_transparent_55%)] pointer-events-none" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_75%,_rgba(34,211,238,0.15),_transparent_55%)] pointer-events-none" />
-            <div className="absolute -top-28 -right-24 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-            <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -top-28 -right-24 w-96 h-96 bg-navy-500/10 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-navy-500/10 rounded-full blur-3xl pointer-events-none" />
 
             {/* Header / Logo Area (anchored to viewport corner) */}
             <div className="fixed left-0 top-0 z-20 flex items-center p-0 m-0">
@@ -76,14 +76,14 @@ export default function LandingPage() {
                             className="h-14 w-14 object-contain saturate-200 contrast-125 brightness-110"
                         />
                     </div>
-                    <h1 className="mb-0 text-3xl sm:text-4xl md:text-5xl font-semibold font-serif italic tracking-normal leading-tight drop-shadow-chip">
+                    <h1 className="mb-0 text-3xl sm:text-4xl md:text-5xl font-semibold font-serif italic tracking-normal leading-tight drop-shadow-md">
                         <span className="text-orange-400">ELIDZ </span>
                         <span className="relative inline-block font-extrabold text-orange-100">
                             <span className="absolute inset-x-0 bottom-1/4 h-1/2 rounded-full bg-orange-400/35 blur-[10px] pointer-events-none" />
                             <span className="relative">Admin Dashboard</span>
                         </span>
                     </h1>
-                    <AnimatedSeparator className="-mt-2 !mb-2 md:!mb-3" lineClassName="w-36 sm:w-48 md:w-56" color="#fb923c" />
+                    <AnimatedSeparator className="-mt-2 !mb-2 md:!mb-3" lineClassName="w-36 sm:w-48 md:w-56" color="#f57e44" />
                     <p
                         className={`mx-auto max-w-md text-base sm:text-lg text-orange-100/90 leading-relaxed transition-all duration-300 ${
                             isVisible ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-1"

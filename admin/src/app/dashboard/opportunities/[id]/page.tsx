@@ -74,7 +74,7 @@ export default async function OpportunityPage({ params }: PageProps) {
 
             <div className="space-y-4 sm:space-y-6">
                     {/* Details Card */}
-                    <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+                    <Card className="rounded-3xl border-0 bg-card shadow-card ">
                         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <CardTitle>Description</CardTitle>
                             <div className="grid grid-cols-2 gap-2">
@@ -109,26 +109,26 @@ export default async function OpportunityPage({ params }: PageProps) {
                             )}
 
                             <Separator />
-                            <div className="rounded-2xl bg-gray-800 p-3 sm:p-4 text-slate-100 shadow-raised">
+                            <div className="rounded-2xl bg-slate-800 p-3 sm:p-4 text-slate-100 shadow-raised">
                                 <h3 className="mb-3 text-sm font-semibold">Overview</h3>
                                 <div className="space-y-3">
                                     <div className="flex items-center gap-2 text-sm">
-                                        <span className="flex size-7 items-center justify-center rounded-full bg-gray-900 shadow-chip">
+                                        <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 shadow-chip">
                                             <Building2 className="h-3.5 w-3.5 text-orange-400" />
                                         </span>
                                         <span className="font-medium">Type:</span>
                                         <span>{opportunity.type}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <span className="flex size-7 items-center justify-center rounded-full bg-gray-900 shadow-chip">
-                                            <Clock className="h-3.5 w-3.5 text-sky-400" />
+                                        <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 shadow-chip">
+                                            <Clock className="h-3.5 w-3.5 text-navy-400" />
                                         </span>
                                         <span className="font-medium">Deadline:</span>
                                         <span>{opportunity.deadline ? new Date(opportunity.deadline).toLocaleDateString() : 'No deadline'}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <span className="flex size-7 items-center justify-center rounded-full bg-gray-900 shadow-chip">
-                                            <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                                        <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 shadow-chip">
+                                            <MapPin className="h-3.5 w-3.5 text-navy-400" />
                                         </span>
                                         <span className="font-medium">Location:</span>
                                         <span>{opportunity.location || 'ELIDZ STP'}</span>
@@ -148,7 +148,7 @@ export default async function OpportunityPage({ params }: PageProps) {
                     </Card>
 
                     {/* Applications List */}
-                    <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+                    <Card className="rounded-3xl border-0 bg-card shadow-card ">
                         <CardHeader>
                             <CardTitle>Applications ({applications?.length || 0})</CardTitle>
                             <CardDescription>Review and manage applicants for this opportunity.</CardDescription>

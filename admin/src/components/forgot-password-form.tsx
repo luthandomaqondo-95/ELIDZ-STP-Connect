@@ -82,9 +82,9 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
             {isSent ? (
                 <div className="flex flex-col items-center gap-4 text-center">
                     <div className={AUTH_STATUS_ICON_CLASS}>
-                        <CheckCircle className="text-green-500" />
+                        <CheckCircle className="text-navy-500" />
                     </div>
-                    <p className="text-sm text-zinc-300">
+                    <p className="text-sm text-slate-300">
                         If an account exists for <strong className="text-white">{email}</strong>, you will receive a link to reset your password.
                     </p>
                     <BackToLogin />

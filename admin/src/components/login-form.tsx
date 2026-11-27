@@ -125,12 +125,12 @@ export function LoginForm({
 						<div className="mt-2 text-right">
 							<Link
 								href="/auth/forgot-password"
-								className="inline-block text-sm underline-offset-4 hover:underline text-indigo-400 hover:text-indigo-300"
+								className="inline-block text-sm underline-offset-4 hover:underline text-navy-400 hover:text-navy-300"
 							>
 								Forgot your password?
 							</Link>
 						</div>
-						<div className="mt-2 h-px w-full bg-zinc-400/40 md:hidden" />
+						<div className="mt-2 h-px w-full bg-slate-400/40 md:hidden" />
 					</Field>
 					<Field className="pt-1">
 						<div className="flex justify-center">
@@ -143,7 +143,7 @@ export function LoginForm({
 								className={AUTH_BUTTON_CLASS}
 							/>
 						</div>
-						<p className="mt-2 text-center text-xs text-zinc-500">
+						<p className="mt-2 text-center text-xs text-slate-500">
 							By signing in, you agree to the{" "}
 							<Link href="/terms" className={AUTH_LINK_CLASS}>
 								Terms &amp; Conditions
@@ -153,7 +153,7 @@ export function LoginForm({
 								Privacy Policy
 							</Link>.
 						</p>
-						<FieldDescription className="text-center mt-3 text-zinc-500">
+						<FieldDescription className="text-center mt-3 text-slate-500">
 							Don&apos;t have an account?{" "}
 							<Link href="/auth/signup" className={AUTH_LINK_CLASS}>
 								Sign up

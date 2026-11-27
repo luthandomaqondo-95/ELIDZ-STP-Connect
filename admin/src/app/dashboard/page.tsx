@@ -1,7 +1,6 @@
 import * as React from "react"
-import { Activity, BriefcaseBusiness, UsersRound, CalendarCheck } from "lucide-react"
+import { Activity, BriefcaseBusiness, UsersRound } from "lucide-react"
 import { createDashboardClient, getAuthedProfile } from "@/lib/authz"
-import Image from "next/image"
 
 import {
   Card,
@@ -146,83 +145,59 @@ export default async function Page({
     return (
     <>
         {accessDenied && (
-            <div role="alert" className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700/60 dark:bg-amber-900/20 dark:text-amber-100">
+            <div role="alert" className="rounded-2xl border border-orange-300 bg-orange-50 px-4 py-3 text-sm text-orange-900 dark:border-orange-700/60 dark:bg-orange-900/20 dark:text-orange-100">
                 You don&apos;t have permission to open that page. Ask a Super Admin to grant it on the Permissions page.
             </div>
         )}
-        {/* Welcome banner */}
-        <div className="rounded-3xl bg-gradient-to-r from-slate-800 via-orange-200/15 to-cyan-900 text-white shadow-card px-4 md:px-6 py-2 md:py-3 flex items-center justify-between">
-            <div className="flex items-center gap-4">
-                <div className="relative h-12 w-12 overflow-hidden rounded-full shadow-raised">
-                    <Image
-                        src="/user.jpg"
-                        alt="Profile"
-                        fill
-                        className="object-cover"
-                        priority
-                    />
-                </div>
-                <div>
-                    <div className="text-xl md:text-2xl font-bold tracking-tight leading-none">
-                        <span className="italic text-orange-100">Welcome back,</span>{" "}
-                        <span className="bg-gradient-to-r from-orange-300 to-emerald-300 bg-clip-text text-transparent">
-                            {displayName}
-                        </span>{" "}
-                        <span aria-hidden className="inline-block origin-[70%_70%] animate-[wave_1.8s_ease-in-out_infinite]">👋</span>
-                    </div>
-                    <p className="mt-1 text-sm text-white/80 flex items-center gap-2 translate-y-[6px] md:translate-y-[8px]">
-                        <CalendarCheck className="h-4 w-4 text-emerald-300" />
-                        Review today’s key metrics and recent activity.
-                    </p>
-                </div>
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                    Welcome back, {displayName}
+                </h1>
+                <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                    Here&apos;s what&apos;s happening across ELIDZ STP Connect.
+                </p>
             </div>
-            <div className="hidden md:flex self-stretch items-end">
-                <Image
-                    src="/admin.png"
-                    alt="Admin illustration"
-                    width={224}
-                    height={120}
-                    className="block h-24 w-56 object-contain object-bottom animate-[adminDrift_4s_ease-in-out_infinite]"
-                    priority
-                />
-            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+                {new Date().toLocaleDateString("en-ZA", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Johannesburg" })}
+            </p>
         </div>
 
         <div className="space-y-3">
         <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-            <Card className="gap-2 py-4 rounded-3xl border-0 bg-blue-50/90 shadow-card dark:bg-blue-900/20">
+            <Card className="gap-2 py-4 rounded-2xl border-0 bg-card shadow-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Users</CardTitle>
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-raised bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-200">
+                    <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Users</CardTitle>
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200">
                         <UsersRound className="h-4 w-4" />
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{userCount || 0}</div>
+                    <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{userCount || 0}</div>
                     <p className="text-xs text-muted-foreground">{userTrendText}</p>
                 </CardContent>
             </Card>
-            <Card className="gap-2 py-4 rounded-3xl border-0 bg-amber-50/90 shadow-card dark:bg-amber-900/20">
+            <Card className="gap-2 py-4 rounded-2xl border-0 bg-card shadow-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Active Opportunities</CardTitle>
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-raised bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-200">
+                    <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Active Opportunities</CardTitle>
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200">
                         <BriefcaseBusiness className="h-4 w-4" />
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{opportunityCount || 0}</div>
+                    <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{opportunityCount || 0}</div>
                     <p className="text-xs text-muted-foreground">+{newOpportunitiesThisWeek || 0} new this week</p>
                 </CardContent>
             </Card>
-            <Card className="gap-2 py-4 rounded-3xl border-0 bg-emerald-50/90 shadow-card dark:bg-emerald-900/20">
+            <Card className="gap-2 py-4 rounded-2xl border-0 bg-card shadow-card">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Total Visits</CardTitle>
-                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-3xl border-0 shadow-raised bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-200">
+                    <CardTitle className="text-sm font-medium text-slate-500 dark:text-slate-400">Total Visits</CardTitle>
+                    <div className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-700 dark:bg-white/5 dark:text-navy-200">
                         <Activity className="h-4 w-4" />
                     </div>
                 </CardHeader>
                 <CardContent>
-                    <div className="text-2xl font-bold">{visitCount}</div>
+                    <div className="text-3xl font-semibold tracking-tight text-slate-900 dark:text-slate-100">{visitCount}</div>
                     <p className="text-xs text-muted-foreground">Product & Service Views</p>
                 </CardContent>
             </Card>
@@ -245,23 +220,6 @@ export default async function Page({
             />
         </div>
         </div>
-        <style>{`
-            @keyframes wave {
-                0%,
-                60%,
-                100% { transform: rotate(0deg); }
-                10% { transform: rotate(14deg); }
-                20% { transform: rotate(-8deg); }
-                30% { transform: rotate(14deg); }
-                40% { transform: rotate(-4deg); }
-                50% { transform: rotate(10deg); }
-            }
-            @keyframes adminDrift {
-                0%,
-                100% { transform: translateX(0); }
-                50% { transform: translateX(10px); }
-            }
-        `}</style>
     </>
     )
 }

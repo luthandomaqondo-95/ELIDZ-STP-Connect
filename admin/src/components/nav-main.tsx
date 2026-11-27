@@ -44,7 +44,7 @@ export function NavMain({
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-orange-600 dark:text-orange-300">Platform</SidebarGroupLabel>
+      <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Platform</SidebarGroupLabel>
       <SidebarMenu className="gap-2.5">
         {items.map((item) => {
             const active = isItemActive(item)
@@ -52,8 +52,8 @@ export function NavMain({
             if (!item.items || item.items.length === 0) {
                 return (
                     <SidebarMenuItem key={item.title} className="flex items-center gap-2">
-                        {item.icon && <SidebarTabIcon icon={item.icon} name={item.title} active={active} href={item.url} />}
-                        <SidebarMenuButton asChild tooltip={item.title} isActive={active} className={sidebarTabClass(item.title)}>
+                        {item.icon && <SidebarTabIcon icon={item.icon} active={active} href={item.url} />}
+                        <SidebarMenuButton asChild tooltip={item.title} isActive={active} className={sidebarTabClass()}>
                             <Link href={item.url}>
                                 <span>{item.title}</span>
                             </Link>
@@ -74,11 +74,11 @@ export function NavMain({
                   <div className="flex items-center gap-2">
                     {item.icon && (
                       <CollapsibleTrigger asChild>
-                        <SidebarTabIcon icon={item.icon} name={item.title} active={active} />
+                        <SidebarTabIcon icon={item.icon} active={active} />
                       </CollapsibleTrigger>
                     )}
                     <CollapsibleTrigger asChild>
-                      <SidebarMenuButton tooltip={item.title} isActive={active} className={sidebarTabClass(item.title)}>
+                      <SidebarMenuButton tooltip={item.title} isActive={active} className={sidebarTabClass()}>
                         <span>{item.title}</span>
                         <ChevronRight className="ml-auto transition-[transform,opacity] duration-400 ease-in-out group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:opacity-0" />
                       </SidebarMenuButton>

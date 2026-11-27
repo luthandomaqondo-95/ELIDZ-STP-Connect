@@ -2,7 +2,7 @@
 
 import { ChartPieDonutText } from "@/components/chart-pie-donut-text"
 
-const CARD_CLASS = "rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
+const CARD_CLASS = "rounded-3xl border-0 bg-card shadow-card "
 
 interface AnalyticsChartsProps {
     visitsByType: { name: string; count: number }[]

@@ -19,10 +19,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 
 const FIELD_CLASS =
-  "h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+  "h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
 
 const CARD_CLASS =
-  "rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
+  "rounded-3xl border-0 bg-card shadow-card "
 
 function createInitialForm() {
   return {
@@ -83,7 +83,7 @@ export function EventPublisher() {
   }
 
   const dateBadge = (
-    <div className="flex h-14 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#002147] text-white shadow-raised">
+    <div className="flex h-14 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-[#003e63] text-white shadow-raised">
       <span className="text-[8px] font-semibold tracking-wide text-[#f8a94f]">{preview.monthShort}</span>
       <span className="text-lg font-bold leading-none">{preview.day}</span>
     </div>
@@ -91,7 +91,7 @@ export function EventPublisher() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
+      <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
         <Card className={`h-full min-w-0 gap-3 sm:gap-4 py-5 ${CARD_CLASS}`}>
           <CardHeader className="px-4 sm:px-6">
             <CardTitle>Create Event</CardTitle>
@@ -143,7 +143,7 @@ export function EventPublisher() {
                 placeholder="Describe what this event is about..."
                 value={form.description}
                 onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
-                className="min-h-[200px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+                className="min-h-[200px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
               />
             </div>
 
@@ -159,7 +159,7 @@ export function EventPublisher() {
           </CardContent>
         </Card>
 
-        <div className="flex w-full min-w-0 flex-col lg:w-[380px]">
+        <div className="flex w-full min-w-0 flex-col xl:w-[380px]">
           <Card className={`h-full flex-1 gap-3 py-5 ${CARD_CLASS}`}>
             <CardHeader className="space-y-3 px-4 sm:px-6">
               <div>
@@ -193,7 +193,7 @@ export function EventPublisher() {
                       >
                         <div className="relative flex h-24 items-end bg-gradient-to-br from-[#2d4a70] via-[#1a3254] to-[#5a3a1c] p-2.5">
                           <CalendarDays className="absolute right-3 top-3 size-10 text-white/10" />
-                          <span className="absolute left-2 top-2 rounded-full bg-[#f38c1e] px-2 py-0.5 text-[8px] font-bold uppercase tracking-wide shadow-chip">
+                          <span className="absolute left-2 top-2 rounded-full bg-[#f26120] px-2 py-0.5 text-[8px] font-bold uppercase tracking-wide shadow-chip">
                             Upcoming
                           </span>
                           {dateBadge}
@@ -208,7 +208,7 @@ export function EventPublisher() {
                             <MapPin className="size-2.5 shrink-0" />
                             <span className="line-clamp-1">{location}</span>
                           </p>
-                          <p className="flex items-center gap-1 pt-0.5 text-[10px] font-semibold text-[#f38c1e]">
+                          <p className="flex items-center gap-1 pt-0.5 text-[10px] font-semibold text-[#f26120]">
                             View details <ArrowRight className="size-3" />
                           </p>
                         </div>
@@ -238,7 +238,7 @@ export function EventPublisher() {
                     </div>
 
                     <div className="relative -mt-6 space-y-3 rounded-t-3xl bg-[#0a1628] px-4 pt-5">
-                      <span className="inline-block rounded-full bg-[#f38c1e]/15 px-2.5 py-1 text-[9px] font-semibold text-[#f8a94f] shadow-chip">
+                      <span className="inline-block rounded-full bg-[#f26120]/15 px-2.5 py-1 text-[9px] font-semibold text-[#f8a94f] shadow-chip">
                         ELIDZ-STP Event
                       </span>
                       <h3 className="text-[15px] font-bold leading-snug">{title}</h3>
@@ -253,7 +253,7 @@ export function EventPublisher() {
                             key={text}
                             className="flex items-center gap-2 rounded-2xl bg-[#112846] px-2.5 py-2 text-[10px] text-[#c3d0e3] shadow-raised"
                           >
-                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#f38c1e]/15 text-[#f8a94f]">
+                            <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-[#f26120]/15 text-[#f8a94f]">
                               <Icon className="size-3" />
                             </span>
                             <span className="line-clamp-1">{text}</span>
@@ -266,7 +266,7 @@ export function EventPublisher() {
                         {form.description.trim() || "Your event description will appear here as you type."}
                       </p>
 
-                      <div className="flex items-center justify-center gap-1.5 rounded-full bg-[#f38c1e] py-2 text-[10px] font-semibold shadow-[0_8px_18px_-6px_rgba(243,140,30,0.7)]">
+                      <div className="flex items-center justify-center gap-1.5 rounded-full bg-[#f26120] py-2 text-[10px] font-semibold shadow-[0_8px_18px_-6px_rgba(243,140,30,0.7)]">
                         <CalendarPlus className="size-3.5" />
                         Add to calendar
                       </div>

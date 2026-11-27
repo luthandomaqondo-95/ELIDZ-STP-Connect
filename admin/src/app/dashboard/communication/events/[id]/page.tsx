@@ -38,7 +38,7 @@ export default async function EventRsvpsPage({ params }: PageProps) {
           </div>
         }
       />
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
+      <Card className="rounded-3xl border-0 bg-card shadow-card ">
         <CardHeader>
           <div className="space-y-2">
             <CardTitle className="text-xl">{event.title || "Untitled event"}</CardTitle>

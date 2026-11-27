@@ -3,7 +3,7 @@ import type { ComponentType } from "react"
 import { Building2, Globe, Mail, MapPin, Phone } from "lucide-react"
 import { createDashboardClient } from "@/lib/authz"
 import { DashboardPageHeader } from "@/components/dashboard-page-header"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { TenantLogoAvatar } from "@/components/tenant-logo-avatar"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import {
@@ -68,12 +68,6 @@ export default async function TenantDetailPage({ params }: PageProps) {
   }
 
   const record = tenant as TenantRecord
-  const initials = (record.name || "T")
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase()
 
   const facilityName =
     facilities.find((f) => f.service_id === record.facility_id)?.service_name ||
@@ -87,19 +81,15 @@ export default async function TenantDetailPage({ params }: PageProps) {
       </p>
 
       <div className="grid gap-6 xl:grid-cols-[1.1fr_0.9fr]">
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-card dark:bg-slate-900/75">
+        <Card className="rounded-3xl border-0 bg-card shadow-card ">
           <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
-              <Avatar className="h-16 w-16 rounded-2xl border border-border bg-white">
-                <AvatarImage
-                  src={record.logo_url || undefined}
-                  alt={record.name}
-                  className="object-contain"
-                />
-                <AvatarFallback className="rounded-2xl bg-orange-100 text-orange-800 text-lg">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
+              <TenantLogoAvatar
+                name={record.name || "T"}
+                logoUrl={record.logo_url}
+                className="h-16 w-16"
+                initialsClassName="bg-orange-100 text-orange-800 text-lg"
+              />
               <div>
                 <CardTitle className="text-xl">{record.name}</CardTitle>
                 <p className="text-sm text-muted-foreground">

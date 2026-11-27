@@ -94,7 +94,7 @@ export function AcceptInviteForm({ token, email, name: invitedName, roleLabel }:
               setShowPassword={setShowPassword}
               className={`${AUTH_INPUT_CLASS} pr-10`}
             />
-            <FieldDescription className="text-zinc-500">At least 8 characters.</FieldDescription>
+            <FieldDescription className="text-slate-500">At least 8 characters.</FieldDescription>
           </Field>
           <Field>
             <FloatingLabelInput
@@ -120,7 +120,7 @@ export function AcceptInviteForm({ token, email, name: invitedName, roleLabel }:
                 className={AUTH_BUTTON_CLASS}
               />
             </div>
-            <FieldDescription className="mt-3 text-center text-zinc-500">
+            <FieldDescription className="mt-3 text-center text-slate-500">
               Already set up?{" "}
               <Link href="/auth/login" className={AUTH_LINK_CLASS}>
                 Sign in

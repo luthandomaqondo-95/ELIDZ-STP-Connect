@@ -7,13 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { AnimatedSeparator } from "@/components/animated-separator";
 
 export const AUTH_INPUT_CLASS =
-	"h-11 min-[850px]:h-[60px] lg:h-11 rounded-3xl border-transparent bg-gray-800 text-zinc-100 shadow-field transition-shadow duration-200 focus-visible:shadow-field focus-visible:ring-indigo-500/50 focus-visible:border-transparent";
+	"h-11 min-[850px]:h-[60px] lg:h-11 rounded-3xl border-transparent bg-slate-800 text-slate-100 shadow-field transition-shadow duration-200 focus-visible:shadow-field focus-visible:ring-navy-500/50 focus-visible:border-transparent";
 export const AUTH_BUTTON_CLASS = "w-full !h-11 min-[850px]:!h-[60px] lg:!h-11";
-export const AUTH_LINK_CLASS = "text-indigo-400 hover:text-indigo-300 hover:underline";
+export const AUTH_LINK_CLASS = "text-navy-400 hover:text-navy-300 hover:underline";
 export const AUTH_ERROR_CLASS =
 	"rounded-2xl border border-red-500/20 bg-red-50 p-3 text-xs text-red-600 dark:bg-red-900/20 dark:text-red-400";
 export const AUTH_STATUS_ICON_CLASS =
-	"flex size-14 items-center justify-center rounded-full bg-gradient-to-b from-gray-700 to-gray-800 shadow-field [&_svg]:size-7";
+	"flex size-14 items-center justify-center rounded-full bg-gradient-to-b from-slate-700 to-slate-800 shadow-field [&_svg]:size-7";
 
 const TILT_QUERY =
 	"(min-width: 1024px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)";
@@ -55,8 +55,8 @@ export function AuthCard({ title, description, className, children, ...props }: 
 				onPointerLeave={resetTilt}
 				className="group relative lg:[transform-style:preserve-3d] lg:[transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] lg:transition-transform lg:duration-300 lg:ease-out motion-reduce:transition-none"
 			>
-				<div aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-3xl bg-gradient-to-b from-gray-800 to-black lg:block lg:[transform:translateZ(-18px)]" />
-				<Card className="relative rounded-3xl overflow-hidden bg-gray-900 text-white shadow-[0_0_40px_rgba(251,146,60,0.55)] ring-2 ring-orange-300/45 before:pointer-events-none before:absolute before:inset-0 before:rounded-3xl before:shadow-[0_0_55px_rgba(251,146,60,0.45)] lg:border-0 lg:ring-0 lg:bg-gradient-to-b lg:from-gray-800 lg:via-gray-900 lg:to-gray-950 lg:shadow-field lg:transition-shadow lg:duration-300 lg:before:hidden lg:min-h-[640px] lg:justify-center lg:py-12 lg:gap-8">
+				<div aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-3xl bg-gradient-to-b from-slate-800 to-black lg:block lg:[transform:translateZ(-18px)]" />
+				<Card className="relative rounded-3xl overflow-hidden border-0 bg-navy-950 text-white shadow-lift ring-1 ring-white/10 lg:min-h-[640px] lg:justify-center lg:py-12 lg:gap-8">
 					<CardHeader className="text-center pb-3 md:pb-5 min-[850px]:pb-7 lg:pb-6">
 						<div className="flex items-center justify-center gap-2 mb-2">
 							<Image
@@ -66,12 +66,12 @@ export function AuthCard({ title, description, className, children, ...props }: 
 								height={24}
 								className="h-6 w-6 object-contain"
 							/>
-							<CardTitle className="text-2xl md:text-3xl font-semibold font-serif italic tracking-wide text-orange-50">
+							<CardTitle className="text-2xl md:text-3xl font-semibold tracking-tight text-white">
 								{title}
 							</CardTitle>
 						</div>
-						<AnimatedSeparator className="-mt-1 !mb-3" lineClassName="w-16 sm:w-20" color="#fb923c" />
-						{description && <CardDescription className="text-zinc-400">{description}</CardDescription>}
+						<AnimatedSeparator className="-mt-1 !mb-3" lineClassName="w-16 sm:w-20" color="#f57e44" />
+						{description && <CardDescription className="text-slate-400">{description}</CardDescription>}
 					</CardHeader>
 					<CardContent className="pt-0">{children}</CardContent>
 					<div aria-hidden className="pointer-events-none absolute inset-0 hidden rounded-3xl bg-[radial-gradient(circle_at_var(--gx,50%)_var(--gy,0%),rgba(255,255,255,0.09),transparent_55%)] opacity-0 transition-opacity duration-300 lg:block lg:group-hover:opacity-100" />

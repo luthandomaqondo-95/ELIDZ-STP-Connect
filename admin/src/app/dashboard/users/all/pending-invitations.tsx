@@ -10,7 +10,7 @@ import type { PendingInvitation } from "@/lib/admin-invitations"
 import { resendAdminInvite, revokeAdminInvite } from "./invite-actions"
 
 const CARD =
-  "rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
+  "rounded-3xl border-0 bg-card shadow-card "
 
 function formatDate(iso: string) {
   return new Intl.DateTimeFormat("en-ZA", { day: "numeric", month: "short", year: "numeric" }).format(new Date(iso))
@@ -56,7 +56,7 @@ export function PendingInvitations({ invitations }: { invitations: PendingInvita
   return (
     <section className={`${CARD} p-4 sm:p-5`}>
       <header className="mb-3 flex items-center gap-2">
-        <MailPlus className="h-4 w-4 text-orange-600 dark:text-orange-300" />
+        <MailPlus className="h-4 w-4 text-navy-600 dark:text-navy-300" />
         <h2 className="text-sm font-semibold">Pending admin invitations</h2>
         <Badge variant="secondary" className="rounded-full text-xs font-normal">
           {invitations.length}

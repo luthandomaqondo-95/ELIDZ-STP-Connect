@@ -48,9 +48,9 @@ const funds = [
 ]
 
 const FUND_FILTER_COLORS: Record<string, string> = {
-    All: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700/80",
-    Open: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/35 dark:text-emerald-200 dark:hover:bg-emerald-900/50",
-    Closed: "bg-rose-100 text-rose-800 hover:bg-rose-200 dark:bg-rose-900/35 dark:text-rose-200 dark:hover:bg-rose-900/50",
+    All: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Open: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Closed: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
 }
 
 export default function FundingInfoPage() {
@@ -92,10 +92,10 @@ export default function FundingInfoPage() {
                 </div>
                 <div className="relative w-full max-w-md">
                     <div className="absolute inset-0 flex items-center">
-                        <span className="w-full border-t border-orange-200/70 dark:border-orange-800/40" />
+                        <span className="w-full border-t border-slate-200 dark:border-white/10" />
                     </div>
                     <div className="relative flex justify-start">
-                        <span className="rounded-full bg-background px-3 text-xs font-medium uppercase tracking-wide text-orange-600 dark:text-orange-300">
+                        <span className="rounded-full bg-background px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                             Filters
                         </span>
                     </div>
@@ -109,11 +109,10 @@ export default function FundingInfoPage() {
                             onClick={() => setStatusFilter(status)}
                             className={`h-8 max-sm:h-8! shrink-0 rounded-3xl px-3 text-xs sm:h-9 sm:px-4 sm:text-sm border-0 shadow-raised transition-all hover:-translate-y-0.5 hover:shadow-card ${
                                 statusFilter === status
-                                    ? "bg-orange-500 text-white hover:bg-orange-500/90"
+                                    ? "bg-navy-700 text-white hover:bg-navy-700/90 dark:bg-white dark:text-slate-900 dark:hover:bg-white/90"
                                     : FUND_FILTER_COLORS[status]
                             }`}
                         >
-                            <span className={`mr-2 inline-block h-2 w-2 rounded-full ${statusFilter === status ? "bg-emerald-400" : "bg-zinc-400"}`} />
                             {status}
                         </Button>
                     ))}
@@ -121,13 +120,13 @@ export default function FundingInfoPage() {
             </div>
             <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-3">
                 {filteredFunds.map((fund) => (
-                    <Card key={fund.name} className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-3xl border-0 py-3 sm:gap-6 sm:py-6 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+                    <Card key={fund.name} className="flex min-w-0 flex-col gap-2.5 overflow-hidden rounded-3xl border-0 py-3 sm:gap-6 sm:py-6 bg-card shadow-card ">
                         <CardHeader className="gap-1.5 px-3 pb-0 sm:gap-2 sm:px-6 sm:pb-2">
                             <div className="flex flex-col-reverse items-start gap-1.5 sm:flex-row sm:justify-between sm:gap-2">
                                 <CardTitle className="line-clamp-2 text-sm leading-snug sm:line-clamp-none sm:text-lg">{fund.name}</CardTitle>
                                 <Badge
                                     variant={fund.status === "Open" ? "default" : "destructive"}
-                                    className={`shrink-0 px-1.5 text-[10px] sm:px-2 sm:text-xs ${fund.status === "Open" ? "bg-emerald-600 text-white hover:bg-emerald-600" : "bg-red-600 text-white hover:bg-red-600"}`}
+                                    className={`shrink-0 px-1.5 text-[10px] sm:px-2 sm:text-xs ${fund.status === "Open" ? "bg-navy-600 text-white hover:bg-navy-600" : "bg-red-600 text-white hover:bg-red-600"}`}
                                 >
                                     {fund.status}
                                 </Badge>
@@ -136,8 +135,8 @@ export default function FundingInfoPage() {
                         </CardHeader>
                         <CardContent className="flex flex-1 flex-col px-3 sm:px-6">
                             <div className="mb-2 flex min-w-0 items-center gap-1.5 sm:mb-4 sm:gap-2">
-                                <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-green-100 shadow-chip sm:size-8 dark:bg-green-900/40">
-                                    <DollarSign className="size-3.5 text-green-600 sm:size-4" />
+                                <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-navy-100 shadow-chip sm:size-8 dark:bg-navy-900/40">
+                                    <DollarSign className="size-3.5 text-navy-600 sm:size-4" />
                                 </div>
                                 <span className="min-w-0 truncate text-sm font-semibold sm:text-base">{fund.amount}</span>
                             </div>

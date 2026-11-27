@@ -24,20 +24,20 @@ import {
 } from "recharts"
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 
-const STATUS_COLORS = ["#10b981", "#f43f5e"]
-const TYPE_COLORS = ["#f59e0b", "#6366f1", "#10b981", "#f43f5e", "#8b5cf6", "#0ea5e9"]
+const STATUS_COLORS = ["#2a6591", "#dc2626"]
+const TYPE_COLORS = ["#f26120", "#7daacb", "#2a6591", "#dc2626", "#7daacb", "#4c84ae"]
 const APP_STATUS_COLORS: Record<string, string> = {
-    Pending: "#f59e0b",
-    Accepted: "#10b981",
-    Rejected: "#f43f5e",
+    Pending: "#f26120",
+    Accepted: "#2a6591",
+    Rejected: "#dc2626",
 }
 
 const creationConfig = {
-    opportunities: { label: "Opportunities", color: "#f59e0b" },
+    opportunities: { label: "Opportunities", color: "#f26120" },
 } satisfies ChartConfig
 
 const appStatusConfig = {
-    count: { label: "Applications", color: "#6366f1" },
+    count: { label: "Applications", color: "#7daacb" },
 } satisfies ChartConfig
 
 interface OpportunitiesChartsProps {
@@ -58,7 +58,7 @@ export function OpportunitiesCharts({
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Status donut */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Opportunity Status</CardTitle>
                     <CardDescription>
@@ -101,7 +101,7 @@ export function OpportunitiesCharts({
             </Card>
 
             {/* Opportunities by type */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>By Opportunity Type</CardTitle>
                     <CardDescription>Number of opportunities per category</CardDescription>
@@ -134,7 +134,7 @@ export function OpportunitiesCharts({
             </Card>
 
             {/* Monthly creation trend */}
-            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Monthly Creation Trend</CardTitle>
                     <CardDescription>New opportunities posted each month</CardDescription>
@@ -144,8 +144,8 @@ export function OpportunitiesCharts({
                         <AreaChart data={creationTrend}>
                             <defs>
                                 <linearGradient id="fillOpps" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.7} />
-                                    <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.05} />
+                                    <stop offset="5%" stopColor="#f26120" stopOpacity={0.7} />
+                                    <stop offset="95%" stopColor="#f26120" stopOpacity={0.05} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -156,7 +156,7 @@ export function OpportunitiesCharts({
                                 dataKey="opportunities"
                                 type="monotone"
                                 fill="url(#fillOpps)"
-                                stroke="#f59e0b"
+                                stroke="#f26120"
                                 strokeWidth={2}
                             />
                         </AreaChart>
@@ -165,7 +165,7 @@ export function OpportunitiesCharts({
             </Card>
 
             {/* Application status breakdown */}
-            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75">
+            <Card className="col-span-1 md:col-span-1 rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Application Status Breakdown</CardTitle>
                     <CardDescription>Pending, accepted, and rejected applications</CardDescription>

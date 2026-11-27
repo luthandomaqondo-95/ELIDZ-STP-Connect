@@ -15,7 +15,7 @@ import { DashboardPageHeader } from "@/components/dashboard-page-header"
 import { AnimatedDashboardButton } from "@/components/animated-dashboard-button"
 
 const PANEL_CLASS =
-    "flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-0 bg-white/90 shadow-card backdrop-blur-sm dark:bg-slate-900/75"
+    "flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-0 bg-card shadow-card "
 
 const AVATAR_SHADOW = "shadow-chip"
 
@@ -118,7 +118,7 @@ export default function MessageCenterPage() {
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input 
                                 placeholder="Search messages..." 
-                                className="h-10 rounded-full border-0 bg-orange-100/80 pl-9 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100" 
+                                className="h-10 rounded-full border-0 bg-orange-100/80 pl-9 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100" 
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -149,7 +149,7 @@ export default function MessageCenterPage() {
                                                 "mx-2 my-0.5 flex items-center gap-3 rounded-2xl p-2.5 text-left transition-colors sm:my-1 sm:p-3",
                                                 isSelected && "bg-orange-100/70 shadow-raised dark:bg-orange-900/25",
                                                 !isSelected && "hover:bg-slate-100/70 active:bg-slate-100 dark:hover:bg-slate-800/60 dark:active:bg-slate-800",
-                                                unread > 0 && !isSelected && "bg-blue-50/50 dark:bg-blue-900/10"
+                                                unread > 0 && !isSelected && "bg-navy-50/50 dark:bg-navy-900/10"
                                             )}
                                             onClick={() => setSelectedChat(chat)}
                                         >
@@ -289,7 +289,7 @@ export default function MessageCenterPage() {
                                         onChange={(e) => setNewMessage(e.target.value)}
                                         onKeyDown={handleKeyPress}
                                         enterKeyHint="send"
-                                        className="h-10 flex-1 rounded-full border-0 bg-orange-100/80 px-4 text-zinc-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
+                                        className="h-10 flex-1 rounded-full border-0 bg-orange-100/80 px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                                     />
                                     <AnimatedDashboardButton
                                         label="Send"

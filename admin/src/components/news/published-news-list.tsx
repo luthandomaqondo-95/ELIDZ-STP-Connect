@@ -94,7 +94,7 @@ export function PublishedNewsList({ items }: PublishedNewsListProps) {
               <h3 className="line-clamp-3 min-w-0 break-words text-lg font-semibold leading-tight text-slate-100 sm:text-xl">
                 {item.title || "Untitled article"}
               </h3>
-              <Badge className="shrink-0 rounded-full bg-emerald-500/25 px-3 py-1 text-emerald-200 hover:bg-emerald-500/25">
+              <Badge className="shrink-0 rounded-full bg-navy-500/25 px-3 py-1 text-navy-200 hover:bg-navy-500/25">
                 Published
               </Badge>
             </div>
