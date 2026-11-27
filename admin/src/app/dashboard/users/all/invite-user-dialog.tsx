@@ -52,7 +52,7 @@ export function InviteUserDialog() {
         <DialogHeader>
           <DialogTitle>Invite User</DialogTitle>
           <DialogDescription>
-            Send an invitation email to a new user. They will be able to set their password.
+            Send an invitation email to a new app user. They choose a password from that email. Administrators are invited separately and are not admins until they accept.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit}>
@@ -85,8 +85,6 @@ export function InviteUserDialog() {
                   onValueChange={setRole}
                   className={MODAL_FIELD_CLASS}
                 >
-                            <SelectItem value="Super Admin">Super Admin</SelectItem>
-                            <SelectItem value="Admin">Admin</SelectItem>
                             <SelectItem value="Tenant">Tenant</SelectItem>
                             <SelectItem value="Entrepreneur">Entrepreneur</SelectItem>
                             <SelectItem value="Researcher">Researcher</SelectItem>
