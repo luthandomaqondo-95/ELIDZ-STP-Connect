@@ -36,7 +36,7 @@ function apiBase(): string {
   const base = getApiBaseUrl();
   if (!base) {
     throw new Error(
-      'Custom auth requires EXPO_PUBLIC_API_BASE_URL / extra.apiBaseUrl (staging admin origin).'
+      'Custom auth requires EXPO_PUBLIC_API_BASE_URL / extra.apiBaseUrl (production admin origin).'
     );
   }
   return base;

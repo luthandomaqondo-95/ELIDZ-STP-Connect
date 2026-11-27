@@ -11,7 +11,7 @@ function readFlag(fromEnv: string | undefined, extraKey: string): boolean {
   return false;
 }
 
-/** Defaults false — production remains on Supabase Auth until explicitly enabled. */
+/** Production default is custom auth (also set via EAS env / app.json extra). */
 export function isCustomAuthEnabled(): boolean {
   return readFlag(process.env.EXPO_PUBLIC_CUSTOM_AUTH_ENABLED, 'customAuthEnabled');
 }
