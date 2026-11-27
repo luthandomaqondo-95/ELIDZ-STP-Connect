@@ -5,7 +5,10 @@
       {
         "appID": "5MF7V6G7WN.com.elidzstp.app",
         "paths": [
-          "/auth/*"
+          "/auth/reset-password",
+          "/auth/reset-password/*",
+          "/auth/email-confirmed",
+          "/auth/email-confirmed/*"
         ]
       }
     ]

@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Pressable, Linking, Dimensions, TouchableOpacity, Image } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { ScreenKeyboardAwareScrollView } from '@/components/ScreenKeyboardAwareScrollView';
 import { Ionicons } from '@expo/vector-icons';
@@ -44,7 +44,19 @@ export default function ChangePasswordScreen() {
 	/** True when opened via email recovery deep link (not Settings while logged in). */
 	const isRecoveryFlow = useRef(false);
 	const customResetToken = useRef<string | null>(null);
-	const { session, isLoggedIn } = useAuthContext();
+	const { session, isLoggedIn, logout } = useAuthContext();
+	// Reset links arrive as /change-password?token=… (see +native-intent). Read the token from the
+	// route too: when the app is already open, Linking.getInitialURL() still returns the old launch URL.
+	const routeParams = useLocalSearchParams<{ token?: string }>();
+	const routeToken = typeof routeParams.token === 'string' ? routeParams.token : null;
+
+	useEffect(() => {
+		if (isCustomAuthEnabled() && routeToken) {
+			isRecoveryFlow.current = true;
+			customResetToken.current = routeToken;
+			setReady(true);
+		}
+	}, [routeToken]);
 
 	useEffect(() => {
 		let cancelled = false;
@@ -220,8 +232,17 @@ export default function ChangePasswordScreen() {
 				await supabase.auth.signOut({ scope: 'local' });
 			}
 
-			setTimeout(() => {
-				if (isRecoveryFlow.current || !isLoggedIn) {
+			setTimeout(async () => {
+				if (isRecoveryFlow.current && isLoggedIn) {
+					// Reset via email link while signed in (possibly as someone else): sign out so the
+					// sign-in screens, which only exist when signed out, are reachable.
+					try {
+						await logout();
+					} catch {
+						// fall through to navigation; auth state change still routes to sign-in
+					}
+					router.replace('/(auth)');
+				} else if (isRecoveryFlow.current || !isLoggedIn) {
 					router.replace('/(auth)');
 				} else {
 					router.back();

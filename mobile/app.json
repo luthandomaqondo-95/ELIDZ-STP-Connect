@@ -53,7 +53,12 @@
             {
               "scheme": "https",
               "host": "elidzconnect.vercel.app",
-              "pathPrefix": "/auth"
+              "pathPrefix": "/auth/reset-password"
+            },
+            {
+              "scheme": "https",
+              "host": "elidzconnect.vercel.app",
+              "pathPrefix": "/auth/email-confirmed"
             }
           ]
         }
