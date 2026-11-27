@@ -58,6 +58,7 @@
         "EXPO_PUBLIC_APP_WEB_URL": "https://elidzconnect.vercel.app",
         "EXPO_PUBLIC_USE_CHAT_POLL": "true",
         "EXPO_PUBLIC_USE_BFF_UPLOADS": "true",
+        "SENTRY_ALLOW_FAILURE": "true",
         "EAS_BUILD_DISABLE_NPM_CACHE": "1"
       }
     },
@@ -74,6 +75,7 @@
         "EXPO_PUBLIC_APP_WEB_URL": "https://elidzconnect.vercel.app",
         "EXPO_PUBLIC_USE_CHAT_POLL": "true",
         "EXPO_PUBLIC_USE_BFF_UPLOADS": "true",
+        "SENTRY_ALLOW_FAILURE": "true",
         "EAS_BUILD_DISABLE_NPM_CACHE": "1"
       }
     }
