@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 import path from "path";
 
 const nextConfig: NextConfig = {
+	// Self-contained server in .next/standalone for the Docker image (ignored by Vercel).
+	output: "standalone",
 	// Pin Turbopack root to this app (avoids wrong root when ~/package-lock.json exists)
 	turbopack: {
 		root: path.resolve(process.cwd()),
