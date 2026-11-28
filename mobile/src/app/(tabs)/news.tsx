@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Pressable, ScrollView, TextInput, ActivityIndicator, Dimensions, Image } from 'react-native';
 import { Text } from '@/components/ui/text';
 import { Feather } from '@expo/vector-icons';
@@ -8,12 +8,12 @@ import { useNewsSearch } from '@/hooks/useSearch';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useColorScheme } from '@/hooks/use-theme-color';
 import { COLORS } from '@/theme/colors';
-import type { News } from '@/services/news.service';
+import { NEWS_FILTERS, type News } from '@/services/news.service';
 
 const { width } = Dimensions.get('window');
 const isTablet = width >= 768;
 
-const IMAGE_HEIGHT = 160;
+const IMAGE_HEIGHT = 170;
 
 function NewsCard({
   item,
@@ -55,7 +55,7 @@ function NewsCard({
       </View>
       {/* Bottom: Content */}
       <View className="p-4">
-        {item.category && (
+        {item.category && item.category !== 'News' && (
           <View className="flex-row justify-between items-center mb-2">
             <View
               className="px-3 py-1 rounded-lg self-start"
@@ -73,14 +73,14 @@ function NewsCard({
             </Text>
           </View>
         )}
-        {!item.category && (
+        {(!item.category || item.category === 'News') && (
           <View className="flex-row justify-end mb-2">
             <Text className="text-muted-foreground text-xs">
               {item.formattedDate || new Date(item.published_at).toLocaleDateString()}
             </Text>
           </View>
         )}
-        <Text className="text-foreground text-base font-bold mb-2" numberOfLines={2}>
+        <Text className="text-foreground text-[16.5px] font-extrabold leading-snug mb-1.5" numberOfLines={2}>
           {item.title}
         </Text>
         <Text className="text-muted-foreground text-sm mb-2" numberOfLines={2}>
@@ -103,8 +103,15 @@ export default function NewsScreen() {
   const { colorScheme } = useColorScheme();
   const colors = COLORS[colorScheme];
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedFilter, setSelectedFilter] = useState<(typeof NEWS_FILTERS)[number]>('All');
   const debouncedSearch = useDebounce(searchQuery, 300);
   const { data: news, isLoading, error } = useNewsSearch(debouncedSearch);
+
+  const filteredNews = useMemo(() => {
+    if (!news) return [];
+    if (selectedFilter === 'All') return news;
+    return news.filter((item) => item.category === selectedFilter);
+  }, [news, selectedFilter]);
 
   const getCategoryColor = (category?: string): string => {
     switch (category) {
@@ -120,6 +127,8 @@ export default function NewsScreen() {
         return colors.purple;
       case 'Events':
         return '#E83E8C';
+      case 'Innovation':
+        return colors.indigo;
       default:
         return colors.primaryBright;
     }
@@ -139,6 +148,8 @@ export default function NewsScreen() {
         return 'users';
       case 'Events':
         return 'calendar';
+      case 'Innovation':
+        return 'cpu';
       default:
         return 'file-text';
     }
@@ -193,6 +204,35 @@ export default function NewsScreen() {
             width: '100%'
           }}
         >
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            nestedScrollEnabled
+            className="mb-4"
+            contentContainerStyle={{ paddingRight: 8 }}
+          >
+            {NEWS_FILTERS.map((filter) => {
+              const selected = selectedFilter === filter;
+              return (
+                <Pressable
+                  key={filter}
+                  className={`px-4 py-2.5 rounded-lg mr-3 active:opacity-90 ${
+                    selected ? 'bg-primary' : 'bg-card border border-border'
+                  }`}
+                  onPress={() => setSelectedFilter(filter)}
+                >
+                  <Text
+                    className={`text-sm font-semibold ${
+                      selected ? 'text-primary-foreground' : 'text-foreground'
+                    }`}
+                  >
+                    {filter}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+
           {isLoading ? (
             <View className="items-center py-12">
               <ActivityIndicator size="large" color={colors.primary} />
@@ -208,18 +248,20 @@ export default function NewsScreen() {
                 Please try again later
               </Text>
             </View>
-          ) : !news || news.length === 0 ? (
+          ) : filteredNews.length === 0 ? (
             <View className="items-center py-12 bg-card rounded-2xl border border-border border-dashed">
               <Feather name="file-text" size={48} color={colors.iconGray} />
               <Text className="text-muted-foreground text-base mt-4 text-center font-medium">
-                {searchQuery ? 'No news found' : 'No news available'}
+                {searchQuery || selectedFilter !== 'All' ? 'No news found' : 'No news available'}
               </Text>
               <Text className="text-muted-foreground text-sm mt-2 text-center">
-                {searchQuery ? 'Try a different search term' : 'Check back soon for updates'}
+                {searchQuery || selectedFilter !== 'All'
+                  ? 'Try another category or search term'
+                  : 'Check back soon for updates'}
               </Text>
             </View>
           ) : (
-            news.map((item) => (
+            filteredNews.map((item) => (
               <NewsCard
                 key={item.id}
                 item={item}

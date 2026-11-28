@@ -108,7 +108,7 @@ export default function NewsScreen() {
             )}
             <View className="p-4">
               <View className="flex-row justify-between items-center mb-2">
-                {item.category && (
+                {item.category && item.category !== 'News' && (
                   <View
                     className="px-3 py-1 rounded-lg"
                     style={{ backgroundColor: `${getCategoryColor(item.category)}20` }}

@@ -58,37 +58,34 @@ interface SMMECardProps {
 
 const SMMECard = React.memo(({ smme, colors, onPress }: SMMECardProps) => (
     <Pressable
-        className="bg-card mb-2 rounded-xl border border-border shadow-sm overflow-hidden active:opacity-95"
+        className="bg-card mb-[9px] rounded-[13px] border border-border shadow-sm overflow-hidden active:opacity-95"
         onPress={onPress}
     >
-        <View className="flex-row items-center px-3 py-2.5">
+        <View className="flex-row items-center px-3 py-[11px]">
             {/* Logo */}
-            <View className="w-10 h-10 rounded-xl justify-center items-center overflow-hidden bg-primary/5 border border-primary/10">
+            <View className="w-[42px] h-[42px] rounded-xl justify-center items-center overflow-hidden bg-primary/5 border border-primary/10 p-[3px]">
                 <TenantLogo name={smme.name} logoUrl={smme.logo_url} />
             </View>
 
             {/* Info */}
-            <View className="flex-1 ml-2.5">
-                <View className="flex-row items-center justify-between mb-0.5">
-                    <Text className="text-sm font-bold text-foreground flex-1 mr-2" numberOfLines={1}>
+            <View className="flex-1 ml-3">
+                <View className="flex-row items-center">
+                    <Text className="text-sm font-bold text-foreground shrink" numberOfLines={1}>
                         {smme.name}
                     </Text>
-                </View>
-
-                {smme.bbbee ? (
-                    <View className="flex-row items-center mb-0.5">
-                        <View className="bg-accent/10 px-1.5 py-0.5 rounded-md border border-accent/20">
+                    {smme.bbbee ? (
+                        <View className="bg-accent/10 px-[5px] py-[1px] rounded-[5px] border border-accent/20 ml-1.5">
                             <Text className="text-accent text-[10px] font-bold">B-BBEE {smme.bbbee}</Text>
                         </View>
-                    </View>
-                ) : null}
+                    ) : null}
+                </View>
 
-                <Text className="text-muted-foreground text-[11px]" numberOfLines={1}>
+                <Text className="text-muted-foreground text-[11.5px] mt-[3px]" numberOfLines={1}>
                     {smme.description}
                 </Text>
             </View>
 
-            <Feather name="chevron-right" size={16} color={colors.iconGrayDark || colors.grayMuted} />
+            <Feather name="chevron-right" size={16} color={colors.iconGray} />
         </View>
     </Pressable>
 ));
@@ -202,7 +199,7 @@ export default function VerifiedSMMEsScreen() {
     const renderCategoryItem = useCallback(
         ({ item }: { item: string }) => (
             <Pressable
-                className={`px-5 py-2.5 rounded-full border mr-3 shadow-sm ${
+                className={`px-5 py-2.5 rounded-full border mr-2.5 ${
                     selectedCategory === item ? 'bg-primary border-primary' : 'bg-card border-border'
                 }`}
                 onPress={() => setSelectedCategory(item)}
@@ -293,7 +290,7 @@ export default function VerifiedSMMEsScreen() {
                             {loading ? (
                                 <Text className="text-base font-semibold text-foreground">Loading...</Text>
                             ) : (
-                                <Text className="text-base font-semibold text-foreground">
+                                <Text className="text-base font-bold text-foreground">
                                     {filteredSMMEs.length} Verified Partner
                                     {filteredSMMEs.length !== 1 ? 's' : ''}
                                 </Text>

@@ -77,8 +77,8 @@ export default function EventsScreen() {
 
   function renderMonthSection(monthLabel: string, monthEvents: Event[]) {
     return (
-      <View key={monthLabel} className="mb-6">
-        <Text className="text-xl font-semibold mb-4 text-foreground">{monthLabel}</Text>
+      <View key={monthLabel} className="mb-2">
+        <Text className="text-xl font-bold mb-4 text-foreground">{monthLabel}</Text>
         {monthEvents.map((event) => {
           const { month, day, display } = formatEventDate(event.date);
           return (
@@ -88,19 +88,19 @@ export default function EventsScreen() {
               onPress={() => router.push(`/event-detail?id=${event.id}`)}
             >
               <View className="flex-row items-start">
-                <View className="w-16 h-20 rounded-xl justify-center items-center mr-4 bg-primary">
-                  <Text className="text-white text-xs font-semibold uppercase">{month}</Text>
-                  <Text className="text-white text-2xl font-bold">{day}</Text>
+                <View className="w-16 h-20 rounded-xl justify-center items-center mr-3.5 bg-primary">
+                  <Text className="text-white text-xs font-semibold uppercase tracking-wide">{month}</Text>
+                  <Text className="text-white text-[26px] font-extrabold leading-tight">{day.padStart(2, '0')}</Text>
                 </View>
                 <View className="flex-1">
-                  <Text className="text-foreground text-base font-bold mb-2" numberOfLines={2}>
+                  <Text className="text-foreground text-[15.5px] font-extrabold leading-snug" numberOfLines={2}>
                     {event.title}
                   </Text>
-                  <Text className="text-accent font-semibold text-sm mb-2">{display}</Text>
+                  <Text className="text-accent font-semibold text-sm mt-[5px] mb-1">{display}</Text>
                   {event.location && (
-                    <View className="flex-row items-center mt-2">
+                    <View className="flex-row items-center">
                       <Feather name="map-pin" size={14} color={colors.textSecondary ?? '#6B7280'} />
-                      <Text className="text-muted-foreground text-sm ml-2 flex-1" numberOfLines={1}>
+                      <Text className="text-muted-foreground text-[13px] ml-[5px] flex-1" numberOfLines={1}>
                         {event.location}
                       </Text>
                     </View>
@@ -118,7 +118,7 @@ export default function EventsScreen() {
     <View className="flex-1 bg-background">
       <ScrollView className="flex-1" contentContainerStyle={{ paddingBottom: 40 }}>
         <View className="bg-background">
-          <TabsLayoutHeader title="Events" variant="navy" showBackButton>
+          <TabsLayoutHeader title="Events" variant="navy" showBackButton showActions={false}>
             <View style={{ maxWidth: isTablet ? 1200 : '100%', alignSelf: 'center', width: '100%' }}>
               <Text className="text-white/80 text-base mb-6">
                 Discover upcoming events, workshops, and networking opportunities

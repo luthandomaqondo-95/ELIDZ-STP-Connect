@@ -18,18 +18,42 @@ import { COLORS } from '@/theme/colors';
 import { ListSkeleton } from '@/components/Loading';
 import { useAvatarUri } from '@/hooks/use-avatar-uri';
 import { DEFAULT_AVATAR } from '@/constants/avatars';
+import { getInitials } from '@/components/HeaderAvatar';
 
 const { width } = Dimensions.get('window');
 
-function ContactAvatar({ avatar, size = 48 }: { avatar?: string; size?: number }) {
+const AVATAR_COLORS = ['#4A7FB5', '#E83E8C', '#6F42C1', '#F38C1E', '#28A745', '#17A2B8'];
+
+function ContactAvatar({ avatar, name, size = 48 }: { avatar?: string; name?: string; size?: number }) {
     const { uri } = useAvatarUri(avatar);
-    const source = uri ? { uri } : DEFAULT_AVATAR;
+    if (uri) {
+        return (
+            <Image
+                source={{ uri }}
+                style={{ width: size, height: size, borderRadius: size / 2 }}
+                resizeMode="cover"
+            />
+        );
+    }
+    const initials = getInitials(name);
+    if (!initials) {
+        return (
+            <Image
+                source={DEFAULT_AVATAR}
+                style={{ width: size, height: size, borderRadius: size / 2 }}
+                resizeMode="cover"
+            />
+        );
+    }
+    // Colour stays stable per person
+    const hash = Array.from(name ?? '').reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 0);
     return (
-        <Image
-            source={source as any}
-            style={{ width: size, height: size, borderRadius: size / 2 }}
-            resizeMode="cover"
-        />
+        <View
+            style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: AVATAR_COLORS[hash % AVATAR_COLORS.length] }}
+            className="items-center justify-center"
+        >
+            <Text className="text-white font-bold" style={{ fontSize: size * 0.34 }}>{initials}</Text>
+        </View>
     );
 }
 const isTablet = width >= 768;
@@ -349,36 +373,40 @@ function MessagesScreen() {
             const diffDays = Math.floor(diffMs / 86400000);
 
             if (diffMins < 1) return 'Just now';
-            if (diffMins < 60) return `${diffMins}m ago`;
-            if (diffHours < 24) return `${diffHours}h ago`;
-            if (diffDays < 7) return `${diffDays}d ago`;
+            if (diffMins < 60) return `${diffMins}m`;
+            if (diffHours < 24) return `${diffHours}h`;
+            if (diffDays === 1) return 'Yesterday';
+            if (diffDays < 7) return date.toLocaleDateString('en-US', { weekday: 'short' });
             return date.toLocaleDateString();
         };
 
         return (
             <Pressable
                 key={chat.id}
-                className="bg-card mb-2 rounded-xl border border-border shadow-sm overflow-hidden active:opacity-95"
+                className="bg-card mb-[9px] rounded-[13px] border border-border shadow-sm overflow-hidden active:opacity-95"
                 onPress={() => {
                     const userName = chat.type === 'direct' && chat.otherUser ? chat.otherUser.name : displayName;
                     router.push(`/message?chatId=${chat.id}&userName=${encodeURIComponent(userName)}`);
                 }}
             >
-                <View className="flex-row items-center px-3 py-2.5">
+                <View className="flex-row items-center px-3 py-[11px]">
                     <View className="relative">
-                        <View className="w-10 h-10 rounded-full overflow-hidden justify-center items-center">
-                            <ContactAvatar avatar={chat.type === 'direct' ? chat.otherUser?.avatar : undefined} size={40} />
+                        <View className="w-[42px] h-[42px] rounded-full overflow-hidden justify-center items-center">
+                            <ContactAvatar avatar={chat.type === 'direct' ? chat.otherUser?.avatar : undefined} name={displayName} size={42} />
                         </View>
                         {chat.unreadCount !== undefined && chat.unreadCount > 0 &&
                          chat.lastMessage?.sender_id !== profile?.id && (
-                            <View className="absolute -top-1 -right-1 w-4 h-4 bg-accent rounded-full justify-center items-center">
+                            <View
+                                className="absolute bg-accent rounded-full justify-center items-center min-w-[17px] h-[17px] px-[3px]"
+                                style={{ top: -3, right: -3, borderWidth: 2, borderColor: colors.card }}
+                            >
                                 <Text className="text-white text-[10px] font-bold">{chat.unreadCount}</Text>
                             </View>
                         )}
                     </View>
 
-                    <View className="flex-1 ml-2.5">
-                        <View className="flex-row items-center justify-between mb-0.5">
+                    <View className="flex-1 ml-3">
+                        <View className="flex-row items-center justify-between">
                             <Text className="text-sm font-bold text-foreground flex-1" numberOfLines={1}>
                                 {displayName}
                             </Text>
@@ -389,23 +417,23 @@ function MessagesScreen() {
                             )}
                         </View>
 
-                        <View className="flex-row items-center mb-0.5">
+                        <View className="flex-row items-center my-[3px]">
                             <View
-                                className="flex-row items-center px-1.5 py-0.5 rounded-md"
+                                className="flex-row items-center px-1.5 py-[1px] rounded-[5px]"
                                 style={{
-                                    backgroundColor: isDarkMode ? getRoleColor(role) : getRoleColor(role) + '10',
+                                    backgroundColor: isDarkMode ? getRoleColor(role) : getRoleColor(role) + '14',
                                 }}
                             >
 
                                 <Text
-                                    className="text-[10px] font-medium"
+                                    className="text-[10px] font-bold"
                                     style={{ color: isDarkMode ? colors.white : getRoleColor(role) }}
                                 >
                                     {chat.type === 'direct' ? role : 'Group'}
                                 </Text>
                             </View>
                             {chat.type === 'direct' && chat.otherUser?.organization && (
-                                <Text className="text-muted-foreground text-[11px] ml-2" numberOfLines={1}>
+                                <Text className="text-muted-foreground text-[11px] ml-[5px]" numberOfLines={1}>
                                     • {chat.otherUser.organization}
                                 </Text>
                             )}
@@ -417,7 +445,7 @@ function MessagesScreen() {
                                     chat.lastMessage.sender_id === profile?.id
                                         ? 'text-muted-foreground'
                                         : chat.unreadCount && chat.unreadCount > 0
-                                            ? 'text-foreground font-semibold'
+                                            ? 'text-foreground font-bold'
                                             : 'text-muted-foreground'
                                 }`}
                                 numberOfLines={1}
@@ -442,7 +470,7 @@ function MessagesScreen() {
 
                     {chat.unreadCount !== undefined && chat.unreadCount > 0 &&
                      chat.lastMessage?.sender_id !== profile?.id && (
-                        <View className="w-2 h-2 rounded-full bg-accent ml-2" />
+                        <View className="w-2 h-2 rounded-full bg-accent ml-2.5" />
                     )}
                 </View>
             </Pressable>
@@ -467,7 +495,7 @@ function MessagesScreen() {
                 <View className="flex-row items-center px-3 py-2.5">
                     <View className="relative">
                         <View className="w-10 h-10 rounded-full overflow-hidden">
-                            <ContactAvatar avatar={contact.avatar} size={40} />
+                            <ContactAvatar avatar={contact.avatar} name={contact.name} size={40} />
                         </View>
                     </View>
 
@@ -655,14 +683,14 @@ function MessagesScreen() {
                     width: '100%'
                   }}
                 >
-                    <View className="flex-row bg-card rounded-xl p-1 border border-border shadow-sm">
+                    <View className="flex-row bg-card rounded-[14px] p-1 border border-border shadow-sm">
                         <View className="flex-1 relative">
                             <Pressable
-                                className={`py-3 rounded-lg items-center ${activeTab === 'messages' ? 'bg-primary' : ''}`}
+                                className={`py-[9px] rounded-[10px] items-center ${activeTab === 'messages' ? 'bg-primary' : ''}`}
                                 onPress={() => setActiveTab('messages')}
                             >
                                 <Feather name="message-circle" size={18} color={activeTab === 'messages' ? colors.white : colors.iconGrayDark} />
-                                <Text className={`text-xs font-semibold mt-1 ${activeTab === 'messages' ? 'text-white' : 'text-foreground'}`}>
+                                <Text className={`text-xs font-semibold mt-[3px] ${activeTab === 'messages' ? 'text-white' : 'text-[#6C757D]'}`}>
                                     Messages
                                 </Text>
                             </Pressable>
@@ -679,11 +707,11 @@ function MessagesScreen() {
                         </View>
                         <View className="flex-1 relative">
                             <Pressable
-                                className={`py-3 rounded-lg items-center ${activeTab === 'requests' ? 'bg-primary' : ''}`}
+                                className={`py-[9px] rounded-[10px] items-center ${activeTab === 'requests' ? 'bg-primary' : ''}`}
                                 onPress={() => setActiveTab('requests')}
                             >
                                 <Feather name="user-check" size={18} color={activeTab === 'requests' ? colors.white : colors.iconGrayDark} />
-                                <Text className={`text-xs font-semibold mt-1 ${activeTab === 'requests' ? 'text-white' : 'text-foreground'}`}>
+                                <Text className={`text-xs font-semibold mt-[3px] ${activeTab === 'requests' ? 'text-white' : 'text-[#6C757D]'}`}>
                                     Requests
                                 </Text>
                             </Pressable>
@@ -700,11 +728,11 @@ function MessagesScreen() {
                         </View>
                         <View className="flex-1 relative">
                             <Pressable
-                                className={`py-3 rounded-lg items-center ${activeTab === 'discover' ? 'bg-primary' : ''}`}
+                                className={`py-[9px] rounded-[10px] items-center ${activeTab === 'discover' ? 'bg-primary' : ''}`}
                                 onPress={() => setActiveTab('discover')}
                             >
                                 <Feather name="users" size={18} color={activeTab === 'discover' ? colors.white : colors.iconGrayDark} />
-                                <Text className={`text-xs font-semibold mt-1 ${activeTab === 'discover' ? 'text-white' : 'text-foreground'}`}>
+                                <Text className={`text-xs font-semibold mt-[3px] ${activeTab === 'discover' ? 'text-white' : 'text-[#6C757D]'}`}>
                                     Discover
                                 </Text>
                             </Pressable>

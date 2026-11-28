@@ -7,7 +7,7 @@ import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { withAuthGuard } from '@/components/withAuthGuard';
-import { NewsService, News } from '@/services/news.service';
+import { NewsService, News, resolveNewsCategory } from '@/services/news.service';
 import { TabsLayoutHeader } from '@/components/Header';
 
 function NewsDetailScreen() {
@@ -87,28 +87,7 @@ function NewsDetailScreen() {
     );
   }
 
-  // Fallback category mapping (can be removed when category is added to DB)
-  const getCategoryFromTitle = (title: string): string => {
-    const titleLower = title.toLowerCase();
-    if (titleLower.includes('agm') || titleLower.includes('performance') || titleLower.includes('financial')) {
-      return 'Corporate';
-    }
-    if (titleLower.includes('audit') || titleLower.includes('achievement') || titleLower.includes('elected') || titleLower.includes('president')) {
-      return 'Achievements';
-    }
-    if (titleLower.includes('training') || titleLower.includes('workshop') || titleLower.includes('certificate')) {
-      return 'Training';
-    }
-    if (titleLower.includes('community') || titleLower.includes('school') || titleLower.includes('laboratory')) {
-      return 'Community';
-    }
-    if (titleLower.includes('partnership') || titleLower.includes('unisa') || titleLower.includes('challenge')) {
-      return 'Partnership';
-    }
-    return 'News';
-  };
-
-  const category = news.category || getCategoryFromTitle(news.title);
+  const category = resolveNewsCategory(news.title, news.content, news.category);
 
   const categoryColors: Record<string, string> = {
     Corporate: colors.primaryBright,
@@ -117,6 +96,7 @@ function NewsDetailScreen() {
     Community: colors.primaryBright,
     Partnership: colors.secondary,
     Events: colors.accent,
+    Innovation: '#6610F2',
     News: colors.primaryBright,
   };
 
@@ -134,6 +114,8 @@ function NewsDetailScreen() {
         return 'users';
       case 'Events':
         return 'calendar';
+      case 'Innovation':
+        return 'cpu';
       default:
         return 'file-text';
     }
@@ -171,7 +153,7 @@ function NewsDetailScreen() {
           </View>
         )}
 
-        {category && (
+        {category && category !== 'News' && (
           <View
             className="self-start px-3 py-1.5 rounded-lg mb-3"
             style={{ backgroundColor: `${categoryColors[category] || colors.primaryBright}20` }}

@@ -6,6 +6,7 @@ import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useAuthContext } from '@/hooks/use-auth-context';
 import { Feather } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle } from 'react-native-svg';
 import { OpportunityService } from '@/services/opportunity.service';
 import { EventService , Event } from '@/services/event.service';
 import { tenantService } from '@/services/tenant.service';
@@ -210,19 +211,21 @@ export default function DashboardScreen() {
                     end={{ x: 1, y: 1 }}
                     className="p-6"
                 >
+                    {/* Decorative brand arc (matches store screenshots) */}
+                    <Svg
+                        width={190}
+                        height={190}
+                        viewBox="0 0 100 100"
+                        style={{ position: 'absolute', right: -40, top: -40, opacity: 0.16 }}
+                        pointerEvents="none"
+                    >
+                        <Circle cx={50} cy={50} r={38} fill="none" stroke={colors.accent} strokeWidth={10} strokeDasharray="150 90" />
+                    </Svg>
                     <View className="flex-row items-center mb-3">
                         <View className="px-2.5 py-1 rounded-md bg-accent mr-3">
                             <Text className="text-white text-xs font-bold uppercase tracking-wider">Featured</Text>
                         </View>
                         <View className="flex-row items-center flex-1">
-                            <View className="w-6 h-6 rounded-full bg-white/20 mr-2 overflow-hidden justify-center items-center">
-                                <TenantLogo
-                                    logoUrl={featuredOpportunity?.tenant?.logo_url ?? undefined}
-                                    name={featuredOpportunity?.tenant ? (featuredOpportunity.tenant.name || featuredOpportunity.org || 'ELIDZ-STP') : 'ELIDZ-STP'}
-                                    size={12}
-                                    className="w-5 h-5"
-                                />
-                            </View>
                             <Text className="text-white/80 text-xs font-medium uppercase tracking-widest">
                                 {featuredOpportunity?.tenant?.name || featuredOpportunity?.org || 'ELIDZ-STP'}
                             </Text>
@@ -236,7 +239,7 @@ export default function DashboardScreen() {
                         </>
                     ) : (
                         <>
-                            <Text className="text-white text-2xl font-bold mb-3 leading-tight">
+                            <Text className="text-white text-2xl font-extrabold mb-3 leading-tight">
                                 {featuredOpportunity
                                     ? formatOpportunityDisplayTitle(featuredOpportunity.title, featuredOpportunity.org)
                                     : 'Innovation Opportunities Await'}
@@ -260,7 +263,7 @@ export default function DashboardScreen() {
 
             {/* Explore Section */}
             <View className="mb-8 mx-5">
-                <Text className="text-xl font-bold text-foreground tracking-tight mb-4">
+                <Text className="text-xl font-extrabold text-foreground tracking-tight mb-4">
                     Explore
                 </Text>
                 <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
@@ -288,7 +291,7 @@ export default function DashboardScreen() {
             {/* Latest Opportunities */}
             <View className="mb-8">
                 <View className="flex-row justify-between items-center mx-5 mb-4">
-                    <Text className="text-xl font-bold text-foreground tracking-tight">Latest Opportunities</Text>
+                    <Text className="text-xl font-extrabold text-foreground tracking-tight">Latest Opportunities</Text>
                     <Pressable
                         onPress={() =>
                             router.push({ pathname: '/opportunities', params: { filter: 'All' } })
@@ -329,7 +332,7 @@ export default function DashboardScreen() {
             {/* Upcoming Events */}
             <View className="mb-8">
                 <View className="flex-row justify-between items-center mx-5 mb-4">
-                    <Text className="text-xl font-bold text-foreground tracking-tight">Upcoming Events</Text>
+                    <Text className="text-xl font-extrabold text-foreground tracking-tight">Upcoming Events</Text>
                     <Pressable onPress={() => router.push('/events')}>
                         <Text className="text-accent text-sm font-semibold">Calendar</Text>
                     </Pressable>
@@ -379,7 +382,7 @@ export default function DashboardScreen() {
             {/* Who's Here - Featured Tenants */}
             <View className="mb-8">
                 <View className="flex-row justify-between items-center mx-5 mb-4">
-                    <Text className="text-xl font-bold text-foreground tracking-tight">Network</Text>
+                    <Text className="text-xl font-extrabold text-foreground tracking-tight">Network</Text>
                     <Pressable onPress={() => router.push('/tenants')}>
                         <Text className="text-accent text-sm font-semibold">View All</Text>
                     </Pressable>

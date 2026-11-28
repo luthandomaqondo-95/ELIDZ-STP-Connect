@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { View, Pressable, Linking, ActivityIndicator } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Text } from '@/components/ui/text';
 import { ScreenScrollView } from '../components/ScreenScrollView';
@@ -14,6 +16,7 @@ import { formatOpportunityDisplayTitle } from '@/utils/opportunity-display';
 
 function OpportunityDetailScreen() {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id?: string; opportunity?: string }>();
   const [opportunity, setOpportunity] = useState<Opportunity | null>(null);
   const [loading, setLoading] = useState(true);
@@ -141,6 +144,14 @@ function OpportunityDetailScreen() {
     Funding: colors.primaryBright,
   };
 
+  const heroColor = typeColors[opportunity.type] || colors.primary;
+  // Slightly deeper end stop for the hero gradient (matches store screenshots)
+  const shade = (hex: string, amount = 0.1) => {
+    const n = parseInt(hex.replace('#', ''), 16);
+    const ch = (v: number) => Math.max(0, Math.round(v * (1 - amount))).toString(16).padStart(2, '0');
+    return `#${ch((n >> 16) & 255)}${ch((n >> 8) & 255)}${ch(n & 255)}`;
+  };
+
   const handleApplyNow = () => {
     if (opportunity.type === 'Tenders') {
       Linking.openURL('https://tenderportal.elidz.co.za/');
@@ -198,9 +209,10 @@ function OpportunityDetailScreen() {
   };
 
   return (
-    <ScreenScrollView insetTop={false} contentContainerStyle={{ paddingBottom: 40 }}>
+    <View className="flex-1 bg-background">
+    <ScreenScrollView insetTop={false} contentContainerStyle={{ paddingBottom: 120 + insets.bottom }}>
       <View className="bg-background">
-        <TabsLayoutHeader title="Opportunity" variant="navy" showBackButton>
+        <TabsLayoutHeader title="Opportunity" variant="navy" showBackButton showActions={false}>
           <Text className="text-white/80 text-base" numberOfLines={1}>
             {opportunity.type} • {opportunity.org || DEFAULT_OPPORTUNITY_ORG_LABEL}
           </Text>
@@ -208,22 +220,29 @@ function OpportunityDetailScreen() {
       </View>
 
       <View className="mt-6 px-5">
-        <View className="p-5 rounded-xl mb-3" style={{ backgroundColor: typeColors[opportunity.type] || colors.primary }}>
-        <View className="flex-row items-center self-start px-2.5 py-2 rounded-lg bg-primary-foreground">
-          <Feather name={getTypeIcon(opportunity.type) as any} size={16} color={typeColors[opportunity.type] || colors.primary} />
-          <Text className="text-sm ml-1" style={{ color: typeColors[opportunity.type] || colors.primary }}>
+        <View className="rounded-2xl mb-3.5" style={{ shadowColor: heroColor, shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 6 }}>
+        <LinearGradient
+          colors={[heroColor, shade(heroColor)]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ borderRadius: 16, padding: 20 }}
+        >
+        <View className="flex-row items-center self-start px-2.5 py-1 rounded-lg bg-white">
+          <Feather name={getTypeIcon(opportunity.type) as any} size={14} color={heroColor} />
+          <Text className="text-[12.5px] font-bold ml-1.5" style={{ color: heroColor }}>
             {opportunity.type}
           </Text>
         </View>
-        <Text className="text-xl font-bold text-primary-foreground mt-3">
+        <Text className="text-[21px] font-extrabold tracking-tight text-white mt-3 leading-tight">
           {formatOpportunityDisplayTitle(opportunity.title, opportunity.org)}
         </Text>
-        <Text className="text-base text-primary-foreground/90 mt-2">
+        <Text className="text-sm text-white/90 mt-1.5">
           {opportunity.org}
         </Text>
+        </LinearGradient>
       </View>
 
-      <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
+      <View className="px-4 py-3.5 rounded-2xl mb-3.5 bg-card shadow-sm">
         {opportunity.reference && (
           <View className="flex-row items-center">
             <Feather name="hash" size={18} color={colors.textSecondary} />
@@ -265,8 +284,8 @@ function OpportunityDetailScreen() {
       </View>
 
       {opportunity.briefingDate && (
-        <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-          <Text className="text-lg font-bold mb-2.5">Briefing Information</Text>
+        <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+          <Text className="text-[17px] font-extrabold mb-3">Briefing Information</Text>
           <View className="flex-row items-center">
             <Feather name="calendar" size={18} color={colors.textSecondary} />
             <Text className="text-base text-foreground ml-2.5 flex-1">
@@ -294,8 +313,8 @@ function OpportunityDetailScreen() {
 
 
       {opportunity.sectors && opportunity.sectors.length > 0 && (
-        <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-          <Text className="text-lg font-bold mb-2.5">Sectors / Themes</Text>
+        <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+          <Text className="text-[17px] font-extrabold mb-3">Sectors / Themes</Text>
           {opportunity.sectors.map((sector: string, index: number) => (
             <View key={`sector-${index}`} className="flex-row items-start mb-2.5">
               <Feather name="target" size={18} color={colors.secondary} />
@@ -305,21 +324,9 @@ function OpportunityDetailScreen() {
         </View>
       )}
 
-      {opportunity.eligibility && opportunity.eligibility.length > 0 && (
-        <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-          <Text className="text-lg font-bold mb-2.5">Eligibility Requirements</Text>
-          {opportunity.eligibility.map((req: string, index: number) => (
-            <View key={`eligibility-${index}`} className="flex-row items-start mb-2.5">
-              <Feather name="check-circle" size={18} color={colors.secondary} />
-              <Text className="text-base ml-2.5 flex-1">{req}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-
       {opportunity.benefits && opportunity.benefits.length > 0 && (
-        <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-          <Text className="text-lg font-bold mb-2.5">Benefits</Text>
+        <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+          <Text className="text-[17px] font-extrabold mb-3">Benefits</Text>
           {opportunity.benefits.map((benefit: string, index: number) => (
             <View key={`benefit-${index}`} className="flex-row items-start mb-2.5">
               <Feather name="star" size={18} color={colors.accent} />
@@ -329,10 +336,22 @@ function OpportunityDetailScreen() {
         </View>
       )}
 
+      {opportunity.eligibility && opportunity.eligibility.length > 0 && (
+        <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+          <Text className="text-[17px] font-extrabold mb-3">Eligibility Requirements</Text>
+          {opportunity.eligibility.map((req: string, index: number) => (
+            <View key={`eligibility-${index}`} className="flex-row items-start mb-2.5">
+              <Feather name="check-circle" size={18} color={colors.success} />
+              <Text className="text-base ml-2.5 flex-1">{req}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
       {opportunity.type === 'Tenders' && (
         <>
-          <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-            <Text className="text-lg font-bold mb-2.5">Tender Documents</Text>
+          <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+            <Text className="text-[17px] font-extrabold mb-3">Tender Documents</Text>
             {opportunity.tenderAdvertUrl && (
               <Pressable onPress={handleDownloadTenderAdvert} className="flex-row items-center p-2.5 rounded-lg bg-muted active:opacity-70 mb-2.5">
                 <Feather name="download" size={18} color={colors.primaryBright} />
@@ -351,8 +370,8 @@ function OpportunityDetailScreen() {
             )}
           </View>
 
-          <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-            <Text className="text-lg font-bold mb-2.5">How to Apply for This Tender</Text>
+          <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+            <Text className="text-[17px] font-extrabold mb-3">How to Apply for This Tender</Text>
             <Text className="text-base text-foreground mb-2.5">
               All tender submissions must be done through the ELIDZ Online Tender Portal. Follow these steps:
             </Text>
@@ -428,8 +447,8 @@ function OpportunityDetailScreen() {
             </View>
           </View>
 
-          <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-            <Text className="text-lg font-bold mb-2.5">Important Resources</Text>
+          <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+            <Text className="text-[17px] font-extrabold mb-3">Important Resources</Text>
             <Pressable onPress={handleDownloadUserGuide} className="flex-row items-center p-2.5 rounded-lg bg-muted active:opacity-70 mb-2.5">
               <Feather name="book" size={18} color={colors.primaryBright} />
               <View className="flex-1 ml-2.5">
@@ -456,8 +475,8 @@ function OpportunityDetailScreen() {
             </Pressable>
           </View>
 
-          <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-            <Text className="text-lg font-bold mb-2.5">Description</Text>
+          <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+            <Text className="text-[17px] font-extrabold mb-3">Description</Text>
             <Text className="text-base text-foreground">
               {opportunity.fullDescription || opportunity.description}
             </Text>
@@ -467,14 +486,14 @@ function OpportunityDetailScreen() {
 
       {opportunity.type !== 'Tenders' && (
         <>
-          <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-            <Text className="text-lg font-bold mb-2.5">Description</Text>
+          <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+            <Text className="text-[17px] font-extrabold mb-3">Description</Text>
             <Text className="text-base text-foreground">
               {opportunity.fullDescription || opportunity.description}
             </Text>
           </View>
-          <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-            <Text className="text-lg font-bold mb-2.5">How to Apply</Text>
+          <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+            <Text className="text-[17px] font-extrabold mb-3">How to Apply</Text>
             <Text className="text-base text-foreground">
               {opportunity.howToApply || 'Please contact the organization for application details.'}
             </Text>
@@ -483,8 +502,8 @@ function OpportunityDetailScreen() {
       )}
 
       {(opportunity.contactEmail || opportunity.contactPhone) && (
-        <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
-          <Text className="text-lg font-bold mb-2.5">Contact Information</Text>
+        <View className="p-4 rounded-2xl mb-3.5 bg-card border border-border shadow-sm">
+          <Text className="text-[17px] font-extrabold mb-3">Contact Information</Text>
           {opportunity.contactEmail && (
             <Pressable onPress={handleContactEmail} className="flex-row items-center">
               <Feather name="mail" size={18} color={colors.primaryBright} />
@@ -504,13 +523,21 @@ function OpportunityDetailScreen() {
         </View>
       )}
 
+      </View>
+    </ScreenScrollView>
+
+    {/* Fixed apply bar */}
+    <View
+      className="absolute left-0 right-0 bottom-0 bg-card border-t border-border px-5 pt-3.5"
+      style={{ paddingBottom: Math.max(insets.bottom, 14) + 6 }}
+    >
       <Pressable
-        className="h-[52px] rounded-lg justify-center items-center mb-5 bg-accent active:opacity-70"
+        className="h-[52px] rounded-[10px] justify-center items-center bg-accent active:opacity-70"
         onPress={handleApplyNow}
       >
         <View className="flex-row items-center">
-          <Feather name="external-link" size={18} color={colors.buttonText} style={{ marginRight: 8 }} />
-          <Text className="text-base font-semibold text-primary-foreground">
+          <Feather name="external-link" size={18} color={colors.buttonText} style={{ marginRight: 10 }} />
+          <Text className="text-base font-bold text-primary-foreground">
             {opportunity.type === 'Tenders'
               ? 'Go to Tender Portal'
               : opportunity.applicationUrl
@@ -519,8 +546,8 @@ function OpportunityDetailScreen() {
           </Text>
         </View>
       </Pressable>
-      </View>
-    </ScreenScrollView>
+    </View>
+    </View>
   );
 }
 
