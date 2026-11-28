@@ -16,6 +16,7 @@ import {
     AUTH_STATUS_ICON_CLASS,
     AuthCard,
 } from "@/components/auth-card";
+import { isCustomAuthUiEnabled } from "@/lib/custom-auth/client-flag";
 
 function getParamsFromHash(hash: string): { access_token?: string; refresh_token?: string } {
     const params = new URLSearchParams(hash.replace(/^#/, ""));
@@ -46,8 +47,19 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [hasSession, setHasSession] = useState<boolean | null>(null);
+    const [customToken, setCustomToken] = useState<string | null>(null);
 
     useEffect(() => {
+        if (isCustomAuthUiEnabled()) {
+            const params = new URLSearchParams(
+                typeof window !== "undefined" ? window.location.search : ""
+            );
+            const token = params.get("token");
+            setCustomToken(token);
+            setHasSession(Boolean(token));
+            return;
+        }
+
         const client = createClient();
         async function init() {
             const { data: { session } } = await client.auth.getSession();
@@ -74,8 +86,8 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
-        if (password.length < 6) {
-            setError("Password must be at least 6 characters.");
+        if (password.length < 8) {
+            setError("Password must be at least 8 characters.");
             return;
         }
         if (password !== confirmPassword) {
@@ -84,6 +96,26 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
         }
         setIsLoading(true);
         try {
+            if (isCustomAuthUiEnabled()) {
+                if (!customToken) {
+                    setError("Missing reset token.");
+                    return;
+                }
+                const res = await fetch("/api/auth/reset-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify({ token: customToken, password }),
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    setError(typeof json.error === "string" ? json.error : "Reset failed");
+                    return;
+                }
+                router.push("/auth/login");
+                router.refresh();
+                return;
+            }
+
             const { error: err } = await supabase.auth.updateUser({ password });
             if (err) {
                 setError(err.message);
@@ -103,7 +135,7 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
         return (
             <AuthCard className={className} title="Reset Password" description="Checking your reset link…" {...props}>
                 <div className="flex justify-center py-4">
-                    <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-navy-400" />
                 </div>
             </AuthCard>
         );
@@ -116,7 +148,7 @@ export function ResetPasswordForm({ className, ...props }: React.ComponentProps<
                     <div className={AUTH_STATUS_ICON_CLASS}>
                         <ShieldAlert className="text-orange-400" />
                     </div>
-                    <p className="text-sm text-zinc-300">Request a new link to reset your password.</p>
+                    <p className="text-sm text-slate-300">Request a new link to reset your password.</p>
                     <AnimatedDashboardButton
                         label="Request reset link"
                         variant="blue"

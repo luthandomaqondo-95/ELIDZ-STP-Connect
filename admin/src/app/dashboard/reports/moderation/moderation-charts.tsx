@@ -25,16 +25,16 @@ import {
 import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } from "@/components/ui/chart"
 
 const STATUS_COLORS: Record<string, string> = {
-    Pending: "#f59e0b",
-    Reviewing: "#6366f1",
-    Resolved: "#10b981",
+    Pending: "#f26120",
+    Reviewing: "#7daacb",
+    Resolved: "#2a6591",
     Dismissed: "#94a3b8",
 }
-const REASON_COLORS = ["#f43f5e", "#f59e0b", "#6366f1", "#10b981", "#8b5cf6", "#0ea5e9", "#ec4899", "#14b8a6"]
+const REASON_COLORS = ["#dc2626", "#f26120", "#7daacb", "#2a6591", "#7daacb", "#4c84ae", "#f8a06e", "#4c84ae"]
 
 const trendConfig = {
-    reported: { label: "Reported", color: "#f43f5e" },
-    resolved: { label: "Resolved", color: "#10b981" },
+    reported: { label: "Reported", color: "#dc2626" },
+    resolved: { label: "Resolved", color: "#2a6591" },
 } satisfies ChartConfig
 
 interface ModerationChartsProps {
@@ -49,7 +49,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
     return (
         <div className="grid gap-4 grid-cols-1 md:grid-cols-2">
             {/* Status donut */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Reports by Status</CardTitle>
                     <CardDescription>
@@ -61,7 +61,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
                     {total === 0 ? (
                         <p className="text-sm text-muted-foreground">No reports submitted yet.</p>
                     ) : (
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={1} initialDimension={{ width: 320, height: 200 }}>
                             <PieChart>
                                 <Pie
                                     data={statusData}
@@ -95,7 +95,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
             </Card>
 
             {/* Top reported reasons */}
-            <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Top Report Reasons</CardTitle>
                     <CardDescription>Most common reasons users flag messages</CardDescription>
@@ -104,7 +104,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
                     {reasonData.length === 0 ? (
                         <p className="text-sm text-muted-foreground">No report reasons recorded yet.</p>
                     ) : (
-                        <ResponsiveContainer width="100%" height="100%">
+                        <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={1} initialDimension={{ width: 320, height: 200 }}>
                             <BarChart data={reasonData} layout="vertical" margin={{ left: 8 }}>
                                 <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                                 <XAxis type="number" tickLine={false} axisLine={false} allowDecimals={false} />
@@ -135,7 +135,7 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
             </Card>
 
             {/* Monthly reports vs resolved trend */}
-            <Card className="col-span-1 md:col-span-2 rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+            <Card className="col-span-1 md:col-span-2 rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-2">
                     <CardTitle>Monthly Moderation Activity</CardTitle>
                     <CardDescription>
@@ -147,12 +147,12 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
                         <AreaChart data={trendData}>
                             <defs>
                                 <linearGradient id="fillReported" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#f43f5e" stopOpacity={0.5} />
-                                    <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.02} />
+                                    <stop offset="5%" stopColor="#dc2626" stopOpacity={0.5} />
+                                    <stop offset="95%" stopColor="#dc2626" stopOpacity={0.02} />
                                 </linearGradient>
                                 <linearGradient id="fillResolved" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.5} />
-                                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.02} />
+                                    <stop offset="5%" stopColor="#2a6591" stopOpacity={0.5} />
+                                    <stop offset="95%" stopColor="#2a6591" stopOpacity={0.02} />
                                 </linearGradient>
                             </defs>
                             <CartesianGrid strokeDasharray="3 3" vertical={false} />
@@ -163,14 +163,14 @@ export function ModerationCharts({ statusData, reasonData, trendData }: Moderati
                                 dataKey="reported"
                                 type="monotone"
                                 fill="url(#fillReported)"
-                                stroke="#f43f5e"
+                                stroke="#dc2626"
                                 strokeWidth={2}
                             />
                             <Area
                                 dataKey="resolved"
                                 type="monotone"
                                 fill="url(#fillResolved)"
-                                stroke="#10b981"
+                                stroke="#2a6591"
                                 strokeWidth={2}
                             />
                         </AreaChart>

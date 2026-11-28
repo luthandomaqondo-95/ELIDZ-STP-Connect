@@ -2,9 +2,9 @@
  * 360° equirectangular video viewer (HTML + Three.js) for WebView and web.
  *
  * Gyroscope / device motion (mobile):
- * - Uses the browser Device Orientation API (no extra native deps).
- * - iOS 13+: Motion permission must be requested from a user gesture (tap "Use device motion").
- * - Android: No permission; deviceorientation works when available.
+ * - iOS native apps prefer DeviceMotion from expo-sensors (injected via __setGyro).
+ * - Android uses the WebView Device Orientation API only (DeviceMotion can hard-crash).
+ * - iOS 13+: Motion permission must be requested from a user gesture.
  * - When gyro is on, touch-drag rotation is disabled; pinch zoom and hotspot taps still work.
  * - Camera rotation is smoothed (lerp) for natural movement.
  *
@@ -110,7 +110,6 @@ canvas { display: block; width: 100%; height: 100%; }
 <div id="transition"></div>
 <button id="vrButton" type="button">Enter VR</button>
 <button id="gyroButton" type="button" class="hidden">Use device motion</button>
-<div id="gyroBadge">Motion on</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (function() {
@@ -167,6 +166,8 @@ canvas { display: block; width: 100%; height: 100%; }
   var slowWarningId = null;
 
   window.__toggleGyro = function() {};
+  window.__setGyroEnabled = function() {};
+  window.__setGyro = function() {};
 
   function init() {
     scene = new THREE.Scene();
@@ -245,40 +246,66 @@ canvas { display: block; width: 100%; height: 100%; }
         updateGyroButtonLabel();
         return;
       }
-      var DeviceOrientationEvent = window.DeviceOrientationEvent;
-      if (DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission()
-          .then(function(perm) {
-            if (perm === 'granted') {
-              startDeviceOrientation();
-              gyroEnabled = true;
-              updateGyroButtonLabel();
-            } else {
-              sendMessage({ type: 'error', message: 'Motion permission denied. If you use Expo Go, try a development build (npx expo run:ios) so the permission dialog can appear.' });
-            }
-          })
-          .catch(function(err) {
-            var msg = err && err.message ? err.message : String(err);
-            if (msg.indexOf('denied') !== -1 || msg.indexOf('NotAllowed') !== -1) {
-              msg = 'Motion access denied. Rebuild the app (not Expo Go) and tap again, or allow Motion in Settings > Privacy.';
-            }
-            sendMessage({ type: 'error', message: 'Motion permission failed: ' + msg });
-          });
-      } else {
-        startDeviceOrientation();
-        gyroEnabled = true;
-        updateGyroButtonLabel();
+      try {
+        var DeviceOrientationEvent = window.DeviceOrientationEvent;
+        if (DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+          DeviceOrientationEvent.requestPermission()
+            .then(function(perm) {
+              if (perm === 'granted') {
+                startDeviceOrientation();
+                gyroEnabled = true;
+                updateGyroButtonLabel();
+              } else {
+                sendMessage({ type: 'error', message: 'Motion permission denied. Allow Motion & Orientation in Settings, then try again.' });
+              }
+            })
+            .catch(function(err) {
+              var msg = err && err.message ? err.message : String(err);
+              if (msg.indexOf('denied') !== -1 || msg.indexOf('NotAllowed') !== -1) {
+                msg = 'Motion access denied. Allow Motion in Settings > Privacy, then try again.';
+              }
+              sendMessage({ type: 'error', message: 'Motion permission failed: ' + msg });
+            });
+        } else {
+          startDeviceOrientation();
+          gyroEnabled = true;
+          updateGyroButtonLabel();
+        }
+      } catch (err) {
+        var failMsg = err && err.message ? err.message : String(err);
+        sendMessage({ type: 'error', message: 'Could not enable gyroscope: ' + failMsg });
       }
     });
     window.__toggleGyro = function() {
       if (btn) btn.click();
+    };
+    window.__setGyroEnabled = function(on) {
+      gyroEnabled = !!on;
+      simulatedMotion = false;
+      deviceOrientationAvailable = !!on;
+      updateGyroButtonLabel();
+    };
+    window.__setGyro = function(alpha, beta, gamma) {
+      if (alpha != null && isFinite(alpha)) deviceAlpha = alpha;
+      if (beta != null && isFinite(beta)) deviceBeta = beta;
+      if (gamma != null && isFinite(gamma)) deviceGamma = gamma;
     };
     if (window.ReactNativeWebView) sendMessage({ type: 'gyro_state', enabled: false });
   }
 
   function startDeviceOrientation() {
     deviceOrientationAvailable = true;
-    window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
+    try {
+      window.removeEventListener('deviceorientation', onDeviceOrientation);
+      window.removeEventListener('deviceorientationabsolute', onDeviceOrientation);
+    } catch (err) {}
+    try {
+      window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
+      window.addEventListener('deviceorientationabsolute', onDeviceOrientation, { passive: true });
+    } catch (err) {
+      deviceOrientationAvailable = false;
+      throw err;
+    }
   }
 
   function onDeviceOrientation(e) {
@@ -502,31 +529,49 @@ canvas { display: block; width: 100%; height: 100%; }
   }
 
   function createHotspotSprite(hotspot) {
+    // White target marker + optional dark label pill (matches the store screenshots)
+    var label = (hotspot.text || '').trim();
+    if (label.length > 28) label = label.slice(0, 27) + '…';
+    var W = label ? 512 : 128, H = 128;
     var canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
+    canvas.width = W;
+    canvas.height = H;
     var ctx = canvas.getContext('2d');
-    var isNav = hotspot.type === 'navigation';
+    // halo
     ctx.beginPath();
-    ctx.arc(64, 64, 48, 0, Math.PI * 2);
-    ctx.fillStyle = isNav ? 'rgba(6,182,212,0.9)' : 'rgba(139,92,246,0.9)';
+    ctx.arc(64, 64, 58, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.18)';
     ctx.fill();
-    ctx.strokeStyle = isNav ? 'rgba(34,211,238,0.5)' : 'rgba(167,139,250,0.5)';
-    ctx.lineWidth = 3;
-    ctx.stroke();
-    ctx.fillStyle = '#fff';
-    ctx.font = 'bold 36px -apple-system, system-ui, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    if (isNav) {
+    // ring
+    ctx.beginPath();
+    ctx.arc(64, 64, 44, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    ctx.fill();
+    // dot
+    ctx.beginPath();
+    ctx.arc(64, 64, 18, 0, Math.PI * 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fill();
+    if (label) {
+      ctx.font = '600 34px -apple-system, system-ui, sans-serif';
+      var tw = ctx.measureText(label).width;
+      var px = 136, pw = Math.min(tw + 40, W - px - 4), ph = 62, py = 64 - ph / 2, r = 16;
       ctx.beginPath();
-      ctx.moveTo(52, 48);
-      ctx.lineTo(80, 64);
-      ctx.lineTo(52, 80);
+      ctx.moveTo(px + r, py);
+      ctx.lineTo(px + pw - r, py);
+      ctx.quadraticCurveTo(px + pw, py, px + pw, py + r);
+      ctx.lineTo(px + pw, py + ph - r);
+      ctx.quadraticCurveTo(px + pw, py + ph, px + pw - r, py + ph);
+      ctx.lineTo(px + r, py + ph);
+      ctx.quadraticCurveTo(px, py + ph, px, py + ph - r);
+      ctx.lineTo(px, py + r);
+      ctx.quadraticCurveTo(px, py, px + r, py);
       ctx.closePath();
+      ctx.fillStyle = 'rgba(0,20,45,0.7)';
       ctx.fill();
-    } else {
-      ctx.fillText('i', 64, 66);
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, px + 20, 66);
     }
     var texture = new THREE.CanvasTexture(canvas);
     var mat = new THREE.SpriteMaterial({ map: texture, transparent: true, depthTest: false, depthWrite: false });
@@ -539,7 +584,9 @@ canvas { display: block; width: 100%; height: 100%; }
       radius * Math.sin(pitchRad),
       radius * Math.cos(pitchRad) * Math.cos(yawRad)
     );
-    sprite.scale.set(40, 40, 1);
+    sprite.scale.set(40 * (W / H), 40, 1);
+    // Anchor on the marker, not the middle of the label
+    if (sprite.center) sprite.center.set(64 / W, 0.5);
     sprite.userData = { hotspot: hotspot };
     return sprite;
   }

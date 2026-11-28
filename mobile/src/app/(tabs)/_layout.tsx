@@ -25,7 +25,8 @@ export default function TabLayout() {
                     borderTopColor: theme.colors.border,
                 },
                 tabBarActiveTintColor: theme.colors.tabBarActive,
-                tabBarInactiveTintColor: theme.colors.textSecondary,
+                tabBarInactiveTintColor: colorScheme === 'dark' ? theme.colors.textSecondary : '#8E8E93',
+                tabBarLabelStyle: { fontSize: 10.5, fontWeight: '500' },
                 headerRight: () => <HeaderAvatar />,
             }}>
             <Tabs.Screen

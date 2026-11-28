@@ -6,10 +6,10 @@ import { ChevronLeft, ChevronRight } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const CIRCLE_BUTTON_CLASS =
-  "flex size-9 shrink-0 items-center justify-center rounded-full border-0 bg-white text-sm font-semibold text-foreground shadow-[0_6px_14px_-4px_rgba(0,0,0,0.4)] transition-all duration-150 outline-none hover:-translate-y-0.5 hover:shadow-[0_10px_18px_-6px_rgba(0,0,0,0.5)] focus-visible:ring-2 focus-visible:ring-orange-400/60 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none dark:bg-slate-800 dark:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.85)] dark:hover:shadow-[0_10px_20px_-6px_rgba(0,0,0,0.95)]"
+  "flex size-9 shrink-0 items-center justify-center rounded-full border-0 bg-white text-sm font-semibold text-foreground shadow-raised transition-all duration-150 outline-none hover:-translate-y-0.5 hover:shadow-card focus-visible:ring-2 focus-visible:ring-orange-400/60 disabled:pointer-events-none disabled:opacity-40 disabled:shadow-none dark:bg-slate-800 "
 
 const ACTIVE_CIRCLE_CLASS =
-  "bg-orange-500 text-white shadow-[0_8px_18px_-4px_rgba(234,88,12,0.6)] dark:bg-orange-500 dark:shadow-[0_8px_18px_-4px_rgba(0,0,0,0.9)]"
+  "bg-orange-500 text-white shadow-[0_8px_18px_-4px_rgba(234,88,12,0.6)] dark:bg-orange-500"
 
 type PageToken = number | "ellipsis-start" | "ellipsis-end"
 

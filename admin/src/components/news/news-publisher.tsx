@@ -45,6 +45,7 @@ import {
   NEWS_IMAGE_MAX_BYTES,
 } from "@/lib/news"
 import { publishNews } from "@/lib/publish-mobile-news"
+import { uploadImageDirect } from "@/lib/upload-image-client"
 
 export function NewsPublisher() {
   const router = useRouter()
@@ -98,7 +99,22 @@ export function NewsPublisher() {
     setLoading(true)
 
     const formData = new FormData(event.currentTarget)
-    const result = await publishNews(formData)
+    let result: Awaited<ReturnType<typeof publishNews>>
+    try {
+      // datetime-local has no offset; convert in the browser so the admin's timezone is kept.
+      const publishedAt = String(formData.get("published_at") ?? "").trim()
+      if (publishedAt) formData.set("published_at", new Date(publishedAt).toISOString())
+
+      if (imageSource === "upload" && selectedImageFile) {
+        // Upload straight to Storage; request bodies can't carry multi-MB files.
+        formData.set("image_url", await uploadImageDirect("news-image", selectedImageFile))
+        formData.delete("image_file")
+      }
+
+      result = await publishNews(formData)
+    } catch (err) {
+      result = { error: err instanceof Error ? err.message : "Failed to publish news." }
+    }
 
     if (result.error) {
       toast.error(result.error)
@@ -128,8 +144,8 @@ export function NewsPublisher() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="grid items-stretch gap-3 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Card className="h-full min-w-0 gap-3 sm:gap-4 py-5 rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+      <div className="grid items-stretch gap-3 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Card className="h-full min-w-0 gap-3 sm:gap-4 py-5 rounded-3xl border-0 bg-card shadow-card ">
           <CardHeader className="px-4 sm:px-6">
             <CardTitle>Write Article</CardTitle>
             <CardDescription>
@@ -146,7 +162,7 @@ export function NewsPublisher() {
                 placeholder="e.g. ELIDZ opens new innovation support programme"
                 value={form.title}
                 onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                 required
               />
 
@@ -159,7 +175,7 @@ export function NewsPublisher() {
                 onChange={(event) =>
                   setForm((current) => ({ ...current, publishedAt: event.target.value }))
                 }
-                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
               />
             </div>
 
@@ -199,7 +215,7 @@ export function NewsPublisher() {
                       setForm((current) => ({ ...current, imageUrl: event.target.value }))
                       setImageSource("url")
                     }}
-                    className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                    className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                   />
                   <p className="text-xs text-muted-foreground">
                     Paste a direct image link. If you also upload a file, the uploaded image will be used.
@@ -207,12 +223,12 @@ export function NewsPublisher() {
                 </TabsContent>
 
                 <TabsContent value="upload" className="min-w-0 space-y-3">
-                  <div className="rounded-3xl bg-orange-50/80 p-3 sm:p-4 shadow-[inset_0_2px_8px_rgba(0,0,0,0.18)] dark:bg-slate-900/40 dark:shadow-[inset_0_2px_8px_rgba(0,0,0,0.7)]">
+                  <div className="rounded-3xl bg-orange-50/80 p-3 sm:p-4 shadow-field dark:bg-slate-900/40">
                     <label
                       htmlFor="image_file"
-                      className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl px-3 py-5 text-center sm:px-4 sm:py-6 transition-all hover:bg-white/70 hover:shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:hover:bg-slate-800/60 dark:hover:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]"
+                      className="flex cursor-pointer flex-col items-center justify-center gap-3 rounded-3xl px-3 py-5 text-center sm:px-4 sm:py-6 transition-all hover:bg-white/70 hover:shadow-card dark:hover:bg-slate-800/60"
                     >
-                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-700 shadow-[0_6px_14px_-2px_rgba(0,0,0,0.4)] dark:bg-orange-900/30 dark:text-orange-200 dark:shadow-[0_6px_16px_-2px_rgba(0,0,0,0.85)]">
+                      <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-700 shadow-raised dark:bg-orange-900/30 dark:text-orange-200">
                         <Upload className="h-5 w-5" />
                       </div>
                       <div className="space-y-1">
@@ -247,7 +263,7 @@ export function NewsPublisher() {
                 placeholder="Share the full news update for app users..."
                 value={form.content}
                 onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))}
-                className="min-h-[200px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                className="min-h-[200px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                 required
               />
             </div>
@@ -256,7 +272,7 @@ export function NewsPublisher() {
               <Button
                 type="submit"
                 disabled={loading}
-                className="h-10 w-full rounded-3xl border-0 bg-orange-100/80 px-6 text-sm sm:w-auto text-orange-800 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] hover:bg-orange-200/80 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)] dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
+                className="h-10 w-full rounded-3xl border-0 bg-orange-100/80 px-6 text-sm sm:w-auto text-orange-800 shadow-raised hover:bg-orange-200/80 dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
               >
                 {loading ? "Publishing..." : "Publish News"}
               </Button>
@@ -264,9 +280,9 @@ export function NewsPublisher() {
           </CardContent>
         </Card>
 
-      <div className="flex w-full min-w-0 flex-col lg:w-[380px]">
+      <div className="flex w-full min-w-0 flex-col xl:w-[380px]">
 
-        <Card className="h-full flex-1 gap-3 py-5 rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+        <Card className="h-full flex-1 gap-3 py-5 rounded-3xl border-0 bg-card shadow-card ">
           <CardHeader className="space-y-3 px-4 sm:px-6">
             <div>
               <CardTitle>Mobile Preview</CardTitle>
@@ -293,7 +309,7 @@ export function NewsPublisher() {
 
                     <article
                       onClick={() => setPreviewMode("article")}
-                      className="cursor-pointer overflow-hidden rounded-2xl bg-[#112846] shadow-[0_12px_24px_-8px_rgba(0,0,0,0.75)] transition-transform hover:-translate-y-0.5"
+                      className="cursor-pointer overflow-hidden rounded-2xl bg-[#112846] shadow-raised transition-transform hover:-translate-y-0.5"
                     >
                       <div className="relative h-32 w-full">
                         {previewImageUrl ? (
@@ -303,7 +319,7 @@ export function NewsPublisher() {
                             <ImageIcon className="size-7 opacity-70" />
                           </div>
                         )}
-                        <span className="absolute left-2 top-2 rounded-full bg-[#f38c1e] px-2 py-0.5 text-[8px] font-bold uppercase tracking-wide shadow-[0_3px_8px_rgba(0,0,0,0.5)]">
+                        <span className="absolute left-2 top-2 rounded-full bg-[#f26120] px-2 py-0.5 text-[8px] font-bold uppercase tracking-wide shadow-chip">
                           New
                         </span>
                       </div>
@@ -316,7 +332,7 @@ export function NewsPublisher() {
                           {form.title.trim() || "Your headline will appear here"}
                         </h3>
                         <p className="line-clamp-3 text-[10px] leading-relaxed text-[#c3d0e3]">{excerpt}</p>
-                        <p className="flex items-center gap-1 pt-0.5 text-[10px] font-semibold text-[#f38c1e]">
+                        <p className="flex items-center gap-1 pt-0.5 text-[10px] font-semibold text-[#f26120]">
                           Read more <ArrowRight className="size-3" />
                         </p>
                       </div>
@@ -340,18 +356,18 @@ export function NewsPublisher() {
                       <button
                         type="button"
                         onClick={() => setPreviewMode("feed")}
-                        className="flex size-8 items-center justify-center rounded-full bg-black/40 shadow-[0_4px_10px_rgba(0,0,0,0.5)] backdrop-blur-md"
+                        className="flex size-8 items-center justify-center rounded-full bg-black/40 shadow-chip backdrop-blur-md"
                       >
                         <ChevronLeft className="size-4" />
                       </button>
-                      <span className="flex size-8 items-center justify-center rounded-full bg-black/40 shadow-[0_4px_10px_rgba(0,0,0,0.5)] backdrop-blur-md">
+                      <span className="flex size-8 items-center justify-center rounded-full bg-black/40 shadow-chip backdrop-blur-md">
                         <Share2 className="size-3.5" />
                       </span>
                     </div>
                   </div>
 
                   <div className="relative -mt-6 space-y-3 rounded-t-3xl bg-[#0a1628] px-4 pt-5">
-                    <span className="inline-block rounded-full bg-[#f38c1e]/15 px-2.5 py-1 text-[9px] font-semibold text-[#f8a94f] shadow-[0_3px_8px_rgba(0,0,0,0.4)]">
+                    <span className="inline-block rounded-full bg-[#f26120]/15 px-2.5 py-1 text-[9px] font-semibold text-[#f8a94f] shadow-chip">
                       ELIDZ-STP News
                     </span>
                     <h3 className="text-[15px] font-bold leading-snug">

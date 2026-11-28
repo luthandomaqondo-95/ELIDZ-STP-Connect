@@ -7,12 +7,14 @@ import {
   View,
 } from 'react-native';
 import { Feather } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import { Text } from '@/components/ui/text';
 import { ScreenScrollView } from '@/components/ScreenScrollView';
 import Viewer360, { type Viewer360Ref } from '@/components/Viewer360';
 import HotspotModal from '@/components/HotspotModal';
+import { ScenePickerPanel } from '@/components/ScenePickerPanel';
 import { TenantLogo } from '@/components/TenantLogo';
 import {
   facilitiesService,
@@ -217,25 +219,25 @@ export default function VRTourScreen() {
   return (
     <View className="flex-1 bg-background">
       <View
-        className="px-4 pt-12 pb-6 flex-row items-center"
-        style={{ backgroundColor: facilityWithTour.color }}
+        className="px-4 pt-12 pb-[22px] flex-row items-center rounded-b-[26px]"
+        style={{ backgroundColor: facilityWithTour.color, zIndex: 20 }}
       >
         <Pressable
           onPress={() => router.back()}
-          className="p-2 bg-white/20 rounded-full shrink-0"
+          className="w-[38px] h-[38px] items-center justify-center bg-white/20 rounded-full shrink-0"
         >
-          <Feather name="arrow-left" size={24} color="#FFFFFF" />
+          <Feather name="arrow-left" size={20} color="#FFFFFF" />
         </Pressable>
         <View className="flex-1 items-center mx-3">
           <Text
-            className="text-white text-base font-bold text-center"
+            className="text-white text-[16.5px] font-extrabold text-center"
             numberOfLines={2}
             ellipsizeMode="tail"
           >
             {facilityWithTour.name}
           </Text>
           <Text
-            className="text-white/80 text-xs mt-1 text-center"
+            className="text-white/85 text-[12.5px] text-center"
             numberOfLines={1}
             ellipsizeMode="tail"
           >
@@ -254,7 +256,7 @@ export default function VRTourScreen() {
             </Pressable>
           )}
           <Pressable
-            className={`p-2 rounded-full ${
+            className={`w-[38px] h-[38px] items-center justify-center rounded-full ${
               viewMode === 'sections' ? 'bg-white text-primary' : 'bg-white/20'
             }`}
             onPress={() => hasSections && setViewMode('sections')}
@@ -270,7 +272,7 @@ export default function VRTourScreen() {
       </View>
 
       {viewMode === 'panorama' && activeScene ? (
-        <View className="flex-1">
+        <View className="flex-1" style={{ marginTop: -26 }}>
           <Viewer360
             ref={viewerRef}
             key={viewerKey}
@@ -281,8 +283,15 @@ export default function VRTourScreen() {
             onError={handleError}
           />
 
+          {/* Bottom scrim keeps the location card legible */}
+          <LinearGradient
+            colors={['rgba(0,12,30,0)', 'rgba(0,12,30,0.55)']}
+            style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '45%' }}
+            pointerEvents="none"
+          />
+
           {!!errorMessage && (
-            <View className="absolute left-4 right-4 bottom-20 bg-slate-900/95 rounded-xl p-4 flex-row items-center gap-2 border border-amber-500/50 z-50">
+            <View className="absolute left-4 right-4 top-[110px] bg-slate-900/95 rounded-xl p-4 flex-row items-center gap-2 border border-amber-500/50 z-50">
               <Feather name="alert-circle" size={18} color="#FFC107" />
               <Text className="flex-1 text-white text-sm" numberOfLines={2}>
                 {errorMessage}
@@ -298,53 +307,81 @@ export default function VRTourScreen() {
             </View>
           )}
 
-          {showScenePicker && (
-            <View className="absolute left-4 right-4 bottom-24 bg-slate-900/95 rounded-xl p-3 border border-cyan-500/20 z-50">
-              {availableScenes.map((s) => (
-                <Pressable
-                  key={s.id}
-                  onPress={() => switchScene(s)}
-                  className={`flex-row items-center gap-3 py-3 px-3 rounded-lg ${
-                    s.id === activeScene?.id ? 'bg-cyan-500/10' : ''
-                  }`}
-                >
-                  <View
-                    className={`w-2 h-2 rounded-full ${
-                      s.id === activeScene?.id ? 'bg-cyan-500' : 'bg-slate-500'
-                    }`}
-                  />
-                  <Text
-                    className={`flex-1 text-sm ${
-                      s.id === activeScene?.id ? 'text-cyan-400' : 'text-white'
-                    }`}
-                    numberOfLines={1}
-                  >
-                    {s.title}
-                  </Text>
-                  {s.id === activeScene?.id && (
-                    <Feather name="check" size={16} color="#06B6D4" />
-                  )}
-                </Pressable>
-              ))}
-            </View>
+          {showScenePicker && activeScene && availableScenes.length > 1 && (
+            <ScenePickerPanel
+              scenes={availableScenes}
+              currentSceneId={activeScene.id}
+              onSelect={switchScene}
+              onClose={() => setShowScenePicker(false)}
+              style={{ bottom: 24 }}
+            />
           )}
 
-          <View className="absolute top-4 left-4 right-4 flex-row justify-between items-center z-40">
+          <View className="absolute top-[44px] left-4 right-4 flex-row justify-between items-center z-40">
             <Pressable
               onPress={() => viewerRef.current?.toggleGyro?.()}
-              className="px-4 py-3 rounded-xl active:opacity-90"
+              className="flex-row items-center px-3.5 py-2 rounded-full bg-white/90 active:opacity-90"
             >
-              <Text className="font-semibold text-sm text-black">
+              <Feather name="smartphone" size={15} color="#212529" />
+              <Text className="font-semibold text-[13px] text-[#212529] ml-[7px]">
                 Use gyroscope
               </Text>
             </Pressable>
-            <Pressable
-              onPress={() => setShowScenePicker(!showScenePicker)}
-              className="p-2 rounded-full bg-black/40"
-            >
-              <Feather name="layers" size={20} color="#FFFFFF" />
-            </Pressable>
+            {availableScenes.length > 1 && (
+              <Pressable
+                onPress={() => setShowScenePicker(!showScenePicker)}
+                className="w-[42px] h-[42px] items-center justify-center rounded-full bg-black/40"
+              >
+                <Feather name="layers" size={19} color="#FFFFFF" />
+              </Pressable>
+            )}
           </View>
+
+          {/* Current location card */}
+          {!showScenePicker && (
+            <View
+              className="absolute left-4 right-4 bg-white/95 rounded-[22px] p-4 z-40"
+              style={{ bottom: 36, shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 15, shadowOffset: { width: 0, height: 10 }, elevation: 8 }}
+            >
+              <View className="flex-row justify-between items-center">
+                <View className="flex-1 mr-3">
+                  <Text className="text-[11.5px] font-semibold text-[#8E8E93] tracking-[1.4px]">
+                    CURRENT LOCATION
+                  </Text>
+                  <Text className="text-xl font-extrabold text-[#212529] mt-0.5" numberOfLines={1}>
+                    {activeScene.title}
+                  </Text>
+                </View>
+                {availableScenes.length > 1 && (
+                  <View className="rounded-full px-[11px] py-[5px]" style={{ backgroundColor: `${facilityWithTour.color}24` }}>
+                    <Text className="text-[13px] font-bold" style={{ color: facilityWithTour.color }}>
+                      {Math.max(1, availableScenes.findIndex((sc) => sc.id === activeScene.id) + 1)}/{availableScenes.length}
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <View className="flex-row mt-3.5" style={{ gap: 8 }}>
+                {availableScenes.length > 1 && (
+                  <Pressable
+                    onPress={() => setShowScenePicker(true)}
+                    className="h-11 rounded-full bg-primary flex-row items-center justify-center active:opacity-90"
+                    style={{ flex: 1 }}
+                  >
+                    <Feather name="camera" size={16} color="#FFFFFF" />
+                    <Text className="text-white font-bold text-[13.5px] ml-[7px]">360° tour</Text>
+                  </Pressable>
+                )}
+                <Pressable
+                  onPress={handleBooking}
+                  className="h-11 rounded-full bg-accent flex-row items-center justify-center active:opacity-90"
+                  style={{ flex: 1.3 }}
+                >
+                  <Feather name="calendar" size={16} color="#FFFFFF" />
+                  <Text className="text-white font-bold text-[13.5px] ml-[7px]">Request Booking</Text>
+                </Pressable>
+              </View>
+            </View>
+          )}
         </View>
       ) : (
         <ScrollView
@@ -355,15 +392,18 @@ export default function VRTourScreen() {
             <View className="bg-card rounded-2xl p-6 shadow-sm border border-border mb-6">
               <View className="flex-row justify-between items-center mb-4 pb-4 border-b border-border">
                 <View>
-                  <Text className="text-sm text-muted-foreground uppercase font-semibold">
+                  <Text className="text-[11.5px] text-muted-foreground uppercase font-semibold tracking-[1.4px]">
                     Current Location
                   </Text>
-                  <Text className="text-2xl font-bold text-foreground mt-1">
+                  <Text className="text-xl font-extrabold text-foreground mt-0.5">
                     {section.title}
                   </Text>
                 </View>
-                <View className="bg-primary/10 px-3 py-1 rounded-full">
-                  <Text className="text-primary font-bold">
+                <View
+                  className="px-3 py-1 rounded-full"
+                  style={{ backgroundColor: `${facilityWithTour.color}20` }}
+                >
+                  <Text className="font-bold" style={{ color: facilityWithTour.color }}>
                     {currentSection + 1}/{facilityWithTour.sections.length}
                   </Text>
                 </View>
@@ -415,7 +455,7 @@ export default function VRTourScreen() {
                   <View className="flex-row items-center justify-center">
                     <Feather name="calendar" size={16} color="#FFFFFF" />
                     <Text className="ml-2 text-white font-semibold text-sm">
-                      Request Booking / Enquiry
+                      Request Booking
                     </Text>
                   </View>
                 </Pressable>

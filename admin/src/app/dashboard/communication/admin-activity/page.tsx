@@ -31,14 +31,15 @@ type ActorProfile = {
   email: string | null
 }
 
+// Filter dates are SAST calendar days.
 function parseDateStart(dateInput?: string) {
   if (!dateInput) return null
-  return new Date(`${dateInput}T00:00:00.000Z`).toISOString()
+  return new Date(`${dateInput}T00:00:00.000+02:00`).toISOString()
 }
 
 function parseDateEnd(dateInput?: string) {
   if (!dateInput) return null
-  return new Date(`${dateInput}T23:59:59.999Z`).toISOString()
+  return new Date(`${dateInput}T23:59:59.999+02:00`).toISOString()
 }
 
 function formatTimestamp(iso: string) {
@@ -58,8 +59,9 @@ export default async function AdminActivityPage({
 }: {
   searchParams?: Promise<{ action?: string; admin?: string; from?: string; to?: string }>
 }) {
+  let viewerId: string
   try {
-    await requireSuperAdmin()
+    ({ userId: viewerId } = await requireSuperAdmin())
   } catch {
     redirect("/dashboard?error=unauthorized")
   }
@@ -76,11 +78,15 @@ export default async function AdminActivityPage({
     .select("id, title, message, created_by, created_at, related_entity_type, related_entity_id")
     .eq("type", "system_alert")
     .ilike("title", "Admin action:%")
+    // Each Super Admin receives a copy of every entry; show only the viewer's copy.
+    .eq("user_id", viewerId)
     .order("created_at", { ascending: false })
     .limit(250)
 
-  if (actionFilter) {
-    query = query.or(`title.ilike.%${actionFilter}%,message.ilike.%${actionFilter}%`)
+  // Strip PostgREST .or() syntax characters so free text can't break the filter.
+  const safeAction = actionFilter.replace(/[,()*%\\]/g, " ").trim()
+  if (safeAction) {
+    query = query.or(`title.ilike.%${safeAction}%,message.ilike.%${safeAction}%`)
   }
 
   const fromIso = parseDateStart(fromDate)
@@ -125,12 +131,8 @@ export default async function AdminActivityPage({
 
   return (
     <div className="flex flex-1 flex-col gap-4 pt-0">
-      <DashboardPageHeader title="Admin Activity" icon={<Activity className="h-5 w-5" />} />
-      <p className="max-w-4xl text-sm italic text-muted-foreground">
-        Timeline of important admin actions that automatically alert Super Admins.
-      </p>
-
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <DashboardPageHeader title="Admin Activity" description="Important admin actions, which also alert Super Admins." icon={<Activity className="h-5 w-5" />} />
+      <Card className="rounded-3xl border-0 bg-card shadow-card ">
         <CardHeader className="pb-2">
           <CardTitle>Filters</CardTitle>
         </CardHeader>
@@ -143,7 +145,7 @@ export default async function AdminActivityPage({
             <div className="md:col-span-4 flex items-center gap-3">
               <button
                 type="submit"
-                className="inline-flex h-9 items-center justify-center rounded-md bg-[#002147] px-4 text-sm font-medium text-white transition hover:opacity-90"
+                className="inline-flex h-9 items-center justify-center rounded-md bg-[#003e63] px-4 text-sm font-medium text-white transition hover:opacity-90"
               >
                 Apply filters
               </button>
@@ -158,7 +160,7 @@ export default async function AdminActivityPage({
         </CardContent>
       </Card>
 
-      <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <Card className="rounded-3xl border-0 bg-card shadow-card ">
         <CardHeader className="pb-2">
           <CardTitle>Recent Activity ({filteredByAdmin.length})</CardTitle>
         </CardHeader>

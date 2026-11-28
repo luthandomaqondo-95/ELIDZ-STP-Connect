@@ -19,7 +19,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 <div className={AUTH_STATUS_ICON_CLASS}>
                     <Lock className="text-orange-300" />
                 </div>
-                <p className="text-sm text-zinc-300">
+                <p className="text-sm text-slate-300">
                     Please contact the system administrator or IT department to request access to the ELIDZ-STP Admin Portal.
                 </p>
                 <AnimatedDashboardButton

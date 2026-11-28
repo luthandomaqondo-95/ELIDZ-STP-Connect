@@ -1,8 +1,8 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { requirePermission } from "@/lib/authz"
 
 export type ReportStatus = "pending" | "reviewing" | "resolved" | "dismissed"
 
@@ -38,6 +38,7 @@ const ALLOWED_STATUSES = new Set<ReportStatus>([
 ])
 
 export async function getMessageReportsForAdmin(): Promise<ReportTableItem[]> {
+  await requirePermission("messages.moderate")
   const adminSupabase = createAdminClient()
 
   const { data: reportsData, error: reportsError } = await adminSupabase
@@ -108,17 +109,20 @@ export async function updateMessageReportStatus(reportId: string, status: Report
     return { success: false, error: "Invalid report status." }
   }
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const userId = await requirePermission("messages.moderate").then(
+    (auth) => auth.userId,
+    () => null
+  )
+  if (!userId) {
+    return { success: false, error: "Unauthorized" }
+  }
 
   const adminSupabase = createAdminClient()
   const { error } = await adminSupabase
     .from("message_reports")
     .update({
       status,
-      reviewed_by: user?.id ?? null,
+      reviewed_by: userId,
       reviewed_at: new Date().toISOString(),
     })
     .eq("id", reportId)

@@ -81,25 +81,35 @@ export default function ServicesScreen() {
       <View className="bg-background">
         <TabsLayoutHeader title="Virtual Tours" variant="navy">
           <View className="px-0">
-            <Text className="text-white/80 text-base">
+            <Text className="text-white/80 text-base mb-6">
               Explore the ELIDZ Science & Technology Park campus virtually with 360° video tours.
             </Text>
+
+            {/* Search Bar — same style as News / Network / Verified SMMEs */}
+            <View className="flex-row items-center bg-white/10 border border-white/20 h-12 rounded-full px-4">
+              <Feather name="search" size={20} color={colors.whiteOpacity70} />
+              <TextInput
+                className="flex-1 ml-3 text-base text-white"
+                placeholder="Search rooms, labs, or tenants..."
+                placeholderTextColor={colors.whiteOpacity50}
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+              />
+              {searchQuery.length > 0 && (
+                <Pressable
+                  onPress={() => setSearchQuery('')}
+                  className="ml-2"
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                >
+                  <Feather name="x" size={18} color={colors.whiteOpacity70} />
+                </Pressable>
+              )}
+            </View>
           </View>
         </TabsLayoutHeader>
       </View>
 
-      <View className="flex-row items-center px-4 h-12 rounded-full border border-border mx-6 mb-6 bg-card mt-6">
-        <Feather name="search" size={20} color={colors.textSecondary} />
-        <TextInput
-          className="flex-1 ml-3 text-base text-foreground"
-          placeholder="Search rooms, labs, or tenants..."
-          placeholderTextColor={colors.textSecondary}
-          value={searchQuery}
-          onChangeText={setSearchQuery}
-        />
-      </View>
-
-      <View className="px-6 pb-6">
+      <View className="px-6 pb-6 mt-6">
         {loading && (
           <View className="items-center py-12">
             <ActivityIndicator size="large" color={colors.accent} />

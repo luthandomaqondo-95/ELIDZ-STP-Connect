@@ -14,7 +14,7 @@ export function AnimatedSeparator({
 	className = "",
 	fullWidth = false,
 	lineClassName = "",
-	color = "#a855f7",
+	color = "#7daacb",
 	showCenterDot = true,
 }: AnimatedSeparatorProps) {
 	const defaultLineWidth = "w-12 sm:w-16 md:w-20 lg:w-24"

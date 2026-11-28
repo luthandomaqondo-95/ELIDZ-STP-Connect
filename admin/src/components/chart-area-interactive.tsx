@@ -207,7 +207,7 @@ export function ChartAreaInteractive({
         ) : showTimeRange ? (
         <Select value={timeRange} onValueChange={setTimeRange}>
           <SelectTrigger
-            className="hidden w-[160px] rounded-3xl border-0 bg-white shadow-[0_6px_14px_-4px_rgba(0,0,0,0.4)] sm:ml-auto sm:flex dark:bg-slate-800 dark:shadow-[0_6px_16px_-4px_rgba(0,0,0,0.85)]"
+            className="hidden w-[160px] rounded-3xl border-0 bg-white shadow-raised sm:ml-auto sm:flex dark:bg-slate-800"
             aria-label="Select a value"
           >
             <SelectValue placeholder="Last 3 months" />

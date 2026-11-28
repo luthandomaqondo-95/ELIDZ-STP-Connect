@@ -1,4 +1,4 @@
-import { createClient } from "@/lib/supabase/server"
+import { createDashboardClient } from "@/lib/authz"
 import { notFound } from "next/navigation"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -15,7 +15,7 @@ interface PageProps {
 
 export default async function OpportunityPage({ params }: PageProps) {
     const { id } = await params
-    const supabase = await createClient()
+    const supabase = await createDashboardClient()
 
     // Fetch opportunity details
     const { data: opportunity, error } = await supabase
@@ -74,7 +74,7 @@ export default async function OpportunityPage({ params }: PageProps) {
 
             <div className="space-y-4 sm:space-y-6">
                     {/* Details Card */}
-                    <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+                    <Card className="rounded-3xl border-0 bg-card shadow-card ">
                         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <CardTitle>Description</CardTitle>
                             <div className="grid grid-cols-2 gap-2">
@@ -109,26 +109,26 @@ export default async function OpportunityPage({ params }: PageProps) {
                             )}
 
                             <Separator />
-                            <div className="rounded-2xl bg-gray-800 p-3 sm:p-4 text-slate-100 shadow-[0_10px_24px_-8px_rgba(0,0,0,0.55)] dark:shadow-[0_10px_26px_-8px_rgba(0,0,0,0.9)]">
+                            <div className="rounded-2xl bg-slate-800 p-3 sm:p-4 text-slate-100 shadow-raised">
                                 <h3 className="mb-3 text-sm font-semibold">Overview</h3>
                                 <div className="space-y-3">
                                     <div className="flex items-center gap-2 text-sm">
-                                        <span className="flex size-7 items-center justify-center rounded-full bg-gray-900 shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
+                                        <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 shadow-chip">
                                             <Building2 className="h-3.5 w-3.5 text-orange-400" />
                                         </span>
                                         <span className="font-medium">Type:</span>
                                         <span>{opportunity.type}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <span className="flex size-7 items-center justify-center rounded-full bg-gray-900 shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
-                                            <Clock className="h-3.5 w-3.5 text-sky-400" />
+                                        <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 shadow-chip">
+                                            <Clock className="h-3.5 w-3.5 text-navy-400" />
                                         </span>
                                         <span className="font-medium">Deadline:</span>
                                         <span>{opportunity.deadline ? new Date(opportunity.deadline).toLocaleDateString() : 'No deadline'}</span>
                                     </div>
                                     <div className="flex items-center gap-2 text-sm">
-                                        <span className="flex size-7 items-center justify-center rounded-full bg-gray-900 shadow-[0_4px_10px_rgba(0,0,0,0.6)]">
-                                            <MapPin className="h-3.5 w-3.5 text-emerald-400" />
+                                        <span className="flex size-7 items-center justify-center rounded-full bg-slate-900 shadow-chip">
+                                            <MapPin className="h-3.5 w-3.5 text-navy-400" />
                                         </span>
                                         <span className="font-medium">Location:</span>
                                         <span>{opportunity.location || 'ELIDZ STP'}</span>
@@ -148,7 +148,7 @@ export default async function OpportunityPage({ params }: PageProps) {
                     </Card>
 
                     {/* Applications List */}
-                    <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+                    <Card className="rounded-3xl border-0 bg-card shadow-card ">
                         <CardHeader>
                             <CardTitle>Applications ({applications?.length || 0})</CardTitle>
                             <CardDescription>Review and manage applicants for this opportunity.</CardDescription>
@@ -159,9 +159,9 @@ export default async function OpportunityPage({ params }: PageProps) {
                                     <p className="text-sm text-muted-foreground text-center py-4">No applications received yet.</p>
                                 ) : (
                                     applications?.map((app) => (
-                                        <div key={app.id} className="flex items-start justify-between rounded-2xl bg-white/70 p-3 shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)] dark:bg-slate-900/40 dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.85)]">
+                                        <div key={app.id} className="flex items-start justify-between rounded-2xl bg-white/70 p-3 shadow-raised dark:bg-slate-900/40">
                                             <div className="flex items-center gap-3">
-                                                <Avatar className="shadow-[0_4px_10px_rgba(0,0,0,0.35)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.8)]">
+                                                <Avatar className="shadow-chip">
                                                     <AvatarImage src={app.applicant?.avatar} />
                                                     <AvatarFallback>{app.applicant?.name?.charAt(0) || '?'}</AvatarFallback>
                                                 </Avatar>
@@ -181,7 +181,7 @@ export default async function OpportunityPage({ params }: PageProps) {
                                                 } className="rounded-full">
                                                     {app.status}
                                                 </Badge>
-                                                <Button variant="ghost" size="icon" title="View Application" className="size-8 rounded-full bg-white shadow-[0_4px_10px_rgba(0,0,0,0.35)] hover:bg-white dark:bg-slate-800 dark:shadow-[0_4px_12px_rgba(0,0,0,0.8)] dark:hover:bg-slate-800">
+                                                <Button variant="ghost" size="icon" title="View Application" className="size-8 rounded-full bg-white shadow-chip hover:bg-white dark:bg-slate-800 dark:hover:bg-slate-800">
                                                     <CheckCircle2 className="h-4 w-4" />
                                                 </Button>
                                             </div>

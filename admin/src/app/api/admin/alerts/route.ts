@@ -1,5 +1,5 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAuthedProfile } from "@/lib/authz";
+import { requireAdminApi } from "@/lib/authz";
 import { notifySuperAdminsOfAdminAction } from "@/lib/admin/super-admin-alerts";
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
@@ -13,11 +13,105 @@ function createAlertHash(title: string, message: string, type: string, targetAud
 // In-memory store for recent alerts (in production, use Redis or database)
 const recentAlerts = new Map<string, number>();
 
+const ALERT_LOG_ENTITY = "admin_alert";
+
+// Matches the details written by POST below. The "(type)" part was added later, so it is optional.
+// e.g. 'Jane (Admin) performed "Published platform alert". Alert "Water outage" (warning) targeted all (42 recipients).'
+const ALERT_LOG_PATTERN =
+  /^(.*?) performed "Published platform alert"\. Alert "([\s\S]*)" (?:\((\w+)\) )?targeted (\w+) \((\d+) recipients\)\.?$/;
+
+type SentAlert = {
+  id: string;
+  title: string;
+  message: string | null;
+  type: string | null;
+  targetAudience: string;
+  recipients: number;
+  sentBy: string | null;
+  sentAt: string;
+};
+
+/**
+ * Past alerts, newest first. There is no dedicated alerts table: every send writes an audit
+ * notification to each Super Admin (related_entity_type = "admin_alert"), so history is rebuilt
+ * from those, de-duplicated per send, with the body taken from one recipient notification.
+ */
+export async function GET(request: NextRequest) {
+  const auth = await requireAdminApi({ permission: "content.news.manage" });
+  if (!auth.ok) return auth.response;
+
+  const limit = Math.min(Math.max(Number(request.nextUrl.searchParams.get("limit")) || 20, 1), 50);
+
+  try {
+    const supabase = createAdminClient();
+    const { data: logs, error } = await supabase
+      .from("notifications")
+      .select("id, message, created_at")
+      .eq("related_entity_type", ALERT_LOG_ENTITY)
+      .order("created_at", { ascending: false })
+      .limit(limit * 10);
+    if (error) throw error;
+
+    // One log row is written per Super Admin with the same timestamp and text: keep one per send.
+    const seen = new Set<string>();
+    const alerts: SentAlert[] = [];
+    for (const row of logs ?? []) {
+      const key = `${row.created_at}|${row.message}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const match = ALERT_LOG_PATTERN.exec(String(row.message ?? ""));
+      if (!match) continue;
+      const [, actor, title, type, targetAudience, recipients] = match;
+      alerts.push({
+        id: row.id as string,
+        title,
+        message: null,
+        type: type ?? null,
+        targetAudience,
+        recipients: Number(recipients),
+        sentBy: actor.replace(/\s*\([^)]*\)$/, "").trim() || null,
+        sentAt: row.created_at as string,
+      });
+      if (alerts.length >= limit) break;
+    }
+
+    // Recipient notifications are written just before the audit log, so look slightly earlier.
+    await Promise.all(
+      alerts.map(async (alert) => {
+        const sentAt = new Date(alert.sentAt).getTime();
+        const { data } = await supabase
+          .from("notifications")
+          .select("message, type")
+          .eq("title", alert.title)
+          .is("related_entity_type", null)
+          .gte("created_at", new Date(sentAt - 2 * 60_000).toISOString())
+          .lte("created_at", new Date(sentAt + 5_000).toISOString())
+          .order("created_at", { ascending: false })
+          .limit(1)
+          .maybeSingle();
+        if (data) {
+          alert.message = (data.message as string) ?? null;
+          // Older log rows lack the alert type; fall back to the stored notification type.
+          if (!alert.type) alert.type = data.type === "announcement" ? "info" : "alert";
+        }
+      })
+    );
+
+    return NextResponse.json({ alerts });
+  } catch (error) {
+    console.error("Error loading sent alerts:", error);
+    return NextResponse.json({ error: "Failed to load past alerts" }, { status: 500 });
+  }
+}
+
 export async function POST(request: NextRequest) {
   try {
     console.log("Starting alerts API call...");
     const { title, message, type, targetAudience, createdBy } = await request.json();
-    const { user, profile } = await getAuthedProfile();
+    const auth = await requireAdminApi({ permission: "content.news.manage" });
+    if (!auth.ok) return auth.response;
+    const profile = auth.profile;
+    const user = { id: auth.userId };
     
     console.log("Received data:", { title, message, type, targetAudience, createdBy });
 
@@ -122,7 +216,7 @@ export async function POST(request: NextRequest) {
         const { data: smmes, error: smmesError } = await supabase
           .from("profiles")
           .select("id")
-          .eq("role", "SMME");
+          .in("role", ["SME", "SMME"]);
         
         if (smmesError) throw smmesError;
         userIds = smmes.map(smme => smme.id);
@@ -157,7 +251,6 @@ export async function POST(request: NextRequest) {
     }));
 
     console.log("Attempting to insert notifications into database...");
-    console.log("Notifications to insert:", JSON.stringify(notifications, null, 2));
 
     const { data, error } = await supabase
       .from("notifications")
@@ -167,7 +260,6 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error("Error creating notifications:", error);
       console.error("Error details:", JSON.stringify(error, null, 2));
-      console.error("Notifications data:", JSON.stringify(notifications, null, 2));
       return NextResponse.json(
         { 
           error: "Failed to create notifications",
@@ -179,7 +271,6 @@ export async function POST(request: NextRequest) {
     }
 
     console.log("Successfully inserted notifications:");
-    console.log("Inserted data:", JSON.stringify(data, null, 2));
     console.log(`Number of notifications created: ${data?.length || 0}`);
 
     await notifySuperAdminsOfAdminAction({
@@ -187,8 +278,8 @@ export async function POST(request: NextRequest) {
       actorId: user?.id ?? null,
       actorName: (profile?.name as string | undefined) ?? createdBy ?? null,
       actorRole: (profile?.role as string | undefined) ?? "Admin",
-      details: `Alert "${title}" targeted ${targetAudience} (${userIds.length} recipients).`,
-      relatedEntityType: "admin_alert",
+      details: `Alert "${title}" (${type}) targeted ${targetAudience} (${userIds.length} recipients).`,
+      relatedEntityType: ALERT_LOG_ENTITY,
       relatedEntityId: null,
     });
 

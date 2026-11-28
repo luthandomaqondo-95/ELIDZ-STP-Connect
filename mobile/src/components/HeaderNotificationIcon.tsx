@@ -8,11 +8,16 @@ import { cn } from '@/lib/utils';
 
 export const HeaderNotificationIcon = ({
     className = "",
-    color = "#1F2937"
+    color = "#1F2937",
+    badgeBorderColor,
 }: {
     className?: string;
     color?: string;
+    /** Ring around the unread badge; defaults to the header background implied by the icon colour. */
+    badgeBorderColor?: string;
 }) => {
+    const isLightIcon = ['white', '#fff', '#ffffff'].includes(color.toLowerCase());
+    const ringColor = badgeBorderColor ?? (isLightIcon ? '#002147' : '#FFFFFF');
     const { profile, isLoggedIn } = useAuthContext();
     const [unreadCount, setUnreadCount] = useState(0);
 
@@ -46,10 +51,13 @@ export const HeaderNotificationIcon = ({
             className={cn("relative active:opacity-70 mr-3", className)}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-            <Feather name="bell" size={20} color={color} />
+            <Feather name="bell" size={23} color={color} />
             {unreadCount > 0 && (
-                <View className="absolute -top-1 -right-1 bg-[#F38C1E] rounded-full justify-center items-center min-w-[18px] px-1 h-[18px]">
-                    <Text className="text-white text-[10px] font-bold">
+                <View
+                    className="absolute bg-[#FF3B30] rounded-full justify-center items-center min-w-[18px] px-1 h-[18px]"
+                    style={{ top: -4, right: -5, borderWidth: 2, borderColor: ringColor }}
+                >
+                    <Text className="text-white text-[9.5px] font-bold">
                         {unreadCount > 99 ? '99+' : unreadCount}
                     </Text>
                 </View>

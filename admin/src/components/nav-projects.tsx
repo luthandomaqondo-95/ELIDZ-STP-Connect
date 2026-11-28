@@ -42,14 +42,14 @@ export function NavProjects({
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-orange-600 dark:text-orange-300">Projects</SidebarGroupLabel>
+      <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Projects</SidebarGroupLabel>
       <SidebarMenu className="gap-2.5">
         {projects.map((item) => {
           const active = pathname === item.url || pathname.startsWith(`${item.url}/`)
           return (
           <SidebarMenuItem key={item.name} className="flex items-center gap-2">
-            <SidebarTabIcon icon={item.icon} name={item.name} active={active} href={item.url} />
-            <SidebarMenuButton asChild tooltip={item.name} isActive={active} className={sidebarTabClass(item.name)}>
+            <SidebarTabIcon icon={item.icon} active={active} href={item.url} />
+            <SidebarMenuButton asChild tooltip={item.name} isActive={active} className={sidebarTabClass()}>
               <Link href={item.url}>
                 <span>{item.name}</span>
               </Link>
@@ -84,8 +84,8 @@ export function NavProjects({
           </SidebarMenuItem>
         )})}
         <SidebarMenuItem className="flex items-center gap-2">
-          <SidebarTabIcon icon={MoreHorizontal} name="More" />
-          <SidebarMenuButton tooltip="More" className={sidebarTabClass("More", "text-sidebar-foreground/70")}>
+          <SidebarTabIcon icon={MoreHorizontal} />
+          <SidebarMenuButton tooltip="More" className={sidebarTabClass("text-sidebar-foreground/70")}>
             <span>More</span>
           </SidebarMenuButton>
         </SidebarMenuItem>

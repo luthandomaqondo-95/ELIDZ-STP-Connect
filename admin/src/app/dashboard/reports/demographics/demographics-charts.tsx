@@ -21,11 +21,11 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent, type ChartConfig } f
 import { ChartPieDonutText } from "@/components/chart-pie-donut-text"
 import { ChartBarLabelCustom } from "@/components/chart-bar-label-custom"
 
-const COLORS = ['#0088FE', '#00C49F', '#FFBB28', '#FF8042', '#8884d8', '#82ca9d'];
+const COLORS = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', '#adcce2'];
 const growthChartConfig = {
     users: {
         label: "Users",
-        color: "#16a34a",
+        color: "#144f7a",
     },
 } satisfies ChartConfig
 
@@ -41,7 +41,7 @@ export function UserDemographicsCharts({ roleData, locationData, growthData, tot
     return (
         <div className="grid gap-3 sm:gap-4 grid-cols-1 md:grid-cols-2">
             {/* User Growth Chart */}
-            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+            <Card className="col-span-2 md:col-span-1 rounded-3xl border-0 bg-card shadow-card ">
                 <CardHeader className="pb-1 md:pb-2">
                     <CardTitle>User Growth</CardTitle>
                     <CardDescription>New user registrations over time (Total: {totalUsers})</CardDescription>
@@ -67,7 +67,7 @@ export function UserDemographicsCharts({ roleData, locationData, growthData, tot
                 data={roleData.map(r => ({ name: r.name, value: r.count }))}
                 innerRadius={70}
                 outerRadius={105}
-                cardClassName="col-span-2 md:col-span-1 rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]"
+                cardClassName="col-span-2 md:col-span-1 rounded-3xl border-0 bg-card shadow-card "
             />
 
             {showGeographic && <GeographicDistributionChart locationData={locationData} className="col-span-2" />}
@@ -84,13 +84,13 @@ export function GeographicDistributionChart({ locationData, className = "" }: { 
             categoryKey="name"
             valueKey="count"
             tooltipIndicator="dot"
-            cardClassName={`rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)] ${className}`}
+            cardClassName={`rounded-3xl border-0 bg-card shadow-card  ${className}`}
             containerClassName="h-[230px] w-full"
             getBarFill={(entry, index) =>
                 /north.*cape/i.test(String(entry.name))
-                    ? "#f97316"
+                    ? "#f26120"
                     : /eastern.*cape/i.test(String(entry.name))
-                        ? "#16a34a"
+                        ? "#144f7a"
                         : COLORS[index % COLORS.length]
             }
         />

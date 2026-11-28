@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { StatusBar, View } from "react-native";
 import * as Linking from 'expo-linking';
 import "@/theme/global.css";
+import "@/lib/nativewind-interop";
 import { NAV_THEME } from '@/theme/colors';
 import { ThemeProvider } from '@react-navigation/native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';

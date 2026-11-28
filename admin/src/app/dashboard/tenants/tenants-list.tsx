@@ -1,0 +1,144 @@
+"use client"
+
+import { useMemo, useState } from "react"
+import Link from "next/link"
+import { Building2, MapPin, Search } from "lucide-react"
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { TenantLogoAvatar } from "@/components/tenant-logo-avatar"
+import type { TenantRecord } from "@/lib/tenants"
+
+export function TenantsList({ tenants }: { tenants: TenantRecord[] }) {
+  const [searchQuery, setSearchQuery] = useState("")
+  const [industryFilter, setIndustryFilter] = useState("All")
+
+  const industries = useMemo(() => {
+    const values = Array.from(
+      new Set(
+        tenants
+          .map((tenant) => tenant.industry?.trim())
+          .filter((industry): industry is string => Boolean(industry))
+      )
+    ).sort((a, b) => a.localeCompare(b))
+    return ["All", ...values]
+  }, [tenants])
+
+  const filtered = useMemo(() => {
+    const q = searchQuery.toLowerCase()
+    return tenants.filter((tenant) => {
+      const matchesSearch =
+        (tenant.name || "").toLowerCase().includes(q) ||
+        (tenant.description || "").toLowerCase().includes(q) ||
+        (tenant.industry || "").toLowerCase().includes(q) ||
+        (tenant.location || "").toLowerCase().includes(q)
+
+      const matchesIndustry =
+        industryFilter === "All" ||
+        (tenant.industry || "").toLowerCase() === industryFilter.toLowerCase()
+
+      return matchesSearch && matchesIndustry
+    })
+  }, [tenants, searchQuery, industryFilter])
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-3">
+        <div className="relative w-full md:max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Search tenants..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="h-11 rounded-3xl border-0 bg-white/80 pl-10 shadow-raised dark:bg-slate-900/60"
+          />
+        </div>
+        <div className="relative w-full max-w-md">
+          <div className="absolute inset-0 flex items-center">
+            <span className="w-full border-t border-slate-200 dark:border-white/10" />
+          </div>
+          <div className="relative flex justify-start">
+            <span className="rounded-full bg-background px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Industry
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {industries.map((industry) => (
+            <Button
+              key={industry}
+              variant="ghost"
+              size="sm"
+              onClick={() => setIndustryFilter(industry)}
+              className={`h-9 rounded-3xl px-4 border-0 shadow-none transition-all ${
+                industryFilter === industry
+                  ? "bg-navy-700 text-white hover:bg-navy-700/90 dark:bg-white dark:text-slate-900 dark:hover:bg-white/90"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700/80"
+              }`}
+            >
+              {industry}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {filtered.length === 0 ? (
+        <Card className="rounded-3xl border-0 bg-card shadow-card ">
+          <CardContent className="py-12 text-center text-sm text-muted-foreground">
+            No tenants match your search.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {filtered.map((tenant) => {
+            return (
+              <Card
+                key={tenant.id}
+                className="group flex flex-col overflow-hidden rounded-2xl border-0 bg-card shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lift"
+              >
+                <CardHeader className="space-y-3 pb-3">
+                  <div className="flex items-center gap-3">
+                    <TenantLogoAvatar
+                      name={tenant.name || "T"}
+                      logoUrl={tenant.logo_url}
+                      className="h-12 w-12"
+                      initialsClassName="bg-navy-700 text-white"
+                    />
+                    <div className="min-w-0">
+                      <CardTitle className="line-clamp-1 text-lg font-semibold tracking-tight text-slate-900 dark:text-slate-100">
+                        {tenant.name}
+                      </CardTitle>
+                      <p className="text-xs font-medium uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                        {tenant.industry || "Uncategorised"}
+                      </p>
+                    </div>
+                  </div>
+                  <CardDescription className="line-clamp-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                    {tenant.description || "No description provided."}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="flex-1 space-y-2 text-sm text-muted-foreground">
+                  <div className="flex items-start gap-2">
+                    <MapPin className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span className="line-clamp-2">{tenant.location || "ELIDZ-STP"}</span>
+                  </div>
+                  {tenant.facility_id && (
+                    <div className="flex items-start gap-2">
+                      <Building2 className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span className="line-clamp-1">{tenant.facility_id}</span>
+                    </div>
+                  )}
+                </CardContent>
+                <CardFooter>
+                  <Button asChild variant="outline" className="w-full rounded-full border-slate-200 bg-transparent hover:bg-slate-50 dark:border-white/10 dark:hover:bg-white/5">
+                    <Link href={`/dashboard/tenants/${tenant.id}`}>View details</Link>
+                  </Button>
+                </CardFooter>
+              </Card>
+            )
+          })}
+        </div>
+      )}
+    </div>
+  )
+}

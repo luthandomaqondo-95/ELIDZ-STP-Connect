@@ -1,8 +1,8 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { createClient } from "@/lib/supabase/server"
 import { createAdminClient } from "@/lib/supabase/admin"
+import { requirePermission } from "@/lib/authz"
 
 type CreateOpportunityResult =
 	| { success: true; id: string }
@@ -21,14 +21,7 @@ export async function createOpportunity(formData: FormData): Promise<CreateOppor
 	}
 
 	try {
-		const supabase = await createClient()
-		const {
-			data: { user },
-		} = await supabase.auth.getUser()
-
-		if (!user) {
-			return { success: false, error: "Not authenticated." }
-		}
+		const { userId } = await requirePermission("opportunities.manage")
 
 		const supabaseAdmin = createAdminClient()
 		const { data, error } = await supabaseAdmin
@@ -41,7 +34,7 @@ export async function createOpportunity(formData: FormData): Promise<CreateOppor
 				description,
 				requirements: requirements || null,
 				status: "active",
-				posted_by: user.id,
+				posted_by: userId,
 			})
 			.select("id")
 			.single()
@@ -58,8 +51,19 @@ export async function createOpportunity(formData: FormData): Promise<CreateOppor
 	}
 }
 
+export async function listTenantOptions(): Promise<{ id: string; name: string }[]> {
+	await requirePermission("opportunities.manage")
+	const { data, error } = await createAdminClient()
+		.from("tenants")
+		.select("id, name")
+		.order("name", { ascending: true })
+	if (error) throw new Error(error.message)
+	return data ?? []
+}
+
 export async function deleteOpportunity(opportunityId: string): Promise<{ success: true } | { success: false; error: string }> {
 	try {
+		await requirePermission("opportunities.manage")
 		const supabaseAdmin = createAdminClient()
 		const { error } = await supabaseAdmin.from("opportunities").delete().eq("id", opportunityId)
 
@@ -75,3 +79,73 @@ export async function deleteOpportunity(opportunityId: string): Promise<{ succes
 	}
 }
 
+
+export type OpportunityUpdate = {
+	title: string
+	type: string
+	deadline: string | null
+	description: string
+	requirements: string | null
+}
+
+export async function getOpportunityForEdit(
+	opportunityId: string
+): Promise<{ success: true; data: OpportunityUpdate } | { success: false; error: string }> {
+	try {
+		await requirePermission("opportunities.manage")
+		const supabaseAdmin = createAdminClient()
+		const { data, error } = await supabaseAdmin
+			.from("opportunities")
+			.select("title, type, deadline, description, requirements")
+			.eq("id", opportunityId)
+			.single()
+
+		if (error || !data) {
+			return { success: false, error: error?.message || "Failed to load opportunity." }
+		}
+		return { success: true, data }
+	} catch (err) {
+		const message = err instanceof Error ? err.message : "Failed to load opportunity."
+		return { success: false, error: message }
+	}
+}
+
+export async function updateOpportunity(
+	opportunityId: string,
+	fields: OpportunityUpdate
+): Promise<{ success: true } | { success: false; error: string }> {
+	if (!fields.title?.trim() || !fields.description?.trim()) {
+		return { success: false, error: "Title and description are required." }
+	}
+
+	try {
+		await requirePermission("opportunities.manage")
+		const supabaseAdmin = createAdminClient()
+		const { data, error } = await supabaseAdmin
+			.from("opportunities")
+			.update({
+				title: fields.title,
+				type: fields.type,
+				deadline: fields.deadline || null,
+				description: fields.description,
+				requirements: fields.requirements || null,
+			})
+			.eq("id", opportunityId)
+			.select("id")
+			.maybeSingle()
+
+		if (error) {
+			return { success: false, error: error.message }
+		}
+		if (!data) {
+			return { success: false, error: "Opportunity not found." }
+		}
+
+		revalidatePath("/dashboard/opportunities")
+		revalidatePath(`/dashboard/opportunities/${opportunityId}`)
+		return { success: true }
+	} catch (err) {
+		const message = err instanceof Error ? err.message : "Failed to update opportunity."
+		return { success: false, error: message }
+	}
+}

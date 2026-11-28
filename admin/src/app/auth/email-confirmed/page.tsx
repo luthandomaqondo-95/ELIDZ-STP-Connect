@@ -7,7 +7,7 @@ import { CheckCircle, Loader2, XCircle } from "lucide-react";
 import { AnimatedDashboardButton } from "@/components/animated-dashboard-button";
 import { AUTH_BUTTON_CLASS, AUTH_STATUS_ICON_CLASS, AuthCard } from "@/components/auth-card";
 
-function getParamsFromUrl(): { access_token?: string; refresh_token?: string; code?: string; token_hash?: string; type?: string } {
+function getParamsFromUrl(): { access_token?: string; refresh_token?: string; code?: string; token_hash?: string; type?: string; token?: string } {
     if (typeof window === "undefined") return {};
     const hash = window.location.hash?.replace(/^#/, "") || "";
     const search = window.location.search?.replace(/^\?/, "") || "";
@@ -18,6 +18,7 @@ function getParamsFromUrl(): { access_token?: string; refresh_token?: string; co
         code: params.get("code") ?? undefined,
         token_hash: params.get("token_hash") ?? undefined,
         type: params.get("type") ?? undefined,
+        token: params.get("token") ?? undefined,
     };
 }
 
@@ -33,7 +34,19 @@ export default function EmailConfirmedPage() {
                 setStatus("success");
                 return;
             }
-            const { access_token, refresh_token, code, token_hash, type } = getParamsFromUrl();
+            const { access_token, refresh_token, code, token_hash, type, token } = getParamsFromUrl();
+            if (token) {
+                const response = await fetch("/api/auth/verify-email", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify({ token }),
+                });
+                if (response.ok) {
+                    window.history.replaceState(null, "", window.location.pathname);
+                    setStatus("success");
+                    return;
+                }
+            }
             if (access_token && refresh_token) {
                 const { error } = await client.auth.setSession({ access_token, refresh_token });
                 if (!error) {
@@ -67,7 +80,7 @@ export default function EmailConfirmedPage() {
         return (
             <AuthCard title="Confirming Email" description="Confirming your email…">
                 <div className="flex justify-center py-4">
-                    <Loader2 className="h-8 w-8 animate-spin text-indigo-400" />
+                    <Loader2 className="h-8 w-8 animate-spin text-navy-400" />
                 </div>
             </AuthCard>
         );
@@ -80,7 +93,7 @@ export default function EmailConfirmedPage() {
                     <div className={AUTH_STATUS_ICON_CLASS}>
                         <XCircle className="text-red-400" />
                     </div>
-                    <p className="text-sm text-zinc-300">Sign in again or ask for a new confirmation email.</p>
+                    <p className="text-sm text-slate-300">Sign in again or ask for a new confirmation email.</p>
                     <AnimatedDashboardButton
                         label="Back to Login"
                         variant="blue"
@@ -96,9 +109,9 @@ export default function EmailConfirmedPage() {
         <AuthCard title="Email Confirmed" description="Your email address has been verified.">
             <div className="flex flex-col items-center gap-4 text-center">
                 <div className={AUTH_STATUS_ICON_CLASS}>
-                    <CheckCircle className="text-green-500" />
+                    <CheckCircle className="text-navy-500" />
                 </div>
-                <p className="text-sm text-zinc-300">You can now log in to the ELIDZ-STP Connect app with your account.</p>
+                <p className="text-sm text-slate-300">You can now log in to the ELIDZ-STP Connect app with your account.</p>
                 <AnimatedDashboardButton
                     label="Go to Login"
                     variant="green"

@@ -21,9 +21,9 @@ import { type ReportStatus, type ReportTableItem, updateMessageReportStatus } fr
 const STATUS_FILTERS: Array<"all" | ReportStatus> = ["all", "pending", "reviewing", "resolved", "dismissed"]
 
 const STATUS_BADGE_CLASS: Record<ReportStatus, string> = {
-  pending: "bg-amber-500 text-white hover:bg-amber-500",
-  reviewing: "bg-blue-600 text-white hover:bg-blue-600",
-  resolved: "bg-emerald-600 text-white hover:bg-emerald-600",
+  pending: "bg-orange-500 text-white hover:bg-orange-500",
+  reviewing: "bg-navy-600 text-white hover:bg-navy-600",
+  resolved: "bg-navy-600 text-white hover:bg-navy-600",
   dismissed: "bg-slate-600 text-white hover:bg-slate-600",
 }
 
@@ -89,7 +89,7 @@ export function UserReportsTable({ reports }: { reports: ReportTableItem[] }) {
                 onClick={() => setStatusFilter(status)}
                 className={`h-9 rounded-3xl px-4 border-0 shadow-none transition-all ${
                   isActive
-                    ? "bg-orange-500 text-white hover:bg-orange-500/90"
+                    ? "bg-navy-700 text-white hover:bg-navy-700/90 dark:bg-white dark:text-slate-900 dark:hover:bg-white/90"
                     : "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700/80"
                 }`}
               >

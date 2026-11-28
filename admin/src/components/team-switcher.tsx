@@ -18,33 +18,8 @@ export function TeamSwitcher({
     plan: string
   }[]
 }) {
-  const [activeTeam, setActiveTeam] = React.useState(teams[0])
-  const [mounted, setMounted] = React.useState(false)
-
-  React.useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  if (!mounted || !activeTeam) {
-    return (
-      <SidebarMenu>
-        <SidebarMenuItem>
-          <SidebarMenuButton
-            size="lg"
-            className="cursor-default select-none"
-          >
-            <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-stone-600 text-slate-100">
-              <div className="size-4" />
-            </div>
-            <div className="grid flex-1 text-left text-sm leading-tight">
-              <span className="truncate font-medium italic text-orange-100">Loading...</span>
-              <span className="truncate text-xs italic text-orange-100/85">Loading...</span>
-            </div>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      </SidebarMenu>
-    )
-  }
+  const activeTeam = teams[0]
+  if (!activeTeam) return null
 
   return (
     <SidebarMenu>
@@ -53,12 +28,12 @@ export function TeamSwitcher({
           size="lg"
           className="cursor-default select-none"
         >
-          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-stone-600 text-slate-100">
-            <activeTeam.logo className="size-4" />
+          <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-white/10 text-slate-100">
+            <activeTeam.logo className="size-6" />
           </div>
           <div className="grid flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-medium italic text-orange-100">{activeTeam.name}</span>
-            <span className="truncate text-xs italic text-orange-100/85">{activeTeam.plan}</span>
+            <span className="truncate font-semibold text-white">{activeTeam.name}</span>
+            <span className="truncate text-xs text-slate-400">{activeTeam.plan}</span>
           </div>
         </SidebarMenuButton>
       </SidebarMenuItem>

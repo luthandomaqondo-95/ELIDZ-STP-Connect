@@ -72,6 +72,8 @@ export const TabsLayoutHeader = ({
 
     // Show "Welcome, [name]" when logged in, otherwise show the title
     const displayTitle = profile?.name ? `Welcome, ${profile.name.split(' ')[0]}` : title;
+    const hour = new Date().getHours();
+    const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
 
     const resolvedLeft =
         left ??
@@ -83,6 +85,8 @@ export const TabsLayoutHeader = ({
         return (
             <LinearGradient
                 colors={['#002147', '#003366']}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
                 style={{ paddingTop, paddingLeft: HEADER_PADDING_HORIZONTAL, paddingRight: HEADER_PADDING_HORIZONTAL }}
                 className={cn("pb-6 rounded-b-[30px] shadow-lg", className)}
             >
@@ -90,7 +94,7 @@ export const TabsLayoutHeader = ({
                     <View className="flex-row items-center flex-1 min-w-0">
                         {resolvedLeft ? <View className="mr-3">{resolvedLeft}</View> : null}
                         <View className="items-start flex-1">
-                            <Text className="text-white text-3xl font-bold" numberOfLines={1}>
+                            <Text className="text-white text-3xl font-extrabold tracking-tight" numberOfLines={1}>
                                 {displayTitle}
                             </Text>
                         </View>
@@ -122,12 +126,15 @@ export const TabsLayoutHeader = ({
                 <View className="flex-row items-center flex-1 min-w-0">
                     {resolvedLeft ? <View className="mr-3">{resolvedLeft}</View> : null}
                     <View className="items-start flex-1 min-w-0">
-                        <Text className="text-2xl font-bold" numberOfLines={1}>
+                        {profile?.name ? (
+                            <Text className="text-[13px] font-medium text-muted-foreground">{greeting}</Text>
+                        ) : null}
+                        <Text className="text-[25px] font-extrabold tracking-tight" numberOfLines={1}>
                             {displayTitle}
                         </Text>
                     </View>
                 </View>
-                <View className="flex-row items-center justify-end ml-2 shrink-0 mb-2">
+                <View className="flex-row items-center justify-end ml-2 shrink-0">
                     {right
                         ? right
                         : showActions

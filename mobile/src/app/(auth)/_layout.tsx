@@ -1,8 +1,12 @@
 import React from "react";
+import { StatusBar } from "react-native";
 import { Stack } from "expo-router";
 
 export default function AuthLayout() {
 	return (
+		<>
+		{/* Auth screens have a navy header in both themes, so status bar icons must stay light. */}
+		<StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 		<Stack
 			screenOptions={{
 				headerShown: false,
@@ -30,5 +34,6 @@ export default function AuthLayout() {
 			<Stack.Screen name="change-password" options={{ title: "Change Password" }} />
 			<Stack.Screen name="email-confirmed" options={{ title: "Email Confirmed" }} />
 		</Stack>
+		</>
 	);
 }

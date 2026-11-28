@@ -16,6 +16,8 @@ import { DashboardPageHeader } from "@/components/dashboard-page-header"
 import { AnimatedDashboardButton } from "@/components/animated-dashboard-button"
 import { UploadButton } from "@/components/upload-button"
 import { cn } from "@/lib/utils"
+import { createFacilityVideoUpload, saveFacilityVideo } from "@/lib/facility-videos"
+import { toast } from "sonner"
 
 type Facility = {
   id: string
@@ -41,9 +43,9 @@ const CENTER_ICONS: [RegExp, LucideIcon][] = [
 ]
 
 export const TOGGLE_LIST_CLASS =
-  "h-11 whitespace-nowrap rounded-3xl border-0 bg-white/90 p-1 shadow-[0_14px_30px_-8px_rgba(0,0,0,0.55),0_4px_10px_rgba(0,0,0,0.22)] dark:bg-slate-900/80 dark:shadow-[0_14px_32px_-8px_rgba(0,0,0,0.95),0_4px_12px_rgba(0,0,0,0.65)]"
+  "h-11 whitespace-nowrap rounded-3xl border-0 bg-white/90 p-1 shadow-card dark:bg-slate-900/80"
 export const TOGGLE_TRIGGER_CLASS =
-  "rounded-3xl px-5 transition-[color,background-color,box-shadow] duration-200 data-[state=active]:bg-white data-[state=active]:shadow-[0_6px_14px_-3px_rgba(0,0,0,0.5),0_2px_4px_rgba(0,0,0,0.2)] dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-slate-700/80 dark:data-[state=active]:shadow-[0_6px_16px_-3px_rgba(0,0,0,0.95),0_2px_5px_rgba(0,0,0,0.7)]"
+  "rounded-3xl px-5 transition-[color,background-color,box-shadow] duration-200 data-[state=active]:bg-white data-[state=active]:shadow-raised dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-slate-700/80"
 
 function centerIcon(name: string): LucideIcon {
   return CENTER_ICONS.find(([pattern]) => pattern.test(name))?.[1] ?? Building2
@@ -70,50 +72,31 @@ export default function CenterFacilityPage({
     const file = files[0]
     
     try {
-      // Upload to Supabase storage bucket 'videos'
-      const fileName = `${facility.id}/${Date.now()}-${file.name}`
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('videos')
-        .upload(fileName, file, {
-          cacheControl: '3600',
-          upsert: false
-        })
+      const upload = await createFacilityVideoUpload(facility.id, file.name)
+      if (!upload.success) {
+        toast.error(upload.error)
+        return
+      }
 
+      const { error: uploadError } = await supabase.storage
+        .from('videos')
+        .uploadToSignedUrl(upload.path, upload.token, file, { cacheControl: '3600' })
       if (uploadError) {
-        console.error('Upload error:', uploadError)
+        toast.error(`Upload failed: ${uploadError.message}`)
         return
       }
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('videos')
-        .getPublicUrl(fileName)
-
-      // Update database with video URL
-      const { error: updateError } = await supabase
-        .from('facilities')
-        .update({ video_url: publicUrl })
-        .eq('service_id', facility.id)
-
-      if (updateError) {
-        console.error('Database update error:', updateError)
+      const saved = await saveFacilityVideo(facility.id, upload.path)
+      if (!saved.success) {
+        toast.error(saved.error)
         return
       }
 
-      console.log('Video uploaded successfully:', publicUrl)
-      
-      // Refresh videos list
-      const { data: refreshedVideoData } = await supabase
-        .from("facilities")
-        .select("id, video_url, title")
-        .eq("service_id", facility.id)
-        .not("video_url", "is", null)
-        .order("updated_at", { ascending: false })
-      
-      setVideos(refreshedVideoData || [])
-      
+      setVideos(saved.videos)
+      toast.success("Video uploaded")
     } catch (error) {
       console.error('Upload failed:', error)
+      toast.error("Upload failed")
     } finally {
       setUploading(false)
     }
@@ -214,7 +197,7 @@ export default function CenterFacilityPage({
   if (loading) {
     return (
       <div className="flex h-full items-center justify-center p-4 sm:p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-indigo-500" />
+        <Loader2 className="h-8 w-8 animate-spin text-navy-500" />
       </div>
     )
   }
@@ -268,7 +251,7 @@ export default function CenterFacilityPage({
         </div>
 
         <TabsContent value="overview" className="order-2 space-y-3 sm:space-y-4">
-          <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]">
+          <Card className="rounded-3xl border-0 bg-card shadow-card ">
             <CardHeader className="pb-3">
               <CardTitle>About {facility.name}</CardTitle>
               <CardDescription className="text-sm">
@@ -278,13 +261,13 @@ export default function CenterFacilityPage({
 
             <CardContent>
               <div className="grid gap-3 sm:gap-4 md:grid-cols-2">
-                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-800/60 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]">
+                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-raised dark:bg-slate-800/60">
                   <h4 className="text-sm font-semibold mb-2">Location</h4>
                   <p className="text-sm text-muted-foreground">
                     {facility.location}
                   </p>
                 </div>
-                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-800/60 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]">
+                <div className="rounded-3xl bg-orange-100/70 p-3 sm:p-4 shadow-raised dark:bg-slate-800/60">
                   <h4 className="text-sm font-semibold mb-2">
                     Facility Type
                   </h4>
@@ -300,7 +283,7 @@ export default function CenterFacilityPage({
             {vrSections.map((section) => (
               <Card
                 key={section.id}
-                className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]"
+                className="h-full rounded-3xl sm:min-h-[220px] border-0 bg-card shadow-card "
               >
                 <CardHeader className="pb-1">
                   <CardTitle className="text-[15px] leading-tight">
@@ -335,7 +318,7 @@ export default function CenterFacilityPage({
       {(activeScene || videos.length > 0) && (
         <Card
           className={cn(
-            "order-3 gap-0 overflow-hidden rounded-3xl border-0 py-0 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]",
+            "order-3 gap-0 overflow-hidden rounded-3xl border-0 py-0 shadow-card",
             activeTab === "overview" && "order-1"
           )}
         >
@@ -362,7 +345,7 @@ export default function CenterFacilityPage({
               <h3 className="mb-1 text-lg font-bold text-white sm:text-xl">
                 {videos.length > 0 ? videos[0].title : activeScene.title}
               </h3>
-              <p className="text-sm text-zinc-300">
+              <p className="text-sm text-slate-300">
                 {videos.length > 0 ? "Video View" : "Interactive 360° View"}
               </p>
 
@@ -374,7 +357,7 @@ export default function CenterFacilityPage({
                     <button
                       key={scene.id}
                       onClick={() => setActiveScene(scene)}
-                      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium shadow-[0_4px_12px_rgba(0,0,0,0.55)] transition-colors ${
+                      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium shadow-chip transition-colors ${
                         activeScene?.id === scene.id && videos.length === 0
                           ? 'bg-white text-black' 
                           : 'bg-black/50 text-white hover:bg-black/70'
@@ -391,7 +374,7 @@ export default function CenterFacilityPage({
                         // Switch to video view
                         setActiveScene(null)
                       }}
-                      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium shadow-[0_4px_12px_rgba(0,0,0,0.55)] transition-colors ${
+                      className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-medium shadow-chip transition-colors ${
                         videos.length > 0 && !activeScene
                           ? 'bg-white text-black' 
                           : 'bg-black/50 text-white hover:bg-black/70'

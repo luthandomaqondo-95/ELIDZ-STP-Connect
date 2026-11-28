@@ -7,7 +7,7 @@ import { ScreenScrollView } from '@/components/ScreenScrollView';
 import { useTheme } from '@/hooks/useTheme';
 import { Feather } from '@expo/vector-icons';
 import { withAuthGuard } from '@/components/withAuthGuard';
-import { NewsService, News } from '@/services/news.service';
+import { NewsService, News, resolveNewsCategory } from '@/services/news.service';
 import { TabsLayoutHeader } from '@/components/Header';
 
 function NewsDetailScreen() {
@@ -87,37 +87,17 @@ function NewsDetailScreen() {
     );
   }
 
-  // Fallback category mapping (can be removed when category is added to DB)
-  const getCategoryFromTitle = (title: string): string => {
-    const titleLower = title.toLowerCase();
-    if (titleLower.includes('agm') || titleLower.includes('performance') || titleLower.includes('financial')) {
-      return 'Corporate';
-    }
-    if (titleLower.includes('audit') || titleLower.includes('achievement') || titleLower.includes('elected') || titleLower.includes('president')) {
-      return 'Achievements';
-    }
-    if (titleLower.includes('training') || titleLower.includes('workshop') || titleLower.includes('certificate')) {
-      return 'Training';
-    }
-    if (titleLower.includes('community') || titleLower.includes('school') || titleLower.includes('laboratory')) {
-      return 'Community';
-    }
-    if (titleLower.includes('partnership') || titleLower.includes('unisa') || titleLower.includes('challenge')) {
-      return 'Partnership';
-    }
-    return 'News';
-  };
-
-  const category = news.category || getCategoryFromTitle(news.title);
+  const category = resolveNewsCategory(news.title, news.content, news.category);
 
   const categoryColors: Record<string, string> = {
-    Corporate: colors.primary,
+    Corporate: colors.primaryBright,
     Achievements: colors.accent,
     Training: colors.secondary,
-    Community: colors.primary,
+    Community: colors.primaryBright,
     Partnership: colors.secondary,
     Events: colors.accent,
-    News: colors.primary,
+    Innovation: '#6610F2',
+    News: colors.primaryBright,
   };
 
   const getCategoryIcon = (cat?: string): keyof typeof Feather.glyphMap => {
@@ -134,6 +114,8 @@ function NewsDetailScreen() {
         return 'users';
       case 'Events':
         return 'calendar';
+      case 'Innovation':
+        return 'cpu';
       default:
         return 'file-text';
     }
@@ -165,44 +147,42 @@ function NewsDetailScreen() {
         ) : (
           <View
             className="rounded-2xl mb-4 p-6 justify-center items-center"
-            style={{ backgroundColor: categoryColors[category] || colors.primary, minHeight: imageHeight }}
+            style={{ backgroundColor: colors.primary, minHeight: imageHeight }}
           >
             <Feather name={getCategoryIcon(category)} size={64} color={colors.buttonText} />
           </View>
         )}
 
-        {category && (
+        {category && category !== 'News' && (
           <View
             className="self-start px-3 py-1.5 rounded-lg mb-3"
-            style={{ backgroundColor: `${categoryColors[category] || colors.primary}20` }}
+            style={{ backgroundColor: `${categoryColors[category] || colors.primaryBright}20` }}
           >
-            <Text className="text-xs font-semibold" style={{ color: categoryColors[category] || colors.primary }}>
+            <Text className="text-xs font-semibold" style={{ color: categoryColors[category] || colors.primaryBright }}>
               {category}
             </Text>
           </View>
         )}
-        <Text className="text-xl font-bold text-foreground mb-4">
-          {news.title}
-        </Text>
-
-        <View className="p-4 rounded-xl mb-4 bg-card shadow-sm border border-border">
-          <View className="flex-row justify-between flex-wrap">
-            <View className="flex-row items-center mb-2">
-              <Feather name="calendar" size={16} color={colors.textSecondary} />
-              <Text className="text-sm text-muted-foreground ml-1">
-                {news.formattedDate || new Date(news.published_at).toLocaleDateString()}
-              </Text>
-            </View>
-            {news.author && (
-              <View className="flex-row items-center mb-2">
-                <Feather name="user" size={16} color={colors.textSecondary} />
-                <Text className="text-sm text-muted-foreground ml-1">
-                  {news.author.name || 'ELIDZ Communications'}
-                </Text>
-              </View>
-            )}
+        <View className="flex-row items-start justify-between gap-3 mb-4">
+          <Text className="flex-1 text-xl font-bold text-foreground">
+            {news.title}
+          </Text>
+          <View className="flex-row items-center pt-1">
+            <Feather name="calendar" size={14} color={colors.textSecondary} />
+            <Text className="text-xs font-semibold text-muted-foreground ml-1.5">
+              {news.formattedDate || new Date(news.published_at).toLocaleDateString()}
+            </Text>
           </View>
         </View>
+
+        {news.author && (
+          <View className="flex-row items-center mb-4">
+            <Feather name="user" size={14} color={colors.textSecondary} />
+            <Text className="text-sm text-muted-foreground ml-1">
+              {news.author.name || 'ELIDZ Communications'}
+            </Text>
+          </View>
+        )}
 
         <View className="p-3 rounded-xl mb-3 bg-card shadow-sm">
           <Text className="text-base text-foreground leading-6">

@@ -175,19 +175,19 @@ export function useSmmeDetails(smmeId: string | null) {
 
 // Helper functions
 export const SMME_FILTER_COLORS: Record<string, string> = {
-    All: "bg-slate-100 text-slate-700 hover:bg-slate-200 dark:bg-slate-800/70 dark:text-slate-200 dark:hover:bg-slate-700/80",
-    Verified: "bg-emerald-100 text-emerald-800 hover:bg-emerald-200 dark:bg-emerald-900/35 dark:text-emerald-200 dark:hover:bg-emerald-900/50",
-    Pending: "bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/35 dark:text-amber-200 dark:hover:bg-amber-900/50",
+    All: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Verified: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
+    Pending: "bg-white text-slate-700 hover:bg-slate-100 dark:bg-white/5 dark:text-slate-200 dark:hover:bg-white/10",
 }
 
 export function statusBadge(status: VerificationStatus) {
     if (status === "verified") {
-        return "bg-emerald-600 text-white hover:bg-emerald-600"
+        return "bg-navy-600 text-white hover:bg-navy-600"
     }
     if (status === "rejected") {
         return "bg-red-600 text-white hover:bg-red-600"
     }
-    return "bg-amber-500 text-white hover:bg-amber-500"
+    return "bg-orange-500 text-white hover:bg-orange-500"
 }
 
 export function docLabel(type: DocumentType) {

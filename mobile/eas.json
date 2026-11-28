@@ -15,7 +15,6 @@
     "development-simulator": {
       "developmentClient": true,
       "distribution": "internal",
-    
       "environment": "development"
     },
     "preview": {
@@ -24,7 +23,26 @@
         "buildType": "apk"
       },
       "environment": "preview",
-      "channel": "preview"
+      "channel": "preview",
+      "env": {
+        "EXPO_PUBLIC_CUSTOM_AUTH_ENABLED": "true",
+        "EXPO_PUBLIC_BFF_REQUIRED": "true",
+        "EXPO_PUBLIC_API_BASE_URL": "https://elidzconnect.vercel.app",
+        "EXPO_PUBLIC_APP_WEB_URL": "https://elidzconnect.vercel.app",
+        "SENTRY_ALLOW_FAILURE": "true",
+        "EXPO_PUBLIC_USE_CHAT_POLL": "true",
+        "EXPO_PUBLIC_USE_BFF_UPLOADS": "true"
+      }
+    },
+    "preview-bff": {
+      "extends": "preview",
+      "channel": "preview-bff",
+      "env": {
+        "EXPO_PUBLIC_CUSTOM_AUTH_ENABLED": "true",
+        "EXPO_PUBLIC_BFF_REQUIRED": "true",
+        "EXPO_PUBLIC_USE_CHAT_POLL": "true",
+        "EXPO_PUBLIC_USE_BFF_UPLOADS": "true"
+      }
     },
     "production": {
       "autoIncrement": true,
@@ -34,6 +52,13 @@
       "environment": "production",
       "channel": "production",
       "env": {
+        "EXPO_PUBLIC_CUSTOM_AUTH_ENABLED": "true",
+        "EXPO_PUBLIC_BFF_REQUIRED": "true",
+        "EXPO_PUBLIC_API_BASE_URL": "https://elidzconnect.vercel.app",
+        "EXPO_PUBLIC_APP_WEB_URL": "https://elidzconnect.vercel.app",
+        "EXPO_PUBLIC_USE_CHAT_POLL": "true",
+        "EXPO_PUBLIC_USE_BFF_UPLOADS": "true",
+        "SENTRY_ALLOW_FAILURE": "true",
         "EAS_BUILD_DISABLE_NPM_CACHE": "1"
       }
     },
@@ -44,6 +69,13 @@
       },
       "channel": "production-huawei",
       "env": {
+        "EXPO_PUBLIC_CUSTOM_AUTH_ENABLED": "true",
+        "EXPO_PUBLIC_BFF_REQUIRED": "true",
+        "EXPO_PUBLIC_API_BASE_URL": "https://elidzconnect.vercel.app",
+        "EXPO_PUBLIC_APP_WEB_URL": "https://elidzconnect.vercel.app",
+        "EXPO_PUBLIC_USE_CHAT_POLL": "true",
+        "EXPO_PUBLIC_USE_BFF_UPLOADS": "true",
+        "SENTRY_ALLOW_FAILURE": "true",
         "EAS_BUILD_DISABLE_NPM_CACHE": "1"
       }
     }

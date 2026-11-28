@@ -1,11 +1,14 @@
 import { createAdminClient } from "@/lib/supabase/admin";
-import { getAuthedProfile } from "@/lib/authz";
+import { requireAdminApi } from "@/lib/authz";
 import { notifySuperAdminsOfAdminAction } from "@/lib/admin/super-admin-alerts";
 import { NextRequest, NextResponse } from "next/server";
 import { createHash } from "crypto";
 
 export async function GET(request: NextRequest) {
   try {
+    const auth = await requireAdminApi({ permission: "smme.verify" });
+    if (!auth.ok) return auth.response;
+
     const { searchParams } = new URL(request.url);
     const status = searchParams.get("status");
     const search = searchParams.get("search");
@@ -56,13 +59,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const { user, profile } = await getAuthedProfile();
-    if ((profile?.role as string) !== "Super Admin") {
-      return NextResponse.json(
-        { error: "Only Super Admin can invite users" },
-        { status: 403 }
-      );
-    }
+    const auth = await requireAdminApi({ superAdmin: true });
+    if (!auth.ok) return auth.response;
+    const profile = auth.profile;
+    const user = { id: auth.userId };
 
     const { email, name, organization, role } = await request.json();
 
@@ -74,51 +74,73 @@ export async function POST(request: NextRequest) {
     }
 
     const supabase = createAdminClient();
+    const { isCustomAuthEnabled } = await import("@/lib/custom-auth/feature-flag");
 
-    // 1. Invite User
-    const { data: userData, error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email);
+    let invitedUserId: string;
 
-    if (inviteError) {
-      console.error("Invite error:", inviteError);
-      return NextResponse.json(
-        { error: "Failed to invite user", details: inviteError.message },
-        { status: 500 }
-      );
-    }
-
-    if (!userData.user) {
-      return NextResponse.json(
-        { error: "Failed to create user" },
-        { status: 500 }
-      );
-    }
-
-    // 2. Create Profile
-    const { error: profileError } = await supabase
-      .from("profiles")
-      .insert({
-        id: userData.user.id,
-        name,
+    if (isCustomAuthEnabled()) {
+      const { provisionInvitedUser } = await import("@/lib/custom-auth/service");
+      if (role === "Admin" || role === "Super Admin") {
+        return NextResponse.json(
+          { error: "Cannot create administrator accounts via SMME invite" },
+          { status: 403 }
+        );
+      }
+      const provisioned = await provisionInvitedUser({
         email,
+        name,
         role,
         organization,
-        verification_status: "verified",
+        verificationStatus: "verified",
       });
+      invitedUserId = provisioned.userId;
+    } else {
+      // 1. Invite User
+      const { data: userData, error: inviteError } = await supabase.auth.admin.inviteUserByEmail(email);
 
-    if (profileError) {
-      console.error("Profile creation error:", profileError);
-      // Cleanup user if profile creation fails
-      await supabase.auth.admin.deleteUser(userData.user.id);
-      return NextResponse.json(
-        { error: "Failed to create profile", details: profileError.message },
-        { status: 500 }
-      );
+      if (inviteError) {
+        console.error("Invite error:", inviteError);
+        return NextResponse.json(
+          { error: "Failed to invite user", details: inviteError.message },
+          { status: 500 }
+        );
+      }
+
+      if (!userData.user) {
+        return NextResponse.json(
+          { error: "Failed to create user" },
+          { status: 500 }
+        );
+      }
+
+      invitedUserId = userData.user.id;
+
+      // 2. Create Profile
+      const { error: profileError } = await supabase
+        .from("profiles")
+        .insert({
+          id: invitedUserId,
+          name,
+          email,
+          role,
+          organization,
+          verification_status: "verified",
+        });
+
+      if (profileError) {
+        console.error("Profile creation error:", profileError);
+        await supabase.auth.admin.deleteUser(invitedUserId);
+        return NextResponse.json(
+          { error: "Failed to create profile", details: profileError.message },
+          { status: 500 }
+        );
+      }
     }
 
     // 3. Create notification for the new SMME
     const notificationData = {
       id: crypto.randomUUID(),
-      user_id: userData.user.id,
+      user_id: invitedUserId,
       title: "Welcome to ELIDZ STP!",
       message: `Your account has been verified and you're now part of the ELIDZ Science and Technology Park community.`,
       type: "announcement",
@@ -142,14 +164,14 @@ export async function POST(request: NextRequest) {
       actorRole: (profile?.role as string | undefined) ?? "Admin",
       details: `Created SMME ${name} (${email}) for organization ${organization}.`,
       relatedEntityType: "profile",
-      relatedEntityId: userData.user.id,
+      relatedEntityId: invitedUserId,
     });
 
     return NextResponse.json({
       success: true,
       message: "SMME added successfully",
       smme: {
-        id: userData.user.id,
+        id: invitedUserId,
         name,
         email,
         role,

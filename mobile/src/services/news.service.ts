@@ -1,6 +1,49 @@
 import { supabase } from '@/lib/supabase';
 import { Profile } from '@/types';
 
+export const NEWS_FILTERS = [
+  'All',
+  'Innovation',
+  'Events',
+  'Corporate',
+  'Training',
+  'Community',
+  'Partnership',
+  'Achievements',
+] as const;
+
+export type NewsFilter = (typeof NEWS_FILTERS)[number];
+
+const CATEGORY_RULES: { category: Exclude<NewsFilter, 'All'>; pattern: RegExp }[] = [
+  { category: 'Training', pattern: /\b(training|workshop|certificate|course)\b/i },
+  { category: 'Community', pattern: /\b(community|school|laboratory|learners)\b/i },
+  { category: 'Partnership', pattern: /\b(partnership|unisa|challenge)\b/i },
+  { category: 'Achievements', pattern: /\b(audit|achievement|elected|president)\b/i },
+  { category: 'Corporate', pattern: /\b(agm|performance|financial|revenue|investment)\b/i },
+  { category: 'Events', pattern: /\b(week|expo|conference|summit|showcase)\b/i },
+  { category: 'Innovation', pattern: /\b(innovation|innovative|entrepreneurship|4ir)\b/i },
+];
+
+function matchNewsCategory(text: string): string | null {
+  for (const rule of CATEGORY_RULES) {
+    if (rule.pattern.test(text)) return rule.category;
+  }
+  return null;
+}
+
+/** News has no category column yet, so chips group stories from the headline, then the body. */
+export function resolveNewsCategory(
+  title: string,
+  content?: string | null,
+  stored?: string | null,
+): string {
+  if (stored && NEWS_FILTERS.includes(stored as NewsFilter) && stored !== 'All') {
+    return stored;
+  }
+
+  return matchNewsCategory(title ?? '') ?? matchNewsCategory(content ?? '') ?? 'News';
+}
+
 export interface News {
   id: string;
   title: string;
@@ -14,7 +57,7 @@ export interface News {
   // Computed fields
   excerpt?: string;
   formattedDate?: string;
-  category?: string; // Can be added to DB later
+  category?: string;
 }
 
 class NewsServiceClass {
@@ -58,6 +101,7 @@ class NewsServiceClass {
         author: item.author || null,
         excerpt,
         formattedDate,
+        category: resolveNewsCategory(item.title, item.content, item.category),
       } as News;
     });
   }
@@ -95,6 +139,7 @@ class NewsServiceClass {
       ...data,
       author: data.author || null,
       formattedDate,
+      category: resolveNewsCategory(data.title, data.content, data.category),
     } as News;
   }
 

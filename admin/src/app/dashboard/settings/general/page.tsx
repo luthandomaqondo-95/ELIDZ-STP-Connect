@@ -19,7 +19,7 @@ import { DASHBOARD_CARD_CLASS } from "@/lib/utils"
 export default function GeneralSettingsPage() {
     return (
         <div className="flex flex-1 flex-col gap-3 sm:gap-4 pt-0">
-            <DashboardPageHeader title="General Settings" icon={<Settings className="h-5 w-5" />} />
+            <DashboardPageHeader title="General Settings" description="Platform information and appearance." icon={<Settings className="h-5 w-5" />} />
             
             <Card className={DASHBOARD_CARD_CLASS}>
                 <CardHeader>

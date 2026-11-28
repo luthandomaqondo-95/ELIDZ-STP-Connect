@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase';
 import { Profile } from '@/types';
+import { shouldUseBff, mobileApi } from '@/lib/mobile-api';
 
 export interface Connection {
 	id: string;
@@ -27,6 +28,12 @@ export interface ContactWithConnection extends Profile {
 
 class ConnectionService {
 	async getBlockStatus(currentUserId: string, otherUserId: string): Promise<{ isBlocked: boolean; blockedByCurrentUser: boolean; blockedByOtherUser: boolean }> {
+		if (shouldUseBff()) {
+			return mobileApi('/api/mobile/connections/block', {
+				query: { userId: otherUserId },
+			});
+		}
+
 		const { data, error } = await supabase
 			.from('connections')
 			.select('id,user_id,connected_user_id,status')
@@ -56,6 +63,13 @@ class ConnectionService {
 	async getAcceptedConnections(userId: string): Promise<Connection[]> {
 		console.log('ConnectionService.getAcceptedConnections called for userId:', userId);
 
+		if (shouldUseBff()) {
+			const res = await mobileApi<{ connections: Connection[] }>('/api/mobile/connections', {
+				query: { status: 'accepted' },
+			});
+			return res.connections || [];
+		}
+
 		const { data, error } = await supabase
 			.from('connections')
 			.select(`
@@ -80,6 +94,13 @@ class ConnectionService {
 
 	async getConnectionRequests(userId: string): Promise<ConnectionRequest[]> {
 		console.log('ConnectionService.getConnectionRequests called for userId:', userId);
+
+		if (shouldUseBff()) {
+			const res = await mobileApi<{ connections: ConnectionRequest[] }>('/api/mobile/connections', {
+				query: { status: 'pending' },
+			});
+			return res.connections || [];
+		}
 
 		// Run both queries in parallel for better performance
 		const [incomingResult, outgoingResult] = await Promise.all([
@@ -218,6 +239,14 @@ class ConnectionService {
 	async sendConnectionRequest(requesterId: string, addresseeId: string): Promise<Connection> {
 		console.log('ConnectionService.sendConnectionRequest called:', requesterId, '->', addresseeId);
 
+		if (shouldUseBff()) {
+			const res = await mobileApi<{ connection: Connection }>('/api/mobile/connections', {
+				method: 'POST',
+				body: { addresseeId },
+			});
+			return res.connection;
+		}
+
 		const { data: { session }, error: sessionError } = await supabase.auth.getSession();
 		if (!session?.user) {
 			throw new Error('User not authenticated');
@@ -236,15 +265,21 @@ class ConnectionService {
 
 		if (existing) {
 			if (existing.status === 'accepted') {
-				throw new Error('You are already connected with this user');
+				// Idempotent: return existing connection so UI can sync without an error
+				return existing as Connection;
 			} else if (existing.status === 'pending') {
-				if (existing.user_id === requesterId) {
-					throw new Error('Connection request already sent');
-				} else {
-					throw new Error('You have a pending connection request from this user');
-				}
+				// Idempotent for both directions — caller inspects who sent it
+				return existing as Connection;
 			} else if (existing.status === 'blocked') {
-				throw new Error('Connection request is not allowed for this user');
+				// Allow reconnect after a previous decline/block by clearing the old row
+				const { error: clearError } = await supabase
+					.from('connections')
+					.delete()
+					.eq('id', existing.id);
+				if (clearError) {
+					console.error('ConnectionService.sendConnectionRequest clear blocked error:', clearError);
+					throw new Error('Connection request is not allowed for this user');
+				}
 			}
 		}
 
@@ -276,6 +311,14 @@ class ConnectionService {
 	async acceptConnectionRequest(connectionId: string): Promise<Connection> {
 		console.log('ConnectionService.acceptConnectionRequest called for connectionId:', connectionId);
 
+		if (shouldUseBff()) {
+			const res = await mobileApi<{ connection: Connection }>(`/api/mobile/connections/${connectionId}`, {
+				method: 'PATCH',
+				body: { action: 'accept' },
+			});
+			return res.connection;
+		}
+
 		const { data, error } = await supabase
 			.from('connections')
 			.update({ status: 'accepted', updated_at: new Date().toISOString() })
@@ -301,10 +344,9 @@ class ConnectionService {
 	async declineConnectionRequest(connectionId: string): Promise<Connection> {
 		console.log('ConnectionService.declineConnectionRequest called for connectionId:', connectionId);
 
-		const { data, error } = await supabase
+		// Delete the request (same as cancel) so either party can connect again later
+		const { data: existing, error: fetchError } = await supabase
 			.from('connections')
-			.update({ status: 'blocked', updated_at: new Date().toISOString() })
-			.eq('id', connectionId)
 			.select(`
 				*,
 				requester_id:user_id,
@@ -312,15 +354,26 @@ class ConnectionService {
 				requester:profiles!connections_user_id_fkey(*),
 				addressee:profiles!connections_connected_user_id_fkey(*)
 			`)
-			.single();
+			.eq('id', connectionId)
+			.maybeSingle();
+
+		if (fetchError) {
+			console.error('ConnectionService.declineConnectionRequest fetch error:', JSON.stringify(fetchError, null, 2));
+			throw fetchError;
+		}
+
+		const { error } = await supabase
+			.from('connections')
+			.delete()
+			.eq('id', connectionId);
 
 		if (error) {
 			console.error('ConnectionService.declineConnectionRequest error:', JSON.stringify(error, null, 2));
 			throw error;
 		}
 
-		console.log('ConnectionService.declineConnectionRequest succeeded:', data);
-		return data as Connection;
+		console.log('ConnectionService.declineConnectionRequest succeeded:', existing);
+		return (existing ?? { id: connectionId }) as Connection;
 	}
 
 	async cancelConnectionRequest(connectionId: string): Promise<void> {

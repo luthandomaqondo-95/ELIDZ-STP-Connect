@@ -8,7 +8,7 @@ import { getPublishedEventsForAdmin } from "@/lib/events"
 
 function PublishedEventsListFallback() {
   return (
-    <div className="rounded-3xl border-0 bg-white/90 p-6 shadow-[0_10px_30px_rgba(2,6,23,0.08)] dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+    <div className="rounded-3xl border-0 bg-card p-6 shadow-card">
       <Skeleton className="mb-2 h-6 w-56 rounded-lg bg-slate-200 dark:bg-slate-700" />
       <Skeleton className="mb-6 h-4 max-w-xl rounded-lg bg-slate-200 dark:bg-slate-700" />
       <Skeleton className="mb-3 h-11 w-full rounded-2xl bg-slate-200 dark:bg-slate-700" />
@@ -28,10 +28,7 @@ async function PublishedEventsSection() {
 export default function EventsManagementPage() {
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-3 pt-0">
-      <DashboardPageHeader title="Publish Events" icon={<CalendarDays className="h-5 w-5" />} />
-      <p className="max-w-3xl text-sm italic text-muted-foreground">
-        Add mobile event updates for the ELIDZ Science and Technology Park app and track RSVPs.
-      </p>
+      <DashboardPageHeader title="Publish Events" description="Publish events to the mobile app and track RSVPs." icon={<CalendarDays className="h-5 w-5" />} />
       <EventPublisher />
       <Suspense fallback={<PublishedEventsListFallback />}>
         <PublishedEventsSection />

@@ -53,65 +53,65 @@
   --card-foreground: #212529;
   --popover: #FFFFFF;
   --popover-foreground: #212529;
-  --primary: #002147;
+  --primary: #003E63;
   --primary-foreground: #FFFFFF;
-  --secondary: #FF6600;
+  --secondary: #F26120;
   --secondary-foreground: #FFFFFF;
   --muted: #F8F9FA;
   --muted-foreground: #6C757D;
-  --accent: #FF6600;
+  --accent: #F26120;
   --accent-foreground: #FFFFFF;
   --destructive: #DC3545;
   --border: #E9ECEF;
   --input: #E9ECEF;
-  --ring: #002147;
-  --chart-1: #002147;
-  --chart-2: #FF6600;
-  --chart-3: #28A745;
-  --chart-4: #6F42C1;
-  --chart-5: #E83E8C;
+  --ring: #003E63;
+  --chart-1: #003E63;
+  --chart-2: #F26120;
+  --chart-3: #7DAACB;
+  --chart-4: #F8A06E;
+  --chart-5: #94A3B8;
   --sidebar: #F2F2F7;
   --sidebar-foreground: #212529;
-  --sidebar-primary: #002147;
+  --sidebar-primary: #003E63;
   --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #E9ECEF;
-  --sidebar-accent-foreground: #002147;
+  --sidebar-accent-foreground: #003E63;
   --sidebar-border: #E9ECEF;
-  --sidebar-ring: #002147;
+  --sidebar-ring: #003E63;
 }
 
 .dark {
-  --background: #000B18;
+  --background: #06131D;
   --foreground: #F8FAFC;
-  --card: #001529;
+  --card: #0B1D2A;
   --card-foreground: #F8FAFC;
-  --popover: #001529;
+  --popover: #0B1D2A;
   --popover-foreground: #F8FAFC;
-  --primary: #4D94FF;
+  --primary: #2A6591;
   --primary-foreground: #FFFFFF;
-  --secondary: #FF6600;
+  --secondary: #F26120;
   --secondary-foreground: #FFFFFF;
-  --muted: #001D3D;
+  --muted: #10283A;
   --muted-foreground: #94A3B8;
-  --accent: #001D3D;
+  --accent: #10283A;
   --accent-foreground: #F8FAFC;
   --destructive: #DC3545;
-  --border: #1E3A5F;
-  --input: #1E3A5F;
-  --ring: #4D94FF;
-  --chart-1: #4D94FF;
-  --chart-2: #FF6600;
-  --chart-3: #28A745;
-  --chart-4: #6F42C1;
-  --chart-5: #E83E8C;
-  --sidebar: #000814;
+  --border: #1D3547;
+  --input: #1D3547;
+  --ring: #4C84AE;
+  --chart-1: #4C84AE;
+  --chart-2: #F26120;
+  --chart-3: #ADCCE2;
+  --chart-4: #F8A06E;
+  --chart-5: #64748B;
+  --sidebar: #04101A;
   --sidebar-foreground: #F8FAFC;
-  --sidebar-primary: #4D94FF;
+  --sidebar-primary: #2A6591;
   --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: #001529;
+  --sidebar-accent: #0B1D2A;
   --sidebar-accent-foreground: #F8FAFC;
-  --sidebar-border: #1E3A5F;
-  --sidebar-ring: #4D94FF;
+  --sidebar-border: #1D3547;
+  --sidebar-ring: #4C84AE;
 }
 
 @layer base {
@@ -445,4 +445,61 @@
     font-size: 0.6875rem !important;
     line-height: 0.95rem !important;
   }
+}
+
+/* Elevation tokens: soft, layered shadows with a hairline edge so borderless cards still
+   separate from the page. Each token switches for dark mode on its own, so components use
+   one class (shadow-card) instead of a light/dark pair of hand-written shadows. */
+@theme inline {
+  --shadow-chip: var(--elev-chip);
+  --shadow-raised: var(--elev-raised);
+  --shadow-card: var(--elev-card);
+  --shadow-lift: var(--elev-lift);
+  --shadow-field: var(--elev-field);
+}
+
+:root {
+  --elev-chip: 0 0 0 1px rgb(15 23 42 / 0.06), 0 1px 2px rgb(15 23 42 / 0.06);
+  --elev-raised: 0 0 0 1px rgb(15 23 42 / 0.05), 0 1px 2px rgb(15 23 42 / 0.05), 0 2px 8px -2px rgb(15 23 42 / 0.08);
+  --elev-card: 0 0 0 1px rgb(15 23 42 / 0.05), 0 1px 3px rgb(15 23 42 / 0.05), 0 8px 24px -12px rgb(15 23 42 / 0.12);
+  --elev-lift: 0 0 0 1px rgb(15 23 42 / 0.06), 0 2px 4px rgb(15 23 42 / 0.05), 0 16px 32px -12px rgb(15 23 42 / 0.18);
+  --elev-field: inset 0 0 0 1px rgb(15 23 42 / 0.1), inset 0 1px 2px rgb(15 23 42 / 0.04);
+}
+
+.dark {
+  --elev-chip: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 2px rgb(0 0 0 / 0.4);
+  --elev-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 2px 8px -2px rgb(0 0 0 / 0.5);
+  --elev-card: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.4), 0 12px 28px -12px rgb(0 0 0 / 0.6);
+  --elev-lift: 0 0 0 1px rgb(255 255 255 / 0.08), 0 2px 4px rgb(0 0 0 / 0.4), 0 20px 36px -12px rgb(0 0 0 / 0.7);
+  --elev-field: inset 0 0 0 1px rgb(255 255 255 / 0.08), inset 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+/* Brand palette, taken from the ELIDZ logo: navy #003E63 and orange #F26120, plus slate
+   neutrals. Every colour in the dashboard is a shade of one of these three (red is kept
+   only for errors and destructive actions). `orange` is redefined so existing classes
+   pick up the logo orange instead of Tailwind's default. */
+@theme {
+  --color-navy-50: #eef5fa;
+  --color-navy-100: #d6e6f1;
+  --color-navy-200: #adcce2;
+  --color-navy-300: #7daacb;
+  --color-navy-400: #4c84ae;
+  --color-navy-500: #2a6591;
+  --color-navy-600: #144f7a;
+  --color-navy-700: #003e63;
+  --color-navy-800: #00324f;
+  --color-navy-900: #00263d;
+  --color-navy-950: #00182a;
+
+  --color-orange-50: #fef3ec;
+  --color-orange-100: #fde3d2;
+  --color-orange-200: #fbc5a4;
+  --color-orange-300: #f8a06e;
+  --color-orange-400: #f57e44;
+  --color-orange-500: #f26120;
+  --color-orange-600: #d94e12;
+  --color-orange-700: #b43d10;
+  --color-orange-800: #8f3214;
+  --color-orange-900: #742b14;
+  --color-orange-950: #3f1307;
 }

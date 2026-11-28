@@ -23,6 +23,8 @@ import {
   Users,
 } from "lucide-react"
 import { toast } from "sonner"
+import { deleteEvent } from "@/lib/publish-events"
+import { deleteNews } from "@/lib/publish-mobile-news"
 
 import {
   FloatingLabelInput,
@@ -36,6 +38,7 @@ import {
   Card,
   CardContent,
   CardDescription,
+  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -86,7 +89,7 @@ function PublishedItemsListCard<T>({
   const visibleItems = filteredItems.slice(startIndex, startIndex + itemsPerPage)
 
   return (
-    <Card className="rounded-3xl border-0 bg-white/90 text-slate-900 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:text-slate-100 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+    <Card className="rounded-3xl border-0 bg-card text-slate-900 shadow-card dark:text-slate-100">
       <CardHeader className="space-y-4">
         <CardTitle className="text-lg text-slate-900 dark:text-slate-100">{title}</CardTitle>
         <p className="text-sm text-muted-foreground">{description}</p>
@@ -272,8 +275,8 @@ export function NewsPublisher() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Card className="rounded-3xl border-0 bg-card shadow-card ">
           <CardHeader>
             <CardTitle>Write Article</CardTitle>
             <CardDescription>
@@ -290,7 +293,7 @@ export function NewsPublisher() {
                 placeholder="e.g. ELIDZ opens new innovation support programme"
                 value={form.title}
                 onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-                className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+                className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
                 required
               />
 
@@ -303,7 +306,7 @@ export function NewsPublisher() {
                 onChange={(event) =>
                   setForm((current) => ({ ...current, publishedAt: event.target.value }))
                 }
-                className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+                className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
               />
             </div>
 
@@ -312,15 +315,13 @@ export function NewsPublisher() {
             <FloatingLabelSelect
               label="Target Audience"
               placeholder="Select audience"
-              className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+              className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
               value={form.targetAudience}
               onValueChange={(value) => setForm((current) => ({ ...current, targetAudience: value }))}
             >
               <SelectItem value="all">All Users</SelectItem>
-              <SelectItem value="tenants">Tenants</SelectItem>
               <SelectItem value="entrepreneurs">Entrepreneurs</SelectItem>
-              <SelectItem value="students">Students</SelectItem>
-              <SelectItem value="smmes">SMMES</SelectItem>
+              <SelectItem value="smmes">SMMEs</SelectItem>
               <SelectItem value="staff">Staff Only</SelectItem>
             </FloatingLabelSelect>
 
@@ -358,7 +359,7 @@ export function NewsPublisher() {
                       setForm((current) => ({ ...current, imageUrl: event.target.value }))
                       setImageSource("url")
                     }}
-                    className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+                    className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
                   />
                   <p className="text-xs text-muted-foreground">
                     Paste a direct image link. If you also upload a file, the uploaded image will be used.
@@ -405,24 +406,24 @@ export function NewsPublisher() {
               placeholder="Share the full news update for app users..."
               value={form.content}
               onChange={(event) => setForm((current) => ({ ...current, content: event.target.value }))}
-              className="min-h-[220px] rounded-3xl border-transparent bg-orange-100/80 px-4 py-3 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+              className="min-h-[220px] rounded-3xl border-transparent bg-orange-100/80 px-4 py-3 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
               required
             />
           </CardContent>
-        </Card>
-
-        <div className="flex w-full flex-col gap-4 lg:w-[380px]">
-          <div className="flex justify-end">
+          <CardFooter className="justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
             <Button
               type="submit"
               disabled={loading}
-              className="h-10 rounded-3xl border border-orange-200/60 bg-orange-100/80 px-6 text-sm text-orange-800 shadow-sm hover:bg-orange-200/80 dark:border-orange-800/40 dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
+              className="h-10 rounded-full bg-orange-500 px-6 text-sm font-semibold text-white shadow-raised hover:bg-orange-600"
             >
               {loading ? "Publishing..." : "Publish News"}
             </Button>
-          </div>
+          </CardFooter>
+        </Card>
 
-          <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+        <div className="flex w-full flex-col gap-4 xl:w-[380px]">
+
+          <Card className="rounded-3xl border-0 bg-card shadow-card ">
             <CardHeader>
               <CardTitle>Mobile Preview</CardTitle>
               <CardDescription>
@@ -432,7 +433,7 @@ export function NewsPublisher() {
             <CardContent className="px-4 pb-6">
               <div className="mx-auto h-[390px] w-[220px] overflow-hidden rounded-[2rem] border border-[#1f3557] bg-[#0a1628] shadow-[0_24px_50px_rgba(2,8,24,0.55)]">
                 <div className="flex h-full flex-col">
-                  <div className="bg-gradient-to-r from-[#002147] to-[#003366] px-3 pb-3 pt-3">
+                  <div className="bg-gradient-to-r from-[#003e63] to-[#003366] px-3 pb-3 pt-3">
                     <div className="mb-2 flex items-start justify-between gap-2">
                       <div>
                         <p className="text-[11px] font-bold leading-none text-white">News</p>
@@ -489,7 +490,7 @@ export function NewsPublisher() {
                       <Grid2x2 className="h-3.5 w-3.5" />
                       <span className="text-[7px]">Services</span>
                     </div>
-                    <div className="flex flex-col items-center gap-0.5 text-[#f38c1e]">
+                    <div className="flex flex-col items-center gap-0.5 text-[#f26120]">
                       <Newspaper className="h-3.5 w-3.5" />
                       <span className="text-[7px]">News</span>
                     </div>
@@ -567,14 +568,24 @@ export function EventPublisher() {
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setLoading(true)
 
     const formData = new FormData(event.currentTarget)
+    const missing = (["title", "date", "location", "description"] as const).filter(
+      (field) => !String(formData.get(field) ?? "").trim()
+    )
+    if (missing.length > 0) {
+      toast.error(`Please fill in: ${missing.join(", ")}.`)
+      return
+    }
+    // datetime-local has no offset; convert in the browser so the admin's timezone is kept.
+    const startDate = new Date(String(formData.get("date"))).toISOString()
+
+    setLoading(true)
     const eventData = {
       title: String(formData.get("title") ?? ""),
       description: String(formData.get("description") ?? ""),
-      startDate: String(formData.get("date") ?? ""),
-      endDate: String(formData.get("date") ?? ""), // Same as start date for now
+      startDate,
+      endDate: startDate, // Same as start date for now
       location: String(formData.get("location") ?? ""),
       type: "general", // Default event type
       targetAudience: String(formData.get("target_audience") ?? "all"),
@@ -616,8 +627,8 @@ export function EventPublisher() {
 
   return (
     <form onSubmit={handleSubmit}>
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_380px]">
-        <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_380px]">
+        <Card className="rounded-3xl border-0 bg-card shadow-card ">
           <CardHeader>
             <CardTitle>Create Event</CardTitle>
             <CardDescription>
@@ -633,7 +644,7 @@ export function EventPublisher() {
                 placeholder="e.g. ELIDZ Innovation Demo Day"
                 value={form.title}
                 onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-                className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+                className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
                 required
               />
 
@@ -647,7 +658,7 @@ export function EventPublisher() {
                   type="datetime-local"
                   value={form.date}
                   onChange={(event) => setForm((current) => ({ ...current, date: event.target.value }))}
-                  className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+                  className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
                   required
                 />
               </div>
@@ -660,22 +671,21 @@ export function EventPublisher() {
               placeholder="ELIDZ Innovation Centre, East London"
               value={form.location}
               onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))}
-              className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+              className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+              required
             />
 
             <input type="hidden" name="target_audience" value={form.targetAudience} />
             <FloatingLabelSelect
               label="Target Audience"
               placeholder="Select audience"
-              className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+              className="h-11 rounded-3xl border-transparent bg-orange-100/80 px-4 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
               value={form.targetAudience}
               onValueChange={(value) => setForm((current) => ({ ...current, targetAudience: value }))}
             >
               <SelectItem value="all">All Users</SelectItem>
-              <SelectItem value="tenants">Tenants</SelectItem>
               <SelectItem value="entrepreneurs">Entrepreneurs</SelectItem>
-              <SelectItem value="students">Students</SelectItem>
-              <SelectItem value="smmes">SMMES</SelectItem>
+              <SelectItem value="smmes">SMMEs</SelectItem>
               <SelectItem value="staff">Staff Only</SelectItem>
             </FloatingLabelSelect>
 
@@ -686,23 +696,24 @@ export function EventPublisher() {
               placeholder="Describe what this event is about..."
               value={form.description}
               onChange={(event) => setForm((current) => ({ ...current, description: event.target.value }))}
-              className="min-h-[220px] rounded-3xl border-transparent bg-orange-100/80 px-4 py-3 text-zinc-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+              className="min-h-[220px] rounded-3xl border-transparent bg-orange-100/80 px-4 py-3 text-slate-900 shadow-sm dark:bg-slate-800/80 dark:text-slate-100"
+              required
             />
           </CardContent>
-        </Card>
-
-        <div className="flex w-full flex-col gap-4 lg:w-[380px]">
-          <div className="flex justify-end">
+          <CardFooter className="justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
             <Button
               type="submit"
               disabled={loading}
-              className="h-10 rounded-3xl border border-orange-200/60 bg-orange-100/80 px-6 text-sm text-orange-800 shadow-sm hover:bg-orange-200/80 dark:border-orange-800/40 dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
+              className="h-10 rounded-full bg-orange-500 px-6 text-sm font-semibold text-white shadow-raised hover:bg-orange-600"
             >
               {loading ? "Publishing..." : "Publish Event"}
             </Button>
-          </div>
+          </CardFooter>
+        </Card>
 
-          <Card className="rounded-3xl border-0 bg-white/90 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_10px_30px_rgba(2,6,23,0.35)]">
+        <div className="flex w-full flex-col gap-4 xl:w-[380px]">
+
+          <Card className="rounded-3xl border-0 bg-card shadow-card ">
             <CardHeader>
               <CardTitle>Mobile Preview</CardTitle>
               <CardDescription>
@@ -712,7 +723,7 @@ export function EventPublisher() {
             <CardContent className="px-4 pb-6">
               <div className="mx-auto h-[390px] w-[220px] overflow-hidden rounded-[2rem] border border-[#1f3557] bg-[#0a1628] shadow-[0_24px_50px_rgba(2,8,24,0.55)]">
                 <div className="flex h-full flex-col">
-                  <div className="bg-gradient-to-r from-[#002147] to-[#003366] px-3 pb-3 pt-3">
+                  <div className="bg-gradient-to-r from-[#003e63] to-[#003366] px-3 pb-3 pt-3">
                     <div className="mb-2 flex items-start justify-between gap-2">
                       <div>
                         <p className="text-[11px] font-bold leading-none text-white">Events</p>
@@ -737,7 +748,7 @@ export function EventPublisher() {
 
                     <article className="rounded-xl border border-[#3a5377] bg-[#112846] p-2.5">
                       <div className="flex gap-2.5">
-                        <div className="flex h-14 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-[#002147] text-white">
+                        <div className="flex h-14 w-11 shrink-0 flex-col items-center justify-center rounded-lg bg-[#003e63] text-white">
                           <span className="text-[7px] font-semibold">{previewMonthShort}</span>
                           <span className="text-[15px] font-bold leading-none">{previewDay}</span>
                         </div>
@@ -763,7 +774,7 @@ export function EventPublisher() {
                       <Grid2x2 className="h-3.5 w-3.5" />
                       <span className="text-[7px]">Services</span>
                     </div>
-                    <div className="flex flex-col items-center gap-0.5 text-[#f38c1e]">
+                    <div className="flex flex-col items-center gap-0.5 text-[#f26120]">
                       <CalendarDays className="h-3.5 w-3.5" />
                       <span className="text-[7px]">Events</span>
                     </div>
@@ -806,10 +817,16 @@ export function PublishedNewsList({ items }: { items: PublishedNewsItem[] }) {
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   async function handleDelete(id: string) {
+    if (!window.confirm("Delete this news item? This cannot be undone.")) return
     setDeletingId(id)
-    // Delete functionality not implemented yet - would need DELETE API routes
-    toast.error("Delete functionality not available in this version.")
+    const result = await deleteNews(id).catch(() => ({ error: "Failed to delete news." }))
     setDeletingId(null)
+    if (result.error) {
+      toast.error(result.error)
+      return
+    }
+    toast.success("News deleted.")
+    router.refresh()
   }
 
   return (
@@ -829,13 +846,13 @@ export function PublishedNewsList({ items }: { items: PublishedNewsItem[] }) {
         return (
           <article
             key={item.id}
-            className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-white/90 p-5 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
+            className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-card p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)]"
           >
             <div className="mb-2 flex items-start justify-between gap-3">
               <h3 className="line-clamp-3 text-xl font-semibold leading-tight text-slate-900 dark:text-slate-100">
                 {item.title || "Untitled article"}
               </h3>
-              <Badge className="shrink-0 rounded-full bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-600">
+              <Badge className="shrink-0 rounded-full bg-navy-600 px-3 py-1 text-white hover:bg-navy-600">
                 Published
               </Badge>
             </div>
@@ -885,16 +902,22 @@ export function PublishedEventsList({ items }: { items: PublishedEventItem[] }) 
   const [deletingId, setDeletingId] = useState<string | null>(null)
 
   async function handleDelete(id: string) {
+    if (!window.confirm("Delete this event and its RSVPs? This cannot be undone.")) return
     setDeletingId(id)
-    // Delete functionality not implemented yet - would need DELETE API routes
-    toast.error("Delete functionality not available in this version.")
+    const result = await deleteEvent(id).catch(() => ({ error: "Failed to delete event." }))
     setDeletingId(null)
+    if (result.error) {
+      toast.error(result.error)
+      return
+    }
+    toast.success("Event deleted.")
+    router.refresh()
   }
 
   return (
     <PublishedItemsListCard
       title="Published Events & RSVPs"
-      description="Track what is live in the app and who has RSVP&apos;d."
+      description={`Track what is live in the app and who has RSVP'd for each event.`}
       filterPlaceholder="Filter events..."
       emptyText="No events found."
       items={items}
@@ -902,77 +925,112 @@ export function PublishedEventsList({ items }: { items: PublishedEventItem[] }) 
         const title = (item.title ?? "").toLowerCase()
         const description = (item.description ?? "").toLowerCase()
         const location = (item.location ?? "").toLowerCase()
+        const attendeeMatch = item.rsvps.some((person) => {
+          const name = (person.name ?? "").toLowerCase()
+          const email = (person.email ?? "").toLowerCase()
+          return name.includes(query) || email.includes(query)
+        })
         return (
           title.includes(query) ||
           description.includes(query) ||
-          location.includes(query)
+          location.includes(query) ||
+          attendeeMatch
         )
       }}
-      renderItem={(item) => (
-        <article
-          key={item.id}
-          className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-white/90 p-5 shadow-[0_10px_30px_rgba(2,6,23,0.08)] backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)] dark:bg-slate-900/75"
-        >
-          <div className="mb-3 flex items-start justify-between gap-3">
-            <h3 className="line-clamp-2 text-lg font-semibold leading-tight text-slate-900 dark:text-slate-100">
-              {item.title || "Untitled event"}
-            </h3>
-            <Button
-              type="button"
-              size="icon"
-              variant="ghost"
-              disabled={deletingId === item.id}
-              onClick={() => handleDelete(item.id)}
-              aria-label="Delete event"
-              className="h-8 w-8 shrink-0 rounded-full text-muted-foreground transition hover:bg-red-500/10 hover:text-red-600"
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </Button>
-          </div>
+      renderItem={(item) => {
+        const previewRsvps = item.rsvps.slice(0, 3)
+        const remaining = Math.max(item.rsvps.length - previewRsvps.length, 0)
+        const rsvpCount = item.rsvps.length
 
-          <div className="space-y-2 text-sm text-muted-foreground">
-            <p className="inline-flex items-center gap-2">
-              <Clock3 className="h-4 w-4" />
-              {toEventDate(item.date)}
-            </p>
-            {item.location ? (
+        return (
+          <article
+            key={item.id}
+            className="group flex h-full flex-col overflow-hidden rounded-3xl border-0 bg-card p-5 shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_16px_40px_rgba(249,115,22,0.22)]"
+          >
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <h3 className="line-clamp-2 text-lg font-semibold leading-tight text-slate-900 dark:text-slate-100">
+                {item.title || "Untitled event"}
+              </h3>
+              <div className="flex shrink-0 items-center gap-1">
+                <Badge className="rounded-full bg-orange-500 px-3 py-1 text-white hover:bg-orange-500">
+                  <Users className="mr-1 h-3.5 w-3.5" />
+                  {rsvpCount} RSVP{rsvpCount === 1 ? "" : "s"}
+                </Badge>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  disabled={deletingId === item.id}
+                  onClick={() => handleDelete(item.id)}
+                  aria-label="Delete event"
+                  className="h-8 w-8 rounded-full text-muted-foreground transition hover:bg-red-500/10 hover:text-red-600"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="space-y-2 text-sm text-muted-foreground">
               <p className="inline-flex items-center gap-2">
-                <MapPin className="h-4 w-4" />
-                {item.location}
+                <Clock3 className="h-4 w-4" />
+                {toEventDate(item.date)}
+              </p>
+              {item.location ? (
+                <p className="inline-flex items-center gap-2">
+                  <MapPin className="h-4 w-4" />
+                  {item.location}
+                </p>
+              ) : null}
+            </div>
+
+            {item.description ? (
+              <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                {item.description}
               </p>
             ) : null}
-          </div>
 
-          {item.description ? (
-            <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
-              {item.description}
-            </p>
-          ) : null}
+            <div className="mt-5 flex flex-1 flex-col rounded-2xl border border-orange-200/50 bg-orange-50/50 p-3 dark:border-orange-800/35 dark:bg-slate-800/50">
+              <p className="mb-2 inline-flex items-center gap-2 text-sm font-medium text-orange-800 dark:text-orange-200">
+                <Users className="h-4 w-4" />
+                Attendees
+              </p>
 
-          <div className="mt-5 rounded-2xl border border-orange-200/50 bg-orange-50/50 p-3 dark:border-orange-800/35 dark:bg-slate-800/50">
-            <p className="mb-2 inline-flex items-center gap-2 text-sm font-medium text-orange-800 dark:text-orange-200">
-              <Users className="h-4 w-4" />
-              RSVP&apos;d ({item.rsvps.length})
-            </p>
+              {rsvpCount === 0 ? (
+                <p className="text-xs text-muted-foreground">No RSVPs yet.</p>
+              ) : (
+                <div className="space-y-2">
+                  {previewRsvps.map((person) => (
+                    <div
+                      key={`${item.id}-${person.id}`}
+                      className="rounded-xl border border-orange-100/90 bg-white/90 px-3 py-2 dark:border-slate-600 dark:bg-slate-900/60"
+                    >
+                      <p className="text-sm text-slate-900 dark:text-slate-100">
+                        {person.name || "Unnamed attendee"}
+                      </p>
+                      <p className="text-xs text-muted-foreground">{person.email || "No email"}</p>
+                      {person.organization ? (
+                        <p className="text-xs text-muted-foreground">{person.organization}</p>
+                      ) : null}
+                    </div>
+                  ))}
+                  {remaining > 0 ? (
+                    <p className="text-xs text-muted-foreground">+{remaining} more</p>
+                  ) : null}
+                </div>
+              )}
 
-            {item.rsvps.length === 0 ? (
-              <p className="text-xs text-muted-foreground">No RSVPs yet.</p>
-            ) : (
-              <div className="space-y-2">
-                {item.rsvps.map((person) => (
-                  <div
-                    key={`${item.id}-${person.id}`}
-                    className="rounded-xl border border-orange-100/90 bg-white/90 px-3 py-2 dark:border-slate-600 dark:bg-slate-900/60"
-                  >
-                    <p className="text-sm text-slate-900 dark:text-slate-100">{person.name || "Unnamed attendee"}</p>
-                    <p className="text-xs text-muted-foreground">{person.email || "No email"}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </article>
-      )}
+              <Button
+                type="button"
+                variant="outline"
+                className="mt-auto w-full rounded-2xl border-orange-200 bg-white/80 text-orange-800 hover:bg-orange-100 dark:border-orange-800/40 dark:bg-slate-900/50 dark:text-orange-200"
+                onClick={() => router.push(`/dashboard/communication/events/${item.id}`)}
+              >
+                View RSVPs
+              </Button>
+            </div>
+          </article>
+        )
+      }}
     />
   )
 }

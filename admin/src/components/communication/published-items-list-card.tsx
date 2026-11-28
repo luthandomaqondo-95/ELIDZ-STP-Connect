@@ -58,7 +58,7 @@ export function PublishedItemsListCard<T>({
               setCurrentPage(1)
             }}
             placeholder={filterPlaceholder}
-            className="h-11 w-full rounded-full border-0 bg-slate-100 pl-11 pr-4 text-sm text-foreground shadow-[inset_0_2px_6px_rgba(0,0,0,0.18)] outline-none transition dark:bg-slate-800"
+            className="h-11 w-full rounded-full border-0 bg-slate-100 pl-11 pr-4 text-sm text-foreground shadow-field outline-none transition dark:bg-slate-800"
           />
         </div>
       </CardHeader>
@@ -71,7 +71,7 @@ export function PublishedItemsListCard<T>({
         </div>
 
         {visibleItems.length === 0 ? (
-          <div className="rounded-2xl bg-slate-50 p-4 sm:p-6 text-center text-sm text-muted-foreground shadow-[inset_0_2px_8px_rgba(0,0,0,0.15)] dark:bg-slate-800/50 dark:shadow-[inset_0_2px_8px_rgba(0,0,0,0.6)]">
+          <div className="rounded-2xl bg-slate-50 p-4 sm:p-6 text-center text-sm text-muted-foreground shadow-field dark:bg-slate-800/50">
             {emptyText}
           </div>
         ) : (

@@ -52,13 +52,13 @@ export function InviteUserDialog() {
         <DialogHeader>
           <DialogTitle>Invite User</DialogTitle>
           <DialogDescription>
-            Send an invitation email to a new user. They will be able to set their password.
+            Send an invitation email to a new app user. They choose a password from that email. Administrators are invited separately and are not admins until they accept.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={onSubmit}>
             <div className="grid gap-3 sm:gap-4 py-4">
                 {error && (
-                    <div className="rounded-xl bg-red-50 p-2 text-sm text-red-500 shadow-[0_6px_14px_-6px_rgba(0,0,0,0.35)] dark:bg-red-950/30 dark:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.8)]">
+                    <div className="rounded-xl bg-red-50 p-2 text-sm text-red-500 shadow-raised dark:bg-red-950/30">
                         {error}
                     </div>
                 )}
@@ -85,8 +85,6 @@ export function InviteUserDialog() {
                   onValueChange={setRole}
                   className={MODAL_FIELD_CLASS}
                 >
-                            <SelectItem value="Super Admin">Super Admin</SelectItem>
-                            <SelectItem value="Admin">Admin</SelectItem>
                             <SelectItem value="Tenant">Tenant</SelectItem>
                             <SelectItem value="Entrepreneur">Entrepreneur</SelectItem>
                             <SelectItem value="Researcher">Researcher</SelectItem>

@@ -6,6 +6,7 @@ import {
 	BarChart3,
 	Bell,
 	Briefcase,
+	Building2,
 	Car,
 	Cpu,
 	FlaskConical,
@@ -21,6 +22,7 @@ import { NavMain } from "@/components/nav-main"
 import { NavProjects } from "@/components/nav-projects"
 import { NavUser } from "@/components/nav-user"
 import { TeamSwitcher } from "@/components/team-switcher"
+import { permissionForPath } from "@/lib/route-permissions"
 import {
 	Sidebar,
 	SidebarContent,
@@ -58,8 +60,6 @@ const iconMap: Record<string, LucideIcon> = {
     'zap': Zap,
     'default': Building2
 }
-
-import { Building2 } from "lucide-react"
 
 // Static sidebar entries for specific ELIDZ centers.
 // These link to explicit center routes (even if the DB also has them).
@@ -146,6 +146,17 @@ const baseData = {
 			],
 		},
 		{
+			title: "Tenants",
+			url: "/dashboard/tenants",
+			icon: Building2,
+			items: [
+				{
+					title: "Manage Tenants",
+					url: "/dashboard/tenants",
+				},
+			],
+		},
+		{
 			title: "Communication",
 			url: "/dashboard/communication/news",
 			icon: Bell,
@@ -209,7 +220,7 @@ const baseData = {
 	},
 }
 
-export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sidebar> & { user?: { name: string; email: string; avatar: string; role?: string } }) {
+export function AppSidebar({ user, permissions = [], ...props }: React.ComponentProps<typeof Sidebar> & { user?: { name: string; email: string; avatar: string; role?: string }; permissions?: string[] }) {
     const [projects, setProjects] = React.useState<SidebarProject[]>([])
     const [isLoading, setIsLoading] = React.useState(true)
     const [mounted, setMounted] = React.useState(false)
@@ -339,18 +350,20 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
     const sidebarData = React.useMemo(() => { 
         const role = user?.role ?? ""
         const isSuperAdmin = role === "Super Admin"
+        const granted = new Set(permissions)
+        // Hide links the admin can't open (section layouts enforce the same map server-side).
+        const canOpen = (url: string) => {
+            const needed = permissionForPath(url)
+            return isSuperAdmin || !needed || granted.has(needed)
+        }
         const navMain = baseData.navMain
+            .filter((section) => canOpen(section.url))
+            .map((section) => ({
+                ...section,
+                items: section.items?.filter((item) => canOpen(item.url)),
+            }))
+            .filter((section) => !section.items || section.items.length > 0)
             .map((section) => {
-                if (section.title === "User Management") {
-                    return {
-                        ...section,
-                        items: (section.items ?? []).filter((item) => {
-                            if (item.title === "User Roles") return isSuperAdmin
-                            return true
-                        }),
-                    }
-                }
-
                 if (section.title === "Communication") {
                     return {
                         ...section,
@@ -380,7 +393,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
             navMain,
             projects: mergedProjects
         }
-    }, [mounted, user, mergedProjects])
+    }, [mounted, user, mergedProjects, permissions])
 
     // Show loading state or prevent hydration mismatch
     if (!mounted || isLoading) {
@@ -390,7 +403,7 @@ export function AppSidebar({ user, ...props }: React.ComponentProps<typeof Sideb
                     <TeamSwitcher teams={baseData.teams} />
                 </SidebarHeader>
                 <SidebarContent>
-                    <NavMain items={baseData.navMain} />
+                    <NavMain items={sidebarData.navMain} />
                     <NavProjects projects={[]} />
                 </SidebarContent>
                 <SidebarFooter>

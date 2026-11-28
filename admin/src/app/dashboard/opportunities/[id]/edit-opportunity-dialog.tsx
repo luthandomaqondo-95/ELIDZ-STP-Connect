@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { createClient } from "@/lib/supabase/client"
+import { updateOpportunity } from "../actions"
 import { toast } from "sonner"
 import { AnimatedDashboardButton } from "@/components/animated-dashboard-button"
 import {
@@ -31,7 +31,6 @@ interface EditOpportunityDialogProps {
 
 export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProps) {
   const router = useRouter()
-  const supabase = createClient()
   const [open, setOpen] = useState(false)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -47,31 +46,19 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
     setSaving(true)
     setError(null)
 
-    const { data: updatedRow, error: updateError } = await supabase
-      .from("opportunities")
-      .update({
-        title,
-        type,
-        deadline: deadline || null,
-        description,
-        requirements: requirements || null,
-      })
-      .eq("id", id)
-      .select("id")
-      .maybeSingle()
+    const result = await updateOpportunity(id, {
+      title,
+      type,
+      deadline: deadline || null,
+      description,
+      requirements: requirements || null,
+    })
 
     setSaving(false)
 
-    if (updateError) {
-      setError(updateError.message || "Failed to update opportunity.")
-      toast.error(updateError.message || "Failed to update opportunity.")
-      return
-    }
-
-    if (!updatedRow) {
-      const message = "No changes were saved. Please check your permissions."
-      setError(message)
-      toast.error(message)
+    if (!result.success) {
+      setError(result.error)
+      toast.error(result.error)
       return
     }
 
@@ -92,7 +79,7 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
         </DialogHeader>
         <form onSubmit={onSubmit} className="space-y-3 sm:space-y-4">
           {error && (
-            <div className="rounded-xl bg-red-50 p-2 text-sm text-red-500 shadow-[0_6px_14px_-6px_rgba(0,0,0,0.35)] dark:bg-red-950/30 dark:shadow-[0_6px_16px_-6px_rgba(0,0,0,0.8)]">
+            <div className="rounded-xl bg-red-50 p-2 text-sm text-red-500 shadow-raised dark:bg-red-950/30">
               {error}
             </div>
           )}
@@ -102,14 +89,14 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
               label="Title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
               required
             />
             <FloatingLabelSelect
               label="Type"
               value={type}
               onValueChange={setType}
-              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+              className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
             >
               <SelectItem value="tender">Tender</SelectItem>
               <SelectItem value="challenge">Challenge</SelectItem>
@@ -123,14 +110,14 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
             type="date"
             value={deadline}
             onChange={(e) => setDeadline(e.target.value)}
-            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+            className="h-10 rounded-3xl border-transparent bg-orange-100/80 px-3 sm:h-11 sm:px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
           />
 
           <FloatingLabelTextarea
             label="Description"
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="min-h-[130px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+            className="min-h-[130px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
             required
           />
 
@@ -138,7 +125,7 @@ export function EditOpportunityDialog({ id, initial }: EditOpportunityDialogProp
             label="Requirements"
             value={requirements}
             onChange={(e) => setRequirements(e.target.value)}
-            className="min-h-[100px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+            className="min-h-[100px] rounded-3xl border-transparent bg-orange-100/80 px-3 py-2.5 sm:px-4 sm:py-3 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
           />
 
           <DialogFooter>

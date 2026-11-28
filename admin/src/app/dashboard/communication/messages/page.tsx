@@ -15,9 +15,9 @@ import { DashboardPageHeader } from "@/components/dashboard-page-header"
 import { AnimatedDashboardButton } from "@/components/animated-dashboard-button"
 
 const PANEL_CLASS =
-    "flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-0 bg-white/90 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.45),0_6px_14px_rgba(0,0,0,0.18)] backdrop-blur-sm dark:bg-slate-900/75 dark:shadow-[0_18px_40px_-10px_rgba(0,0,0,0.85),0_6px_14px_rgba(0,0,0,0.55)]"
+    "flex h-full min-h-0 flex-col overflow-hidden rounded-3xl border-0 bg-card shadow-card "
 
-const AVATAR_SHADOW = "shadow-[0_4px_10px_rgba(0,0,0,0.35)] dark:shadow-[0_4px_12px_rgba(0,0,0,0.8)]"
+const AVATAR_SHADOW = "shadow-chip"
 
 export default function MessageCenterPage() {
     const { 
@@ -107,10 +107,7 @@ export default function MessageCenterPage() {
         <div className="flex h-[calc(100dvh-5.5rem)] min-h-0 flex-col gap-3 sm:h-[calc(100dvh-6rem)] sm:gap-4">
             {/* On phones an open conversation takes the whole screen, like WhatsApp. */}
             <div className={cn("flex flex-col gap-3 sm:gap-4", selectedChat && "max-md:hidden")}>
-                <DashboardPageHeader title="Message Center" icon={<MessagesSquare className="h-5 w-5" />} />
-                <p className="hidden max-w-3xl text-sm italic text-muted-foreground sm:block">
-                    Connect with tenants, investors, and team members through one streamlined conversation hub with real-time updates.
-                </p>
+                <DashboardPageHeader title="Message Center" description="Conversations between admins and app users." icon={<MessagesSquare className="h-5 w-5" />} />
             </div>
             
             <div className="grid min-h-0 flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] gap-3 sm:gap-4 md:grid-cols-3">
@@ -121,7 +118,7 @@ export default function MessageCenterPage() {
                             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                             <Input 
                                 placeholder="Search messages..." 
-                                className="h-10 rounded-full border-0 bg-orange-100/80 pl-9 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]" 
+                                className="h-10 rounded-full border-0 bg-orange-100/80 pl-9 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100" 
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                             />
@@ -150,9 +147,9 @@ export default function MessageCenterPage() {
                                             key={chat.id} 
                                             className={cn(
                                                 "mx-2 my-0.5 flex items-center gap-3 rounded-2xl p-2.5 text-left transition-colors sm:my-1 sm:p-3",
-                                                isSelected && "bg-orange-100/70 shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-orange-900/25 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]",
+                                                isSelected && "bg-orange-100/70 shadow-raised dark:bg-orange-900/25",
                                                 !isSelected && "hover:bg-slate-100/70 active:bg-slate-100 dark:hover:bg-slate-800/60 dark:active:bg-slate-800",
-                                                unread > 0 && !isSelected && "bg-blue-50/50 dark:bg-blue-900/10"
+                                                unread > 0 && !isSelected && "bg-navy-50/50 dark:bg-navy-900/10"
                                             )}
                                             onClick={() => setSelectedChat(chat)}
                                         >
@@ -185,7 +182,7 @@ export default function MessageCenterPage() {
                                                         {chat.lastMessage?.content || "No messages yet"}
                                                     </p>
                                                     {unread > 0 && (
-                                                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-orange-500 px-1.5 text-[10px] font-bold text-white shadow-[0_4px_10px_-2px_rgba(234,88,12,0.6)] dark:shadow-[0_4px_12px_-2px_rgba(0,0,0,0.85)]">
+                                                        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-orange-500 px-1.5 text-[10px] font-bold text-white shadow-[0_4px_10px_-2px_rgba(234,88,12,0.6)]">
                                                             {unread}
                                                         </span>
                                                     )}
@@ -203,12 +200,12 @@ export default function MessageCenterPage() {
                 <Card className={cn(PANEL_CLASS, "gap-0 py-0 md:col-span-2", !selectedChat && "max-md:hidden")}>
                     {selectedChat ? (
                         <>
-                            <div className="relative z-10 flex items-center gap-2 bg-card p-2.5 shadow-[0_8px_16px_-10px_rgba(0,0,0,0.45)] sm:gap-3 sm:p-4 dark:shadow-[0_8px_18px_-10px_rgba(0,0,0,0.9)]">
+                            <div className="relative z-10 flex items-center gap-2 bg-card p-2.5 shadow-raised sm:gap-3 sm:p-4">
                                 <button
                                     type="button"
                                     aria-label="Back to conversations"
                                     onClick={() => setSelectedChat(null)}
-                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-700 shadow-[0_6px_14px_-2px_rgba(0,0,0,0.45)] transition-colors hover:bg-orange-200/80 md:hidden dark:bg-orange-900/30 dark:text-orange-200 dark:shadow-[0_6px_16px_-2px_rgba(0,0,0,0.85)] dark:hover:bg-orange-900/50"
+                                    className="inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-700 shadow-raised transition-colors hover:bg-orange-200/80 md:hidden dark:bg-orange-900/30 dark:text-orange-200 dark:hover:bg-orange-900/50"
                                 >
                                     <ArrowLeft className="h-5 w-5" />
                                 </button>
@@ -268,8 +265,8 @@ export default function MessageCenterPage() {
                                                 "min-w-0 rounded-2xl px-3 py-2 text-sm",
                                                 showAvatar && (isMe ? "rounded-tr-md" : "rounded-tl-md"),
                                                 isMe 
-                                                    ? "bg-primary text-primary-foreground shadow-[0_10px_24px_-10px_rgba(0,0,0,0.55)] dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.9)]" 
-                                                    : "bg-background shadow-[0_10px_24px_-10px_rgba(0,0,0,0.45)] dark:shadow-[0_10px_26px_-10px_rgba(0,0,0,0.85)]"
+                                                    ? "bg-primary text-primary-foreground shadow-raised" 
+                                                    : "bg-background shadow-raised"
                                             )}>
                                                 <p className="whitespace-pre-wrap break-words">{msg.content}</p>
                                                 <div className={cn(
@@ -284,7 +281,7 @@ export default function MessageCenterPage() {
                                 })}
                             </div>
 
-                            <div className="relative z-10 bg-card p-2.5 shadow-[0_-8px_16px_-10px_rgba(0,0,0,0.45)] sm:p-4 dark:shadow-[0_-8px_18px_-10px_rgba(0,0,0,0.9)]">
+                            <div className="relative z-10 bg-card p-2.5 shadow-raised sm:p-4">
                                 <div className="flex items-center gap-2">
                                     <Input 
                                         placeholder="Type a message..." 
@@ -292,7 +289,7 @@ export default function MessageCenterPage() {
                                         onChange={(e) => setNewMessage(e.target.value)}
                                         onKeyDown={handleKeyPress}
                                         enterKeyHint="send"
-                                        className="h-10 flex-1 rounded-full border-0 bg-orange-100/80 px-4 text-zinc-900 shadow-[inset_0_2px_6px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.12)] dark:bg-slate-800/80 dark:text-slate-100 dark:shadow-[inset_0_2px_6px_rgba(0,0,0,0.75),0_1px_2px_rgba(0,0,0,0.6)]"
+                                        className="h-10 flex-1 rounded-full border-0 bg-orange-100/80 px-4 text-slate-900 shadow-field dark:bg-slate-800/80 dark:text-slate-100"
                                     />
                                     <AnimatedDashboardButton
                                         label="Send"
@@ -305,7 +302,7 @@ export default function MessageCenterPage() {
                         </>
                     ) : (
                         <div className="flex-1 flex flex-col items-center justify-center text-muted-foreground p-8 text-center">
-                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-[0_8px_20px_-6px_rgba(0,0,0,0.4)] dark:bg-slate-800 dark:shadow-[0_8px_22px_-6px_rgba(0,0,0,0.85)]">
+                            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-raised dark:bg-slate-800">
                                 <Search className="h-8 w-8 opacity-50" />
                             </div>
                             <h3 className="text-lg font-medium mb-2">No Chat Selected</h3>

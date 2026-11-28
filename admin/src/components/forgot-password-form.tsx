@@ -15,6 +15,7 @@ import {
     AUTH_STATUS_ICON_CLASS,
     AuthCard,
 } from "@/components/auth-card";
+import { isCustomAuthUiEnabled } from "@/lib/custom-auth/client-flag";
 
 function BackToLogin() {
     return (
@@ -41,6 +42,21 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
         if (!trimmed) return;
         setIsLoading(true);
         try {
+            if (isCustomAuthUiEnabled()) {
+                const res = await fetch("/api/auth/forgot-password", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", Accept: "application/json" },
+                    body: JSON.stringify({ email: trimmed }),
+                });
+                if (!res.ok) {
+                    const json = await res.json().catch(() => ({}));
+                    setError(typeof json.error === "string" ? json.error : "Something went wrong. Please try again.");
+                    return;
+                }
+                setIsSent(true);
+                return;
+            }
+
             const { error: err } = await supabase.auth.resetPasswordForEmail(trimmed, {
                 redirectTo: typeof window !== "undefined" ? `${window.location.origin}/auth/reset-password` : undefined,
             });
@@ -66,9 +82,9 @@ export function ForgotPasswordForm({ className, ...props }: React.ComponentProps
             {isSent ? (
                 <div className="flex flex-col items-center gap-4 text-center">
                     <div className={AUTH_STATUS_ICON_CLASS}>
-                        <CheckCircle className="text-green-500" />
+                        <CheckCircle className="text-navy-500" />
                     </div>
-                    <p className="text-sm text-zinc-300">
+                    <p className="text-sm text-slate-300">
                         If an account exists for <strong className="text-white">{email}</strong>, you will receive a link to reset your password.
                     </p>
                     <BackToLogin />

@@ -2,33 +2,20 @@ import { AppSidebar } from "@/components/app-sidebar"
 import { DynamicBreadcrumb } from "@/components/ui/dynamic-breadcrumb"
 import { Separator } from "@/components/ui/separator"
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
-import { createClient } from "@/lib/supabase/server"
+import { buildSidebarUser, getActorPermissions, getAuthedProfile } from "@/lib/authz"
+
+// Dashboard reads request cookies (custom-auth session) and must not prerender.
+export const dynamic = "force-dynamic"
 
 export default async function Page({ children }: { children: React.ReactNode }) {
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
-
-    let userData = {
-        name: "Guest",
-        email: "",
-        avatar: "",
-        role: ""
-    }
-
-    if (user) {
-        const { data: profile } = await supabase.from('profiles').select('*').eq('id', user.id).single()
-        userData = {
-            name: profile?.name || user.email || "User",
-            email: user.email || "",
-            avatar: profile?.avatar || "",
-            role: profile?.role || ""
-        }
-    }
+    const { user, profile } = await getAuthedProfile()
+    const userData = buildSidebarUser(user, profile)
+    const permissions = userData.role ? await getActorPermissions(userData.role, profile) : []
 
     return (
         <SidebarProvider>
-            <AppSidebar user={userData} />
-            <SidebarInset>
+            <AppSidebar user={userData} permissions={permissions} />
+            <SidebarInset className="min-w-0">
                 <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-1 border-b border-border/70 bg-background dark:border-border/55">
                     <div className="flex items-center gap-2 px-2 md:px-4">
                         <SidebarTrigger className="-ml-1" />
@@ -36,7 +23,7 @@ export default async function Page({ children }: { children: React.ReactNode }) 
                         <DynamicBreadcrumb />
                     </div>
                 </header>
-                <div className="flex flex-1 flex-col gap-3 sm:gap-4 px-2 md:px-4 py-3 sm:py-4">
+                <div className="flex min-w-0 flex-1 flex-col gap-3 sm:gap-4 px-2 md:px-4 py-3 sm:py-4">
                     {children}
                 </div>
             </SidebarInset>
