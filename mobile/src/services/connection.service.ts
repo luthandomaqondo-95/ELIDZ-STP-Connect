@@ -265,13 +265,11 @@ class ConnectionService {
 
 		if (existing) {
 			if (existing.status === 'accepted') {
-				throw new Error('You are already connected with this user');
+				// Idempotent: return existing connection so UI can sync without an error
+				return existing as Connection;
 			} else if (existing.status === 'pending') {
-				// Idempotent: treat an already-sent request as success so UI can refresh
-				if (existing.user_id === requesterId) {
-					return existing as Connection;
-				}
-				throw new Error('You have a pending connection request from this user');
+				// Idempotent for both directions — caller inspects who sent it
+				return existing as Connection;
 			} else if (existing.status === 'blocked') {
 				// Allow reconnect after a previous decline/block by clearing the old row
 				const { error: clearError } = await supabase

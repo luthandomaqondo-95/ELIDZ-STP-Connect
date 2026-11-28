@@ -154,23 +154,48 @@ function UserProfileScreen() {
     const handleConnect = useCallback(async () => {
         if (!currentUser?.id || !profileUser?.id) return;
         try {
-            await connectionService.sendConnectionRequest(currentUser.id, profileUser.id);
-            setConnectionStatus('pending_sent');
-            // Keep contacts/messages views in sync so the user
-            // immediately sees this under Requests instead of Discover.
+            const connection = await connectionService.sendConnectionRequest(currentUser.id, profileUser.id);
             queryClient.invalidateQueries({ queryKey: ['contacts'] });
 
+            const status = (connection as { status?: string })?.status;
+            const requesterId =
+                (connection as { user_id?: string; requester_id?: string })?.user_id ??
+                (connection as { requester_id?: string })?.requester_id;
+
+            if (status === 'accepted') {
+                setConnectionStatus('connected');
+                if (connection?.id) setConnectionId(connection.id);
+                Alert.alert('Already connected', `You're already connected with ${profileUser.name}.`);
+                return;
+            }
+
+            if (requesterId && requesterId !== currentUser.id) {
+                setConnectionStatus('pending_received');
+                if (connection?.id) setConnectionId(connection.id);
+                Alert.alert('Request pending', `${profileUser.name} already sent you a connection request.`);
+                return;
+            }
+
+            setConnectionStatus('pending_sent');
+            if (connection?.id) setConnectionId(connection.id);
             Alert.alert('Request sent', `Connection request sent to ${profileUser.name}.`);
         } catch (error: any) {
-            console.error('Connect error:', error);
             const message = error?.message || 'Failed to send request.';
+            // Expected / recoverable states — update UI, no Error alert
+            if (/already connected|already exists/i.test(message)) {
+                setConnectionStatus('connected');
+                queryClient.invalidateQueries({ queryKey: ['contacts'] });
+                Alert.alert('Already connected', `You're already connected with ${profileUser.name}.`);
+                return;
+            }
             if (/already sent|pending connection request/i.test(message)) {
                 setConnectionStatus('pending_sent');
                 queryClient.invalidateQueries({ queryKey: ['contacts'] });
-                Alert.alert('Request Pending', 'A connection request is already pending with this user.');
+                Alert.alert('Request pending', 'A connection request is already pending with this user.');
                 return;
             }
-            Alert.alert('Error', message);
+            console.warn('Connect failed:', message);
+            Alert.alert('Couldn’t connect', message);
         }
     }, [currentUser?.id, profileUser?.id, profileUser?.name, queryClient]);
 
@@ -265,7 +290,7 @@ function UserProfileScreen() {
                 </View>
             </View>
 
-            {/* Stats row - only relevant for SMMEs */}
+            {/* Stats row - only relevant for SMMEs (Verified is implied by the verified tab / avatar check) */}
             {isSMME && (
                 <View className="flex-row mx-6 mt-2 mb-2 justify-around">
                     <View className="items-center">
@@ -275,10 +300,6 @@ function UserProfileScreen() {
                     <View className="items-center">
                         <Text className="text-base font-extrabold text-foreground">{smmeServices.length}</Text>
                         <Text className="text-xs text-muted-foreground mt-0.5">Services</Text>
-                    </View>
-                    <View className="items-center">
-                        <Text className="text-base font-extrabold text-foreground">{isVerifiedSMME ? 'Yes' : 'No'}</Text>
-                        <Text className="text-xs text-muted-foreground mt-0.5">Verified</Text>
                     </View>
                 </View>
             )}

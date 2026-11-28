@@ -84,8 +84,23 @@ export async function sendConnectionRequest(requesterId: string, addresseeId: st
   if (existing?.some((r) => r.status === "blocked")) {
     throw new Error("Unable to send connection request");
   }
-  if (existing?.some((r) => r.status === "accepted" || r.status === "pending")) {
-    throw new Error("A connection already exists with this user");
+
+  // Idempotent: return the existing row instead of failing — UI refreshes status.
+  const accepted = existing?.find((r) => r.status === "accepted");
+  if (accepted) {
+    return {
+      ...accepted,
+      requester_id: accepted.user_id,
+      addressee_id: accepted.connected_user_id,
+    };
+  }
+  const pending = existing?.find((r) => r.status === "pending");
+  if (pending) {
+    return {
+      ...pending,
+      requester_id: pending.user_id,
+      addressee_id: pending.connected_user_id,
+    };
   }
 
   const { data, error } = await supabase
@@ -98,7 +113,27 @@ export async function sendConnectionRequest(requesterId: string, addresseeId: st
     .select("*")
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Unique race: treat as soft success by re-reading
+    if (error.code === "23505") {
+      const { data: raced } = await supabase
+        .from("connections")
+        .select("id, status, user_id, connected_user_id")
+        .or(
+          `and(user_id.eq.${requesterId},connected_user_id.eq.${addresseeId}),and(user_id.eq.${addresseeId},connected_user_id.eq.${requesterId})`
+        )
+        .limit(1)
+        .maybeSingle();
+      if (raced) {
+        return {
+          ...raced,
+          requester_id: raced.user_id,
+          addressee_id: raced.connected_user_id,
+        };
+      }
+    }
+    throw new Error(error.message);
+  }
   return {
     ...data,
     requester_id: data.user_id,

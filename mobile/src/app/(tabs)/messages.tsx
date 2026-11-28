@@ -194,32 +194,63 @@ function MessagesScreen() {
             return;
         }
         try {
-            await connectionService.sendConnectionRequest(profile.id, contact.id);
-            Alert.alert('Success', `Connection request sent to ${contact.name}!`);
-            // Move contact to pending_sent in cache so Connect is not shown again
+            const connection = await connectionService.sendConnectionRequest(profile.id, contact.id);
+            const status = (connection as { status?: string })?.status;
+            const requesterId =
+                (connection as { user_id?: string; requester_id?: string })?.user_id ??
+                (connection as { requester_id?: string })?.requester_id;
+
+            const nextStatus: ContactWithConnection['connectionStatus'] =
+                status === 'accepted'
+                    ? 'connected'
+                    : requesterId && requesterId !== profile.id
+                      ? 'pending_received'
+                      : 'pending_sent';
+
             queryClient.setQueriesData(
                 { queryKey: ['contacts'] },
                 (old: ContactWithConnection[] | undefined) => {
                     if (!Array.isArray(old)) return old;
                     return old.map((c) =>
                         c.id === contact.id
-                            ? { ...c, connectionStatus: 'pending_sent' as const }
+                            ? {
+                                  ...c,
+                                  connectionStatus: nextStatus,
+                                  connectionId: connection?.id ?? c.connectionId,
+                              }
                             : c
                     );
                 }
             );
             queryClient.invalidateQueries({ queryKey: ['contacts'] });
+
+            if (nextStatus === 'connected') {
+                Alert.alert('Already connected', `You're already connected with ${contact.name}.`);
+                setActiveTab('messages');
+                return;
+            }
+            if (nextStatus === 'pending_received') {
+                Alert.alert('Request pending', `${contact.name} already sent you a connection request.`);
+                setActiveTab('requests');
+                return;
+            }
+            Alert.alert('Success', `Connection request sent to ${contact.name}!`);
             setActiveTab('requests');
         } catch (error: any) {
-            console.error('Connect error:', error);
             const message = error?.message || 'Failed to send connection request.';
+            if (/already connected|already exists/i.test(message)) {
+                queryClient.invalidateQueries({ queryKey: ['contacts'] });
+                Alert.alert('Already connected', `You're already connected with ${contact.name}.`);
+                return;
+            }
             if (/already sent|pending connection request/i.test(message)) {
-                Alert.alert('Request Pending', 'A connection request is already pending with this user.');
+                Alert.alert('Request pending', 'A connection request is already pending with this user.');
                 queryClient.invalidateQueries({ queryKey: ['contacts'] });
                 setActiveTab('requests');
                 return;
             }
-            Alert.alert('Error', message);
+            console.warn('Connect failed:', message);
+            Alert.alert('Couldn’t connect', message);
         }
     }
 
