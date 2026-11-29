@@ -17,6 +17,7 @@ import { TermsAndPrivacyNotice } from '@/components/TermsAndPrivacyNotice';
 import { fetchZaPostalCodesForCity, fetchZaCitiesByProvince, fetchZaProvinces } from '@/services/za-postal-codes.service';
 import { useAsyncOperation } from '@/hooks/useAsyncOperation';
 import { authBack } from '@/utils/navigation';
+import { useGoogleSignInAvailable } from '@/hooks/useGoogleSignInAvailable';
 
 const ROLES = ['Entrepreneur', 'SMME', 'Student', 'Tenant'] as const;
 
@@ -37,10 +38,7 @@ export default function SignupScreen() {
 	const isSubmittingRef = useRef(false);
 	const [acceptedTerms, setAcceptedTerms] = useState(false);
 	const [cooldownSeconds, setCooldownSeconds] = useState(0);
-	const androidBrand = Platform.OS === 'android' ? String((Platform.constants as any)?.Brand ?? '') : '';
-	const androidManufacturer = Platform.OS === 'android' ? String((Platform.constants as any)?.Manufacturer ?? '') : '';
-	const isHuaweiDevice = Platform.OS === 'android' && /huawei|honor/i.test(`${androidBrand} ${androidManufacturer}`);
-	const showGoogleSignIn = !isHuaweiDevice;
+	const showGoogleSignIn = useGoogleSignInAvailable();
 	const hasSocialOptions = showGoogleSignIn || Platform.OS === 'ios';
 
 	const [postalCodesForCity, setPostalCodesForCity] = useState<string[]>([]);
