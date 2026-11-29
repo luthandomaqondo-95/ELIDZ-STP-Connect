@@ -160,6 +160,22 @@ canvas { display: block; width: 100%; height: 100%; }
   var deviceAlpha = 0, deviceBeta = 0, deviceGamma = 0;
   var deviceOrientationAvailable = false;
   var gyroSmooth = 0.12;
+  // Real-sensor gyro: device angles -> quaternion (avoids gimbal lock when the phone is
+  // held upright) and slerp toward it, so motion stays smooth and never wraps/jumps.
+  var gyroSlerp = 0.3;
+  var gyroHasReading = false;
+  var gyroNeedsRecenter = true;
+  var gyroYawOffset = 0;
+  var gyroEventCount = 0;
+  var gyroFallbackId = null;
+  var gyroCamQ = new THREE.Quaternion();
+  var gyroTargetQ = new THREE.Quaternion();
+  var gyroDevEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  var gyroQ0 = new THREE.Quaternion();
+  var gyroQ1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5)); // -90deg about X
+  var gyroYawQ = new THREE.Quaternion();
+  var gyroZee = new THREE.Vector3(0, 0, 1);
+  var gyroYAxis = new THREE.Vector3(0, 1, 0);
   var simulatedMotion = false;
   var simStartX = 0, simStartY = 0, simStartAlpha = 0, simStartBeta = 0;
   var loadTimeoutId = null;
@@ -283,25 +299,41 @@ canvas { display: block; width: 100%; height: 100%; }
       gyroEnabled = !!on;
       simulatedMotion = false;
       deviceOrientationAvailable = !!on;
+      if (on) { gyroHasReading = false; gyroNeedsRecenter = true; }
       updateGyroButtonLabel();
     };
     window.__setGyro = function(alpha, beta, gamma) {
       if (alpha != null && isFinite(alpha)) deviceAlpha = alpha;
       if (beta != null && isFinite(beta)) deviceBeta = beta;
       if (gamma != null && isFinite(gamma)) deviceGamma = gamma;
+      gyroHasReading = true;
     };
     if (window.ReactNativeWebView) sendMessage({ type: 'gyro_state', enabled: false });
   }
 
   function startDeviceOrientation() {
     deviceOrientationAvailable = true;
+    gyroHasReading = false;
+    gyroNeedsRecenter = true;
+    gyroEventCount = 0;
     try {
       window.removeEventListener('deviceorientation', onDeviceOrientation);
       window.removeEventListener('deviceorientationabsolute', onDeviceOrientation);
     } catch (err) {}
+    if (gyroFallbackId) { clearTimeout(gyroFallbackId); gyroFallbackId = null; }
     try {
+      // Only ONE source. Listening to both 'deviceorientation' (relative, gyro-based) and
+      // 'deviceorientationabsolute' (compass-based) makes them overwrite each other with
+      // different zero headings -> the view jitters between two yaws (very visible on Huawei).
       window.addEventListener('deviceorientation', onDeviceOrientation, { passive: true });
-      window.addEventListener('deviceorientationabsolute', onDeviceOrientation, { passive: true });
+      // Fallback only if the relative event never delivers usable data.
+      gyroFallbackId = setTimeout(function() {
+        gyroFallbackId = null;
+        if (gyroEventCount === 0 && gyroEnabled) {
+          window.removeEventListener('deviceorientation', onDeviceOrientation);
+          window.addEventListener('deviceorientationabsolute', onDeviceOrientation, { passive: true });
+        }
+      }, 1000);
     } catch (err) {
       deviceOrientationAvailable = false;
       throw err;
@@ -309,9 +341,51 @@ canvas { display: block; width: 100%; height: 100%; }
   }
 
   function onDeviceOrientation(e) {
+    if (e.alpha == null && e.beta == null && e.gamma == null) return;
+    gyroEventCount++;
     if (e.alpha != null) deviceAlpha = e.alpha;
     if (e.beta != null) deviceBeta = e.beta;
     if (e.gamma != null) deviceGamma = e.gamma;
+    gyroHasReading = true;
+  }
+
+  function screenOrientationDeg() {
+    var a = 0;
+    try {
+      if (screen.orientation && typeof screen.orientation.angle === 'number') a = screen.orientation.angle;
+      else if (typeof window.orientation === 'number') a = window.orientation;
+    } catch (err) {}
+    return a || 0;
+  }
+
+  // Same math as three.js DeviceOrientationControls.
+  function deviceQuaternion(out) {
+    var d2r = THREE.MathUtils.degToRad;
+    gyroDevEuler.set(d2r(deviceBeta), d2r(deviceAlpha), -d2r(deviceGamma), 'YXZ');
+    out.setFromEuler(gyroDevEuler);
+    out.multiply(gyroQ1);
+    out.multiply(gyroQ0.setFromAxisAngle(gyroZee, -d2r(screenOrientationDeg())));
+    return out;
+  }
+
+  function updateRealGyro() {
+    if (!gyroHasReading) return;
+    deviceQuaternion(gyroTargetQ);
+    if (gyroNeedsRecenter) {
+      // Keep looking where the user was looking: offset the device yaw to the current view.
+      gyroDevEuler.setFromQuaternion(gyroTargetQ, 'YXZ');
+      gyroYawOffset = THREE.MathUtils.degToRad(lon) - gyroDevEuler.y;
+      tmpEuler.set(THREE.MathUtils.degToRad(lat), THREE.MathUtils.degToRad(lon), THREE.MathUtils.degToRad(roll), 'YXZ');
+      gyroCamQ.setFromEuler(tmpEuler);
+      gyroNeedsRecenter = false;
+    }
+    gyroYawQ.setFromAxisAngle(gyroYAxis, gyroYawOffset);
+    gyroTargetQ.premultiply(gyroYawQ);
+    gyroCamQ.slerp(gyroTargetQ, gyroSlerp);
+    tmpEuler.setFromQuaternion(gyroCamQ, 'YXZ');
+    lat = THREE.MathUtils.radToDeg(tmpEuler.x);
+    lon = THREE.MathUtils.radToDeg(tmpEuler.y);
+    roll = THREE.MathUtils.radToDeg(tmpEuler.z);
   }
 
   function configureVideoElement(el, src) {
@@ -811,7 +885,16 @@ canvas { display: block; width: 100%; height: 100%; }
   }
 
   function animate() {
-    if (gyroEnabled && deviceOrientationAvailable && !isUserInteracting) {
+    if (gyroEnabled && deviceOrientationAvailable && !simulatedMotion) {
+      if (isUserInteracting) {
+        // Dragging while gyro is on: let the drag move the view, then continue from there.
+        gyroNeedsRecenter = true;
+      } else {
+        updateRealGyro();
+      }
+      velocityX = 0;
+      velocityY = 0;
+    } else if (gyroEnabled && deviceOrientationAvailable && !isUserInteracting) {
       var smooth = gyroSmooth;
       var targetLon = deviceAlpha;
       var targetLat = Math.max(-85, Math.min(85, -deviceBeta));
